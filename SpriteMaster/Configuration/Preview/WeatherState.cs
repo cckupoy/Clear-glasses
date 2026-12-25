@@ -1,4 +1,4 @@
-﻿using SpriteMaster.Extensions;
+using SpriteMaster.Extensions;
 using StardewValley;
 using System;
 using System.Collections.Generic;
@@ -12,7 +12,11 @@ internal readonly struct WeatherState : IDisposable {
 	// SDV
 	internal List<WeatherDebris>? DebrisWeather { get; init; }
 	internal string Season { get; init; }
+#if ANDROID
+	internal List<RainDrop>? RainDrops { get; init; }
+#else
 	internal RainDrop[]? RainDrops { get; init; }
+#endif
 	internal XVector2 SnowPos { get; init; }
 	internal float GlobalWind { get; init; }
 	internal float WindGust { get; init; }
@@ -30,7 +34,11 @@ internal readonly struct WeatherState : IDisposable {
 		Season = Game1.currentSeason,
 		GlobalWind = WeatherDebris.globalWind,
 		WindGust = Game1.windGust,
+#if ANDROID
+		RainDrops = Game1.rainDrops is null ? null : new(Game1.rainDrops),
+#else
 		RainDrops = Game1.rainDrops.CloneFast(),
+#endif
 		IsRaining = Game1.isRaining,
 		IsSnowing = Game1.isSnowing,
 		IsLightning = Game1.isLightning,
@@ -45,7 +53,11 @@ internal readonly struct WeatherState : IDisposable {
 		Season = season!,
 		GlobalWind = WeatherDebris.globalWind,
 		WindGust = Game1.windGust,
+#if ANDROID
+		RainDrops = Game1.rainDrops is null ? null : new(Game1.rainDrops),
+#else
 		RainDrops = Game1.rainDrops.CloneFast(),
+#endif
 		IsRaining = Game1.isRaining,
 		IsSnowing = Game1.isSnowing,
 		IsLightning = Game1.isLightning,
