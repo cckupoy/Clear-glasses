@@ -1,4 +1,4 @@
-﻿using LinqFasterer;
+using LinqFasterer;
 using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Caching;
 using SpriteMaster.Configuration;
@@ -880,7 +880,9 @@ internal sealed class Resampler {
 						return resultTexture;
 					}
 
-					Debug.Trace($"Skipping resample of {spriteInstance.Name} {input.Bounds}: {result}");
+					if (result != ResampleStatus.DisabledSolid) {
+						Debug.Trace($"Skipping resample of {spriteInstance.Name} {input.Bounds}: {result}");
+					}
 					spriteInstance.NoResample = true;
 					if (input.Reference is { } texture) {
 						texture.Meta().AddNoResample(input.Bounds);
