@@ -1,4 +1,4 @@
-﻿global using SMConfig = SpriteMaster.Configuration.Config;
+global using SMConfig = SpriteMaster.Configuration.Config;
 using LinqFasterer;
 using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Extensions;
@@ -109,7 +109,12 @@ internal static class Config {
 	[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushAllRenderingCaches)]
 	[Attributes.LimitsInt(min: 1, max: AbsoluteMaxTextureDimension)]
 	[Attributes.Advanced]
-	internal static int PreferredMaxTextureDimension = 16384;
+	internal static int PreferredMaxTextureDimension =
+#if ANDROID
+		4096;
+#else
+		16384;
+#endif
 
 	internal const bool ClampInvalidBounds = true;
 
@@ -586,7 +591,12 @@ internal static class Config {
 		internal static class BlockCompression {
 			[Attributes.Comment("Should block compression of sprites be enabled?")]
 			[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushAllRenderingCaches)]
-			internal static bool Enabled = DevEnabled && true;
+			internal static bool Enabled =
+#if ANDROID
+				false;
+#else
+				DevEnabled && true;
+#endif
 			private const bool DevEnabled = true;
 			[Attributes.Comment("What quality level should be used?")]
 			[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushAllRenderingCaches)]
@@ -763,7 +773,12 @@ internal static class Config {
 		[Attributes.Comment("What is the maximum size of the resident cache?")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushResidentCache)]
 		[Attributes.LimitsInt(0, long.MaxValue)]
-		internal static long MaxSize = SizesExt.AsGiB(2);
+		internal static long MaxSize =
+#if ANDROID
+			SizesExt.AsMiB(128);
+#else
+			SizesExt.AsGiB(2);
+#endif
 		[Attributes.Comment("The preferred compression algorithm for the resident cache")]
 		internal static Compression.Algorithm Compress = Compression.Algorithm.None;
 	}
@@ -772,15 +787,30 @@ internal static class Config {
 	internal static class TextureFileCache {
 		[Attributes.Comment("Should the texture memory cache be enabled?")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushTextureFileCache)]
-		internal static bool Enabled = DevEnabled && true;
+		internal static bool Enabled =
+#if ANDROID
+			false;
+#else
+			DevEnabled && true;
+#endif
 		private const bool DevEnabled = true;
 		[Attributes.Comment("What is the maximum size of the texture file cache?")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushTextureFileCache)]
 		[Attributes.LimitsInt(0, long.MaxValue)]
-		internal static long MaxSize = SizesExt.AsGiB(2);
+		internal static long MaxSize =
+#if ANDROID
+			SizesExt.AsMiB(128);
+#else
+			SizesExt.AsGiB(2);
+#endif
 
 		[Attributes.Comment("Should all texture files in the Mods directory attempt to be pre-cached?")]
-		internal static bool Precache = true;
+		internal static bool Precache =
+#if ANDROID
+			false;
+#else
+			true;
+#endif
 	}
 
 	[Attributes.Advanced]
@@ -791,7 +821,12 @@ internal static class Config {
 		[Attributes.Comment("What is the maximum size (in bytes) to store in suspended sprite cache?")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushSuspendedSpriteCache)]
 		[Attributes.LimitsInt(0, long.MaxValue)]
-		internal static long MaxCacheSize = SizesExt.AsGiB(4);
+		internal static long MaxCacheSize =
+#if ANDROID
+			SizesExt.AsMiB(256);
+#else
+			SizesExt.AsGiB(4);
+#endif
 	}
 
 	[Attributes.Advanced]
@@ -842,33 +877,73 @@ internal static class Config {
 		// ReSharper disable once InconsistentNaming
 		internal static class OpenGL {
 			[Attributes.Comment("Should low-level OpenGL optimizations be performed?")]
-			internal static bool Enabled = true;
+			internal static bool Enabled =
+#if ANDROID
+				false;
+#else
+				true;
+#endif
 
 			[Attributes.Comment("Should Texture2D.SetData be optimized?")]
-			internal static bool OptimizeTexture2DSetData = true;
+			internal static bool OptimizeTexture2DSetData =
+#if ANDROID
+				false;
+#else
+				true;
+#endif
 
 			[Attributes.Comment("Should Texture2D.GetData be optimized?")]
-			internal static bool OptimizeTexture2DGetData = true;
+			internal static bool OptimizeTexture2DGetData =
+#if ANDROID
+				false;
+#else
+				true;
+#endif
 
 			internal static class DrawUserIndexedPrimitives {
 				[Attributes.Comment("Should the call be optimized?")]
-				internal static bool Optimize = true;
+				internal static bool Optimize =
+#if ANDROID
+					false;
+#else
+					true;
+#endif
 
 				[Attributes.Comment("Should advanced optimizations be enabled?")]
-				internal static bool Advanced = true;
+				internal static bool Advanced =
+#if ANDROID
+					false;
+#else
+					true;
+#endif
 
 				[Attributes.Comment("Should Vertex Buffer Objects be used?")]
 				internal const bool UseVertexBufferObjects = false;
 
 				[Attributes.Comment("Should Index Buffer Objects be used?")]
-				internal static bool UseIndexBufferObjects = true;
+				internal static bool UseIndexBufferObjects =
+#if ANDROID
+					false;
+#else
+					true;
+#endif
 			}
 
 			[Attributes.Comment("Should glCopyTexture be used?")]
-			internal static bool UseCopyTexture = true;
+			internal static bool UseCopyTexture =
+#if ANDROID
+				false;
+#else
+				true;
+#endif
 
 			[Attributes.Comment("Should glTexStorage be used?")]
-			internal static bool UseTexStorage = true;
+			internal static bool UseTexStorage =
+#if ANDROID
+				false;
+#else
+				true;
+#endif
 		}
 
 		internal static class Snow {

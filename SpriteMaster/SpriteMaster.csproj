@@ -1,5 +1,8 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<SolutionDir Condition="'$(SolutionDir)' == '' Or '$(SolutionDir)' == '*Undefined*'">$(MSBuildThisFileDirectory)../</SolutionDir>
+	</PropertyGroup>
 	<Import Project="$(SolutionDir)SpriteMasterCommon.props" />
 
 	<PropertyGroup>
@@ -22,7 +25,7 @@
 		<DebugType>embedded</DebugType>
 		<EmbedAllSources>false</EmbedAllSources>
 		
-		<RestoreAdditionalProjectSources>$(RestoreSources);$(SolutionDir)Ext\SMAPI\src\SMAPI.ModBuildConfig\bin\Release;https://api.nuget.org/v3/index.json</RestoreAdditionalProjectSources>
+		<RestoreAdditionalProjectSources Condition="'$(BuildAndroid)' != 'true'">$(RestoreSources);$(SolutionDir)Ext\SMAPI\src\SMAPI.ModBuildConfig\bin\Release;https://api.nuget.org/v3/index.json</RestoreAdditionalProjectSources>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
@@ -81,26 +84,77 @@
 		<PackageReference Include="LinqFasterer" Version="2.1.0" />
 		<PackageReference Include="OptimizedPriorityQueue" Version="5.1.0" />
 		<PackageReference Include="Pastel" Version="5.0.0" />
-		<PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.1.1" />
+		<PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.1.1" Condition="'$(BuildAndroid)' != 'true'" />
 		<PackageReference Include="Tomlyn" Version="0.17.0" />
-		<PackageReference Include="ZstdNet" Version="1.4.5" GeneratePathProperty="true">
+		<PackageReference Include="ZstdNet" Version="1.4.5" GeneratePathProperty="true" Condition="'$(BuildAndroid)' != 'true'">
 			<!--<ExcludeAssets>all</ExcludeAssets>-->
 		</PackageReference>
 		
-		<Reference Include="$(PkgZstdNet)\lib\netstandard2.1\ZstdNet.dll">
+		<Reference Include="$(PkgZstdNet)\lib\netstandard2.1\ZstdNet.dll" Condition="'$(BuildAndroid)' != 'true'">
 			<Private>true</Private>
+		</Reference>
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(BuildAndroid)' == 'true'">
+		<Reference Include="StardewModdingAPI">
+			<HintPath>$(SolutionDir)refs/StardewModdingAPI.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="SMAPI.Toolkit.CoreInterfaces">
+			<HintPath>$(SolutionDir)refs/SMAPI.Toolkit.CoreInterfaces.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="SMAPI.Toolkit">
+			<HintPath>$(SolutionDir)refs/SMAPI.Toolkit.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="0Harmony">
+			<HintPath>$(SolutionDir)refs/0Harmony.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="Newtonsoft.Json">
+			<HintPath>$(SolutionDir)refs/Newtonsoft.Json.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="StardewValley">
+			<HintPath>$(SolutionDir)refs/extracted/StardewValley.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="StardewValley.GameData">
+			<HintPath>$(SolutionDir)refs/extracted/StardewValley.GameData.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="MonoGame.Framework">
+			<HintPath>$(SolutionDir)refs/extracted/MonoGame.Framework.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="xTile">
+			<HintPath>$(SolutionDir)refs/extracted/xTile.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="TMXTile">
+			<HintPath>$(SolutionDir)refs/TMXTile.dll</HintPath>
+			<Private>false</Private>
 		</Reference>
 	</ItemGroup>
 	
 	<PropertyGroup>
 		<InternalsAssemblyNames>MonoGame.Framework</InternalsAssemblyNames>
 		<InternalsAssemblyUseEmptyMethodBodies>false</InternalsAssemblyUseEmptyMethodBodies>
-		<TargetFramework>net6.0</TargetFramework>
+		<TargetFramework Condition="'$(BuildAndroid)' != 'true'">net6.0</TargetFramework>
+		<TargetFramework Condition="'$(BuildAndroid)' == 'true'">net9.0</TargetFramework>
 		<Version>0.2.5</Version>
 		<Product />
 		<Authors />
 		<Company />
 		<Copyright>aurpine</Copyright>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(BuildAndroid)' == 'true'">
+		<DefineConstants>$(DefineConstants);ANDROID;TRACE</DefineConstants>
+		<NoWarn>$(NoWarn);NU1701;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625</NoWarn>
+		<EnforceCodeStyleInBuild>False</EnforceCodeStyleInBuild>
+		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
 	</PropertyGroup>
 
 	
@@ -143,7 +197,7 @@
 		<!--<Exec Command="$(ProjectDir)scripts\build.post.rb 'OutDir=$(OutDir)' 'SolutionDir=$(SolutionDir)' 'ILRepack=$(PkgILRepack)' 'ILStrip=$(PkgBrokenevent_ILStrip_CLI)' 'IgnoreModFilePatterns=$(IgnoreModFilePatterns)'" />-->
 	</Target>
 
-	<ItemGroup>
+	<ItemGroup Condition="'$(BuildAndroid)' != 'true'">
 		<Reference Update="Stardew Valley">
 			<Aliases>destination</Aliases>
 		</Reference>

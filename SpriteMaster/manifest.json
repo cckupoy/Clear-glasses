@@ -5,7 +5,7 @@
   "Description": "Steps up the visuals of your game by using pixel scaling techniques and filters.",
   "UniqueID": "aurpine.ClearGlasses",
   "EntryDll": "ClearGlasses.dll",
-  "MinimumApiVersion": "4.0.0",
+  "MinimumApiVersion": "4.3.0",
   "UpdateKeys": [
     "Nexus:21090",
     "GitHub:aurpine/Stardew-SpriteMaster"

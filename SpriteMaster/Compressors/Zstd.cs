@@ -1,4 +1,31 @@
-﻿using JetBrains.Annotations;
+#if ANDROID
+using System;
+
+namespace SpriteMaster.Compressors;
+
+internal static class Zstd {
+	internal static bool IsSupported => false;
+
+	internal static long AlignCount<T>(long size) where T : unmanaged {
+		unsafe {
+			return (long)(((ulong)size + (ulong)(sizeof(T) - 1)) / (ulong)sizeof(T));
+		}
+	}
+
+	internal static int AlignCount<T>(int size) where T : unmanaged {
+		unsafe {
+			return (int)(((long)size + (sizeof(T) - 1)) / sizeof(T));
+		}
+	}
+
+	internal static byte[] Compress(byte[] data) => throw new PlatformNotSupportedException("Zstd is disabled on Android builds.");
+	internal static T[] Compress<T>(ReadOnlySpan<byte> data) where T : unmanaged => throw new PlatformNotSupportedException("Zstd is disabled on Android builds.");
+	internal static byte[] Decompress(byte[] data) => throw new PlatformNotSupportedException("Zstd is disabled on Android builds.");
+	internal static byte[] Decompress(byte[] data, int size) => throw new PlatformNotSupportedException("Zstd is disabled on Android builds.");
+	internal static T[] Decompress<T>(byte[] data, int size) where T : unmanaged => throw new PlatformNotSupportedException("Zstd is disabled on Android builds.");
+}
+#else
+using JetBrains.Annotations;
 using LinqFasterer;
 using CommunityToolkit.HighPerformance;
 using Pastel;
@@ -199,3 +226,4 @@ internal static class Zstd {
 		return result;
 	}
 }
+#endif

@@ -1,0 +1,5 @@
+{
+  "name": "Clear Glasses",
+  "description": "Pixel-art sprite resampling and filter preview workbench ported from Clear Glasses (SpriteMaster) with xBRZ, EPX, xBREPX, and SuperXBR scalers.",
+  "requestFramePermissions": []
+}

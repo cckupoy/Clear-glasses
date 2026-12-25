@@ -1,4 +1,4 @@
-﻿//#define GL_DEBUG
+//#define GL_DEBUG
 
 using LinqFasterer;
 using Microsoft.Xna.Framework.Graphics;
@@ -347,8 +347,17 @@ internal static unsafe class GLExt {
 					((_, _) => null);
 
 			internal static T? LoadFunction(string function) {
+#if ANDROID
+				try {
+					return LoadFunctionDelegator(function, false);
+				}
+				catch {
+					return null;
+				}
+#else
 				var f = LoadFunctionDelegator(function, false);
 				return LoadFunctionDelegator(function, false);
+#endif
 			}
 
 			internal static T LoadFunctionRequired(string function) {
@@ -362,12 +371,17 @@ internal static unsafe class GLExt {
 		}
 
 		internal static nint? LoadActionPtr(string function) {
+#if ANDROID
+			_ = function;
+			return null;
+#else
 			// Doesn't work on Linux due to their use of a dispatch table
 			if (Sdl.GL.GetProcAddress(function) is var address && address == IntPtr.Zero) {
 				return null;
 			}
 
 			return address;
+#endif
 		}
 
 		internal static nint? LoadActionPtr(in FunctionFeature function) {
@@ -375,12 +389,16 @@ internal static unsafe class GLExt {
 				return null;
 			}
 
+#if ANDROID
+			return null;
+#else
 			// Doesn't work on Linux due to their use of a dispatch table
 			if (Sdl.GL.GetProcAddress(function.Name) is var address && address == IntPtr.Zero) {
 				return null;
 			}
 
 			return address;
+#endif
 		}
 
 		internal static nint LoadActionPtrRequired(string function) {
@@ -672,8 +690,12 @@ internal static unsafe class GLExt {
 
 	private static readonly DebugMessageCallbackProc DebugProc = DebugMessageCallbackHandler;
 	delegate void DebugMessageCallbackDelegate(DebugMessageCallbackProc callback, nint userParam);
+#if ANDROID
+	static readonly DebugMessageCallbackDelegate? DebugMessageCallback = null;
+#else
 	static readonly DebugMessageCallbackDelegate DebugMessageCallback =
 		Delegates.Generic<DebugMessageCallbackDelegate>.LoadFunction("glDebugMessageCallback")!;
+#endif
 
 	private enum CallbackSeverity : int {
 		High = 0x9146,
@@ -717,6 +739,9 @@ internal static unsafe class GLExt {
 
 	[Conditional("GL_DEBUG"), Conditional("CONTRACTS_FULL"), Conditional("DEBUG")]
 	internal static void EnableDebugging() {
+#if ANDROID
+		return;
+#else
 		if (DebuggingEnabled) {
 			return;
 		}
@@ -726,6 +751,7 @@ internal static unsafe class GLExt {
 		DebugMessageCallback(DebugProc, 0);
 		MonoGame.OpenGL.GL.Enable(EnableCap.DebugOutput);
 		MonoGame.OpenGL.GL.Enable(EnableCap.DebugOutputSynchronous);
+#endif
 	}
 
 	internal interface IToggledDelegate {
@@ -936,6 +962,16 @@ internal static unsafe class GLExt {
 	internal static readonly ToggledDelegate<Delegates.GetCompressedTextureSubImageDelegate> GetCompressedTextureSubImage =
 		new("GL_ARB_get_texture_sub_image", "glGetCompressedTextureSubImage");
 
+#if ANDROID
+	internal static readonly delegate* unmanaged[Stdcall]<GLPrimitiveType, uint, ValueType, nint, void> DrawElements = null;
+	internal static readonly delegate* unmanaged[Stdcall]<GLPrimitiveType, uint, uint, uint, ValueType, nint, void> DrawRangeElements = null;
+	internal static readonly delegate* unmanaged[Stdcall]<uint, int, ValueType, bool, uint, nint, void> VertexAttribPointer = null;
+	internal static readonly delegate* unmanaged[Stdcall]<BufferTarget, GLExt.ObjectId, void> BindBuffer = null;
+	internal static readonly delegate* unmanaged[Stdcall]<BufferTarget, nint, nint, BufferUsageHint, void> BufferData = null;
+	internal static readonly delegate* unmanaged[Stdcall]<uint, uint, void> VertexAttribDivisor = null;
+	internal static readonly delegate* unmanaged[Stdcall]<TextureTarget, TextureParameterName, nint, void> GetTexParameteriv = null;
+	private static readonly delegate* unmanaged[Stdcall]<TextureTarget, GLExt.ObjectId, void> _bindTexture = null;
+#else
 	internal static readonly delegate* unmanaged[Stdcall]<GLPrimitiveType, uint, ValueType, nint, void> DrawElements =
 		Delegates.LoadActionPtrRequired<GLPrimitiveType, uint, ValueType, nint>("glDrawElements");
 
@@ -969,11 +1005,15 @@ internal static unsafe class GLExt {
 
 	private static readonly delegate* unmanaged[Stdcall]<TextureTarget, GLExt.ObjectId, void> _bindTexture = 
 		Delegates.LoadActionPtrRequired<TextureTarget, GLExt.ObjectId>("glBindTexture");
+#endif
 
 	private static GLExt.ObjectId _lastBoundTexture = GLExt.ObjectId.None;
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	internal static void BindTexture(TextureTarget target, GLExt.ObjectId texture) {
+#if ANDROID
+		MonoGame.OpenGL.GL.BindTexture(target, (int)texture);
+#else
 		if (target is TextureTarget.Texture2D) {
 			if (texture != _lastBoundTexture) {
 				_bindTexture(target, texture);
@@ -983,6 +1023,7 @@ internal static unsafe class GLExt {
 		else {
 			_bindTexture(target, texture);
 		}
+#endif
 	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
@@ -1016,8 +1057,12 @@ internal static unsafe class GLExt {
 
 	#region PixelStore
 
+#if ANDROID
+	private static readonly delegate* unmanaged[Stdcall]<PixelStoreName, int, void> _pixelStorei = null;
+#else
 	private static readonly delegate* unmanaged[Stdcall]<PixelStoreName, int, void> _pixelStorei =
 		Delegates.LoadActionPtrRequired<PixelStoreName, int>("glPixelStorei"); // glPixelStoref is basically useless for us
+#endif
 
 	private static class PixelStoreValues {
 		private static int _packAlignment;
@@ -1054,6 +1099,9 @@ internal static unsafe class GLExt {
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	internal static void PixelStore(PixelStoreName name, int parameter) {
+#if ANDROID
+		MonoGame.OpenGL.GL.PixelStore((PixelStoreParameter)name, parameter);
+#else
 		if (name is (PixelStoreName.PackAlignment or PixelStoreName.UnpackAlignment)) {
 			if (name is PixelStoreName.PackAlignment) {
 				if (PixelStoreValues.PackAlignment != parameter) {
@@ -1071,6 +1119,7 @@ internal static unsafe class GLExt {
 		else {
 			_pixelStorei(name, parameter);
 		}
+#endif
 	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
@@ -1143,6 +1192,7 @@ internal static unsafe class GLExt {
 	}
 
 	static GLExt() {
+#if !ANDROID
 		MonoGame.OpenGL.GL.BindTexture = BindTexture;
 		MonoGame.OpenGL.GL.GetInteger(GetPName.TextureBinding2D, out int currentBinding);
 		_lastBoundTexture = (ObjectId)currentBinding;
@@ -1152,6 +1202,7 @@ internal static unsafe class GLExt {
 		PixelStoreValues.PackAlignment = packAlignment;
 		MonoGame.OpenGL.GL.GetInteger((GetPName)PixelStoreName.UnpackAlignment, out int unpackAlignment);
 		PixelStoreValues.UnpackAlignment = unpackAlignment;
+#endif
 	}
 }
 

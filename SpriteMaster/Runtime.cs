@@ -1,4 +1,4 @@
-﻿// #define SUPPORT_DIFFERENT_FRAMEWORKS
+// #define SUPPORT_DIFFERENT_FRAMEWORKS
 
 using System;
 using System.Diagnostics;
@@ -25,7 +25,10 @@ internal static class Runtime {
 	[MethodImpl(MethodImpl.RunOnce)]
 	static Runtime() {
 		// Figure out the executing platform
-		if (OperatingSystem.IsWindows()) {
+		if (OperatingSystem.IsAndroid()) {
+			Platform = PlatformType.Android;
+		}
+		else if (OperatingSystem.IsWindows()) {
 			Platform = PlatformType.Windows;
 		}
 		else if (OperatingSystem.IsLinux()) {
@@ -38,7 +41,7 @@ internal static class Runtime {
 			Platform = PlatformType.Macintosh;
 		}
 		else {
-			throw new ApplicationException($"Unknown Platform: {Environment.OSVersion.Platform}");
+			Platform = PlatformType.Linux;
 		}
 
 #if SUPPORT_DIFFERENT_FRAMEWORKS
@@ -112,7 +115,9 @@ internal static class Runtime {
 		// ReSharper disable once InconsistentNaming
 		BSD,
 		// Mac OS X, Darwin Kernel
-		Macintosh
+		Macintosh,
+		// Android (SMAPI Android / MonoGame OpenGL ES)
+		Android
 	}
 
 	internal enum FrameworkType {
@@ -160,6 +165,7 @@ internal static class Runtime {
 	internal static bool IsLinux => Platform == PlatformType.Linux;
 	internal static bool IsBSD => Platform == PlatformType.BSD;
 	internal static bool IsMacintosh => Platform == PlatformType.Macintosh;
+	internal static bool IsAndroid => Platform == PlatformType.Android;
 
 #if SUPPORT_DIFFERENT_FRAMEWORKS
 	internal static bool IsMonoGame => GameFramework == GameFrameworkType.MonoGame;
@@ -185,7 +191,11 @@ internal static class Runtime {
 		return false;
 	}
 
-	private static readonly bool EnableProcessAffinity = new Func<bool>(
+	private static readonly bool EnableProcessAffinity =
+#if ANDROID
+		false;
+#else
+		new Func<bool>(
 		() => {
 			try {
 				var currentProcess = Process.GetCurrentProcess();
@@ -200,11 +210,14 @@ internal static class Runtime {
 				return false;
 			}
 		})();
+#endif
 
 	private static readonly int ProcessorCount = Environment.ProcessorCount;
 	private static readonly nint ExpectedMask = ProcessorCount == 64 ? nint.MaxValue : ((nint)1 << ProcessorCount) - 1;
 
+#if !ANDROID
 	private static readonly Process CurrentProcess = Process.GetCurrentProcess();
+#endif
 
 	internal static void CorrectProcessorAffinity() {
 		if (!EnableProcessAffinity) {
@@ -215,6 +228,7 @@ internal static class Runtime {
 			return;
 		}
 
+#if !ANDROID
 		try {
 			nint expectedMask = ExpectedMask;
 
@@ -226,5 +240,6 @@ internal static class Runtime {
 		catch (Exception) {
 			// swallow exception
 		}
+#endif
 	}
 }

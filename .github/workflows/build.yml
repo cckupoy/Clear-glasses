@@ -1,0 +1,115 @@
+name: Build Clear Glasses (Android)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag (opsional, kosongkan untuk otomatis dari manifest.json)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Setup .NET 9 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Extract Android Stardew Valley assemblies
+        run: python3 scripts/extract_android_refs.py refs/libassemblies.arm64-v8a.blob.so refs/extracted
+
+      - name: Read mod version and determine release tag
+        id: meta
+        run: |
+          MOD_VERSION=$(python3 -c "import json; print(json.load(open('SpriteMaster/manifest.json', encoding='utf-8'))['Version'])")
+          MIN_SMAPI=$(python3 -c "import json; print(json.load(open('SpriteMaster/manifest.json', encoding='utf-8'))['MinimumApiVersion'])")
+          echo "mod_version=${MOD_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "min_smapi=${MIN_SMAPI}" >> "$GITHUB_OUTPUT"
+
+          if [ -n "${{ github.event.inputs.tag_name }}" ]; then
+            TAG="${{ github.event.inputs.tag_name }}"
+          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="v${MOD_VERSION}-android"
+          fi
+          echo "release_tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "zip_name=ClearGlasses-Android-${MOD_VERSION}.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Restore dependencies
+        run: dotnet restore SpriteMaster/SpriteMaster.csproj -p:BuildAndroid=true -p:SolutionDir="${{ github.workspace }}/"
+
+      - name: Build ClearGlasses.dll (Release - Android)
+        run: dotnet build SpriteMaster/SpriteMaster.csproj -c Release -p:BuildAndroid=true -p:SolutionDir="${{ github.workspace }}/" --no-restore -o out/build
+
+      - name: Package SMAPI Android mod zip
+        run: |
+          PKG_DIR="out/package/ClearGlasses"
+          mkdir -p "$PKG_DIR"
+          cp -r out/build/. "$PKG_DIR/"
+          cp SpriteMaster/manifest.json "$PKG_DIR/manifest.json"
+          if [ -d SpriteMaster/i18n ]; then
+            cp -r SpriteMaster/i18n "$PKG_DIR/i18n"
+          fi
+
+          # Remove game, SMAPI, desktop-only, and debug files that must not be bundled
+          rm -f "$PKG_DIR"/StardewModdingAPI* \
+                "$PKG_DIR"/SMAPI.Toolkit* \
+                "$PKG_DIR"/0Harmony* \
+                "$PKG_DIR"/Newtonsoft.Json* \
+                "$PKG_DIR"/StardewValley* \
+                "$PKG_DIR"/MonoGame.Framework* \
+                "$PKG_DIR"/xTile* \
+                "$PKG_DIR"/TMXTile* \
+                "$PKG_DIR"/JetBrains.Annotations* \
+                "$PKG_DIR"/ZstdNet* \
+                "$PKG_DIR"/libzstd* \
+                "$PKG_DIR"/*.pdb
+
+          cd out/package
+          zip -r "../${{ steps.meta.outputs.zip_name }}" ClearGlasses
+          ls -la "../${{ steps.meta.outputs.zip_name }}"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClearGlasses-Android-${{ steps.meta.outputs.mod_version }}
+          path: out/${{ steps.meta.outputs.zip_name }}
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.release_tag }}
+          name: Clear Glasses Android ${{ steps.meta.outputs.release_tag }}
+          body: |
+            Build otomatis **Clear Glasses** (`v${{ steps.meta.outputs.mod_version }}`) untuk **SMAPI Android** (minimal **SMAPI v${{ steps.meta.outputs.min_smapi }}**).
+
+            ### Cara Pasang
+            1. Unduh `${{ steps.meta.outputs.zip_name }}` di bawah.
+            2. Ekstrak folder `ClearGlasses` ke dalam folder `StardewValley/Mods/`.
+            3. Jalankan game melalui SMAPI Android.
+
+            > **Catatan:** Port ini masih bersifat eksperimental. Jika muncul error saat memuat mod di Android, silakan lampirkan log SMAPI untuk perbaikan lanjutan.
+          files: out/${{ steps.meta.outputs.zip_name }}
+          generate_release_notes: true
+          make_latest: true
