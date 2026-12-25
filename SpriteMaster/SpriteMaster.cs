@@ -31,10 +31,25 @@ namespace SpriteMaster;
 public sealed class SpriteMaster : Mod {
 	internal static Assembly Assembly => typeof(SpriteMaster).Assembly;
 	private const string UniqueId = "aurpine.ClearGlasses";
-	private static string ModDirectory => Self?.Helper?.DirectoryPath ?? Path.GetDirectoryName(Assembly.Location) ?? Assembly.Location;
+	private static string ModDirectory {
+		get {
+			if (Self?.Helper?.DirectoryPath is { Length: > 0 } helperDir) {
+				return helperDir;
+			}
+			var assemblyLocation = Assembly.Location;
+			if (!string.IsNullOrEmpty(assemblyLocation)) {
+				var assemblyDir = Path.GetDirectoryName(assemblyLocation);
+				if (!string.IsNullOrEmpty(assemblyDir)) {
+					return assemblyDir;
+				}
+			}
+			return string.Empty;
+		}
+	}
 
 	internal static SpriteMaster Self { get; private set; } = default!;
 	private const string ConfigName = "config.toml";
+	private bool ConfigLoadedFromDisk = false;
 
 	internal readonly MemoryMonitor.Monitor MemoryMonitor;
 
@@ -77,13 +92,17 @@ public sealed class SpriteMaster : Mod {
 	}
 
 	private void InitializeConfig() {
-		Config.SetPath(Path.Combine(ModDirectory, ConfigName));
+		var modDir = ModDirectory;
+		if (!string.IsNullOrEmpty(modDir)) {
+			Config.SetPath(Path.Combine(modDir, ConfigName));
+		}
 
 		Config.DefaultConfig = new MemoryStream();
 		Serialize.Save(Config.DefaultConfig, leaveOpen: true);
 
-		if (!Config.IgnoreConfig) {
+		if (!Config.IgnoreConfig && !string.IsNullOrEmpty(Config.Path)) {
 			Serialize.Load(Config.Path);
+			ConfigLoadedFromDisk = true;
 		}
 
 		if (Versioning.IsOutdated(Config.ConfigVersion)) {
@@ -224,12 +243,21 @@ public sealed class SpriteMaster : Mod {
 
 		Initialize();
 
+		if (!string.IsNullOrEmpty(help.DirectoryPath)) {
+			Config.SetPath(Path.Combine(help.DirectoryPath, ConfigName));
+			if (!ConfigLoadedFromDisk) {
+				InitializeConfig();
+			}
+		}
+
 		if (Config.ShowIntroMessage && !Config.SkipIntro) {
 			Helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
 			Config.ShowIntroMessage = false;
 		}
 
-		Serialize.Save(Config.Path);
+		if (!string.IsNullOrEmpty(Config.Path)) {
+			Serialize.Save(Config.Path);
+		}
 
 		foreach (var prefix in new[] { "clearglasses", "cg" }) {
 			_ = TryAddConsoleCommand(prefix, "ClearGlasses Commands", ConsoleSupport.Invoke);
@@ -255,7 +283,9 @@ public sealed class SpriteMaster : Mod {
 
 		RuntimeHelpers.RunClassConstructor(typeof(FileCache).TypeHandle);
 		WatchDog.WatchDog.Initialize();
+#if !ANDROID
 		ClickCrash.Initialize();
+#endif
 	}
 
 	private static class ModUid {

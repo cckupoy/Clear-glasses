@@ -1,4 +1,4 @@
-﻿using SpriteMaster.Configuration;
+using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
 using SpriteMaster.Extensions.Reflection;
 using System;
@@ -20,6 +20,7 @@ internal static class ClickCrash {
 	private static readonly bool IsRunnable = false;
 
 	static ClickCrash() {
+#if !ANDROID
 		try {
 			var platformGetter = typeof(XNA.Game).GetFieldGetter<object, object>("Platform") ?? throw new NullReferenceException("PlatformGetter");
 			var platform = platformGetter(StardewValley.GameRunner.instance) ?? throw new NullReferenceException("Platform");
@@ -36,6 +37,7 @@ internal static class ClickCrash {
 		}
 
 		IsRunnable = SdlLoopMethod is not null;
+#endif
 	}
 
 	[MethodImpl(Runtime.MethodImpl.RunOnce)]
@@ -43,6 +45,7 @@ internal static class ClickCrash {
 		// Does nothing, just basically sets up the static constructor;
 	}
 
+#if !ANDROID
 	[Harmonize(
 		typeof(XColor),
 		"Microsoft.Xna.Framework.SdlGamePlatform",
@@ -108,4 +111,5 @@ internal static class ClickCrash {
 
 		OnStartTask();
 	}
+#endif
 }

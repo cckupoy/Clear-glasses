@@ -59,6 +59,7 @@ internal static class Garbage {
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	internal static void MarkCompact() {
+#if !ANDROID
 		Debug.Trace("Marking for Compact");
 		try {
 			GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
@@ -66,6 +67,7 @@ internal static class Garbage {
 		catch (Exception ex) {
 			Debug.WarningOnce($"Failed to set LargeObjectHeapCompactionMode: {ex.GetTypeName()}: {ex.Message}");
 		}
+#endif
 	}
 
 	internal static void Collect(bool compact = false, bool blocking = false, bool background = true) {
@@ -77,6 +79,13 @@ internal static class Garbage {
 				MarkCompact();
 			}
 
+#if ANDROID
+			GC.Collect(
+				generation: int.MaxValue,
+				mode: background ? GCCollectionMode.Optimized : GCCollectionMode.Forced,
+				blocking: blocking
+			);
+#else
 			try {
 				var latencyMode = GCSettings.LatencyMode;
 				try {
@@ -104,6 +113,7 @@ internal static class Garbage {
 					blocking: blocking
 				);
 			}
+#endif
 		}
 		finally {
 			ManualCollection = false;
@@ -193,6 +203,13 @@ internal static class Garbage {
 			Stopwatch.Restart();
 
 			// No trace message as that would be _incredibly_ annoying.
+#if ANDROID
+			GC.Collect(
+				generation: 1,
+				mode: GCCollectionMode.Forced,
+				blocking: false
+			);
+#else
 			GC.Collect(
 				generation: 1,
 				mode: GCCollectionMode.Forced,
@@ -200,10 +217,12 @@ internal static class Garbage {
 				compacting: false
 			);
 			AdjustHeuristic();
+#endif
 		}
 
 		[MethodImpl(Runtime.MethodImpl.Inline)]
 		private static void AdjustHeuristic() {
+#if !ANDROID
 			var collectionInfo = GC.GetGCMemoryInfo(GCKind.Ephemeral);
 			var pauseDurations = collectionInfo.PauseDurations;
 			var totalPauseDuration = TimeSpan.Zero;
@@ -223,6 +242,7 @@ internal static class Garbage {
 			if (ShouldDump.Exchange(false)) {
 				Dump(collectionInfo);
 			}
+#endif
 		}
 
 		private static void Dump(in GCMemoryInfo collectionInfo) {

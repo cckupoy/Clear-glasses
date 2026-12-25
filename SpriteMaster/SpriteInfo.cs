@@ -1,4 +1,4 @@
-﻿using LinqFasterer;
+using LinqFasterer;
 using CommunityToolkit.HighPerformance;
 using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Configuration;
@@ -235,6 +235,88 @@ internal sealed class SpriteInfo : IDisposable {
 	internal static void Purge(XTexture2D reference, Bounds? bounds, in DataRef<byte> data, bool animated) =>
 		reference.Meta().Purge(reference, bounds, data, animated: animated);
 
+#if ANDROID
+	private static readonly System.Reflection.PropertyInfo? TextureActualWidthProp =
+		typeof(XTexture2D).GetProperty("ActualWidth", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+	private static readonly System.Reflection.PropertyInfo? TextureActualHeightProp =
+		typeof(XTexture2D).GetProperty("ActualHeight", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+
+	private static int NextPowerOfTwo(int value) {
+		if (value <= 1) {
+			return 1;
+		}
+		int p = 1;
+		while (p < value && p < (1 << 30)) {
+			p <<= 1;
+		}
+		return p;
+	}
+
+	private static bool ReadTextureDataAndroid(XTexture2D reference, byte[] dest, bool isCompressed) {
+		int width = reference.Width;
+		int height = reference.Height;
+
+		if (!isCompressed) {
+			try {
+				reference.GetData(0, new XRectangle(0, 0, width, height), dest, 0, dest.Length);
+				return true;
+			}
+			catch (ArgumentException) {
+				// Fall through to full backing-texture read for Android MonoGame POT-padded textures.
+			}
+			catch (Exception ex) {
+				Debug.WarningOnce($"Failed to read texture region for '{reference.NormalizedName()}' ({width}x{height}, {reference.Format}): {ex.GetTypeName()}: {ex.Message}");
+				return false;
+			}
+
+			try {
+				int actualWidth = TextureActualWidthProp?.GetValue(reference) is int aw && aw > 0 ? aw : NextPowerOfTwo(width);
+				int actualHeight = TextureActualHeightProp?.GetValue(reference) is int ah && ah > 0 ? ah : NextPowerOfTwo(height);
+
+				if (actualWidth == width && actualHeight == height) {
+					actualWidth = NextPowerOfTwo(width);
+					actualHeight = NextPowerOfTwo(height);
+				}
+
+				if (actualWidth < width || actualHeight < height) {
+					Debug.WarningOnce($"Android backing size smaller than logical size for '{reference.NormalizedName()}': {actualWidth}x{actualHeight} < {width}x{height}");
+					return false;
+				}
+
+				int fullByteSize = reference.Format.SizeBytes(new Vector2I(actualWidth, actualHeight));
+				var fullData = GC.AllocateUninitializedArray<byte>(fullByteSize);
+				reference.GetData(fullData);
+
+				int destStride = reference.Format.SizeBytes(width);
+				int fullStride = reference.Format.SizeBytes(actualWidth);
+
+				if (destStride == fullStride && dest.Length <= fullData.Length) {
+					Buffer.BlockCopy(fullData, 0, dest, 0, dest.Length);
+				}
+				else {
+					for (int y = 0; y < height; ++y) {
+						Buffer.BlockCopy(fullData, y * fullStride, dest, y * destStride, destStride);
+					}
+				}
+				return true;
+			}
+			catch (Exception ex) {
+				Debug.WarningOnce($"Failed fallback GetData on Android for '{reference.NormalizedName()}' ({width}x{height}, {reference.Format}): {ex.GetTypeName()}: {ex.Message}");
+				return false;
+			}
+		}
+
+		try {
+			reference.GetData(dest);
+			return true;
+		}
+		catch (Exception ex) {
+			Debug.WarningOnce($"Failed compressed GetData on Android for '{reference.NormalizedName()}' ({width}x{height}, {reference.Format}): {ex.GetTypeName()}: {ex.Message}");
+			return false;
+		}
+	}
+#endif
+
 	[StructLayout(LayoutKind.Auto)]
 	internal readonly ref struct Initializer {
 
@@ -401,7 +483,14 @@ internal sealed class SpriteInfo : IDisposable {
 					// TODO : Switch this around to use ReadOnlySequence so our hash is specific to the sprite
 					var tempRefData = GC.AllocateUninitializedArray<byte>(reference.SizeBytes());
 					Debug.Trace($"Reloading Texture Data (not in cache): {reference.NormalizedName(DrawingColor.LightYellow)}");
+#if ANDROID
+					if (!ReadTextureDataAndroid(reference, tempRefData, refMeta.IsCompressed)) {
+						refMeta.AddNoResample(dimensions);
+						InitializationException.Throw($"Failed to read texture data on Android for '{reference.NormalizedName()}' ({reference.Width}x{reference.Height}, {reference.Format})");
+					}
+#else
 					reference.GetData(tempRefData);
+#endif
 					refMeta.CachedRawData = tempRefData;
 					if (!refMeta.IsCompressed) {
 						// we can only use uncompressed data at this stage.
