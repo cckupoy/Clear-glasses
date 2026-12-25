@@ -1,4 +1,4 @@
-﻿#define USE_MULTIDRAW
+#define USE_MULTIDRAW
 
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -432,6 +432,7 @@ internal static class Snow {
 
 	private const int ReferenceScreenArea = (2560 * 1440) / 16;
 
+#if !ANDROID
 	[Harmonize(
 		typeof(Game1),
 		"populateDebrisWeatherArray",
@@ -440,6 +441,7 @@ internal static class Snow {
 		instance: false,
 		critical: false
 	)]
+#endif
 	public static bool PopulateDebrisWeatherArray() {
 		if (!Config.IsEnabled || !Config.Extras.Snow.IsEnabled) {
 			return true;
@@ -453,6 +455,23 @@ internal static class Snow {
 
 		return true;
 	}
+
+#if ANDROID
+	[Harmonize(
+		typeof(Game1),
+		"populateDebrisWeatherArray",
+		Harmonize.Fixation.Prefix,
+		Harmonize.PriorityLevel.Last,
+		instance: false,
+		critical: false
+	)]
+	public static bool PopulateDebrisWeatherArrayPatch(List<WeatherDebris> debris, int base_debris_count, int debris_index) {
+		_ = debris;
+		_ = base_debris_count;
+		_ = debris_index;
+		return PopulateDebrisWeatherArray();
+	}
+#endif
 
 	private static float GetRandomFloat(Random random) {
 		return (float)random.NextDouble();

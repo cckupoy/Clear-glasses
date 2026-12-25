@@ -1,12 +1,15 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 
 namespace SpriteMaster;
 
 internal static class DirectoryCleanup {
-	internal static void Cleanup() {
-		if (Path.GetDirectoryName(typeof(DirectoryCleanup).Assembly.Location) is not { } root) {
+	internal static void Cleanup(string? rootDirectory = null) {
+		var root = !string.IsNullOrEmpty(rootDirectory)
+			? rootDirectory
+			: Path.GetDirectoryName(typeof(DirectoryCleanup).Assembly.Location);
+		if (string.IsNullOrEmpty(root) || !Directory.Exists(root)) {
 			Debug.Trace("Could not determine root directory to perform cleanup");
 			return;
 		}

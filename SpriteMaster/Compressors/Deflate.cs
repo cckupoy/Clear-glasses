@@ -1,4 +1,4 @@
-﻿using Ionic.Zlib;
+using Ionic.Zlib;
 using JetBrains.Annotations;
 using LinqFasterer;
 using CommunityToolkit.HighPerformance;
@@ -56,7 +56,7 @@ internal static class Deflate {
 		ZlibStream? compressor = null;
 		try {
 			using var val = new MemoryStream(CompressedLengthEstimate(data));
-			using (compressor = new ZlibStream(val, CompressionMode.Compress, CompressionLevel.BestCompression)) {
+			using (compressor = new ZlibStream(val, CompressionMode.Compress, CompressionLevel.BestCompression, leaveOpen: true)) {
 				SetStrategy?.Invoke(compressor, CompressionStrategy.Filtered);
 				compressor.Write(data, 0, data.Length);
 			}
@@ -71,7 +71,7 @@ internal static class Deflate {
 	[Pure, MustUseReturnValue]
 	internal static byte[] Compress(byte[] data) {
 		using var val = new MemoryStream(CompressedLengthEstimate(data));
-		using (var compressor = new ZlibStream(val, CompressionMode.Compress, CompressionLevel.BestCompression)) {
+		using (var compressor = new ZlibStream(val, CompressionMode.Compress, CompressionLevel.BestCompression, leaveOpen: true)) {
 			SetStrategy?.Invoke(compressor, CompressionStrategy.Filtered);
 			compressor.Write(data, 0, data.Length);
 		}
@@ -81,7 +81,7 @@ internal static class Deflate {
 	[Pure, MustUseReturnValue, MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static byte[] CompressBytes(ReadOnlySpan<byte> data) {
 		using var val = new MemoryStream(CompressedLengthEstimate(data));
-		using (var compressor = new ZlibStream(val, CompressionMode.Compress, CompressionLevel.BestCompression)) {
+		using (var compressor = new ZlibStream(val, CompressionMode.Compress, CompressionLevel.BestCompression, leaveOpen: true)) {
 			SetStrategy?.Invoke(compressor, CompressionStrategy.Filtered);
 			compressor.Write(data.ToArray(), 0, data.Length);
 		}
@@ -116,13 +116,14 @@ internal static class Deflate {
 		long resultLength;
 
 		fixed (T* resultPtr = result) {
-			using var resultStream = new UnmanagedMemoryStream((byte*)resultPtr, result.Length * sizeof(T));
+			long resultByteCapacity = (long)result.Length * sizeof(T);
+			using var resultStream = new UnmanagedMemoryStream((byte*)resultPtr, 0, resultByteCapacity, FileAccess.Write);
 
-			using var compressor = new ZlibStream(resultStream, CompressionMode.Compress, CompressionLevel.BestCompression);
-			SetStrategy?.Invoke(compressor, CompressionStrategy.Filtered);
-			compressor.Write(data.ToArray(), 0, data.Length);
-			compressor.Flush();
-			resultLength = AlignCount<T>(compressor.TotalOut);
+			using (var compressor = new ZlibStream(resultStream, CompressionMode.Compress, CompressionLevel.BestCompression, leaveOpen: true)) {
+				SetStrategy?.Invoke(compressor, CompressionStrategy.Filtered);
+				compressor.Write(data.ToArray(), 0, data.Length);
+			}
+			resultLength = AlignCount<T>(resultStream.Position);
 		}
 
 		if (result.Length != resultLength) {

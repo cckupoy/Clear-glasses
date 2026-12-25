@@ -143,7 +143,7 @@
 		<InternalsAssemblyUseEmptyMethodBodies>false</InternalsAssemblyUseEmptyMethodBodies>
 		<TargetFramework Condition="'$(BuildAndroid)' != 'true'">net6.0</TargetFramework>
 		<TargetFramework Condition="'$(BuildAndroid)' == 'true'">net9.0</TargetFramework>
-		<Version>0.2.6</Version>
+		<Version>0.2.7</Version>
 		<Product />
 		<Authors />
 		<Company />

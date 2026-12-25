@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using LinqFasterer;
 using CommunityToolkit.HighPerformance;
 using SpriteMaster.Extensions;
@@ -58,7 +58,7 @@ internal static class SystemIo {
 		IOC.DeflateStream? compressor = null;
 		try {
 			using var val = new MemoryStream(CompressedLengthEstimate(data));
-			using (compressor = new IOC.DeflateStream(val, IOC.CompressionLevel.Optimal)) {
+			using (compressor = new IOC.DeflateStream(val, IOC.CompressionLevel.Optimal, leaveOpen: true)) {
 				compressor.Write(data, 0, data.Length);
 			}
 			return val.GetArray();
@@ -72,7 +72,7 @@ internal static class SystemIo {
 	[Pure, MustUseReturnValue]
 	internal static byte[] Compress(byte[] data) {
 		using var val = new MemoryStream(CompressedLengthEstimate(data));
-		using (var compressor = new IOC.DeflateStream(val, IOC.CompressionLevel.Optimal)) {
+		using (var compressor = new IOC.DeflateStream(val, IOC.CompressionLevel.Optimal, leaveOpen: true)) {
 			compressor.Write(data, 0, data.Length);
 		}
 		return val.GetArray();
@@ -81,7 +81,7 @@ internal static class SystemIo {
 	[Pure, MustUseReturnValue, MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static byte[] CompressBytes(ReadOnlySpan<byte> data) {
 		using var val = new MemoryStream(CompressedLengthEstimate(data));
-		using (var compressor = new IOC.DeflateStream(val, IOC.CompressionLevel.Optimal)) {
+		using (var compressor = new IOC.DeflateStream(val, IOC.CompressionLevel.Optimal, leaveOpen: true)) {
 			compressor.Write(data);
 		}
 		return val.GetArray();
@@ -114,12 +114,13 @@ internal static class SystemIo {
 		long resultLength;
 
 		fixed (T* resultPtr = result) {
-			using var resultStream = new UnmanagedMemoryStream((byte*)resultPtr, result.Length * sizeof(T));
+			long resultByteCapacity = (long)result.Length * sizeof(T);
+			using var resultStream = new UnmanagedMemoryStream((byte*)resultPtr, 0, resultByteCapacity, FileAccess.Write);
 
-			using var compressor = new IOC.DeflateStream(resultStream, IOC.CompressionLevel.Optimal);
-			compressor.Write(data.ToArray(), 0, data.Length);
-			compressor.Flush();
-			resultLength = resultStream.Position;
+			using (var compressor = new IOC.DeflateStream(resultStream, IOC.CompressionLevel.Optimal, leaveOpen: true)) {
+				compressor.Write(data.ToArray(), 0, data.Length);
+			}
+			resultLength = AlignCount<T>(resultStream.Position);
 		}
 
 		if (result.Length != resultLength) {

@@ -1,4 +1,4 @@
-﻿using SpriteMaster.Extensions;
+using SpriteMaster.Extensions;
 using SpriteMaster.Extensions.Reflection;
 using SpriteMaster.Types.Reflection;
 using System;
@@ -23,6 +23,7 @@ internal static class ColorChanger {
 		return staticBuffer;
 	}
 
+#if !ANDROID
 	[Harmonize(
 		typeof(StardewValley.Game1),
 		"StardewValley.ColorChanger",
@@ -32,6 +33,7 @@ internal static class ColorChanger {
 		instance: false,
 		critical: false
 	)]
+#endif
 	public static bool SwapColor(ref XTexture2D __result, XTexture2D texture, int targetColorIndex1, int r1, int g1, int b1, int startPixelIndex, int endPixelIndex) {
 		if (ColorChangerBuffer is null) {
 			return true;
@@ -80,6 +82,7 @@ internal static class ColorChanger {
 		return false;
 	}
 
+#if !ANDROID
 	[Harmonize(
 		typeof(StardewValley.Game1),
 		"StardewValley.ColorChanger",
@@ -89,6 +92,7 @@ internal static class ColorChanger {
 		instance: false,
 		critical: false
 	)]
+#endif
 	public static bool SwapColor(XTexture2D texture, int targetColorIndex1, byte r1, byte g1, byte b1, int targetColorIndex2, byte r2, byte g2, byte b2) {
 		if (ColorChangerBuffer is null) {
 			return true;

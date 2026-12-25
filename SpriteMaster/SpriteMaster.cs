@@ -64,7 +64,9 @@ public sealed class SpriteMaster : Mod {
 
 		Runtime.CorrectProcessorAffinity();
 
+#if !ANDROID
 		DirectoryCleanup.Cleanup();
+#endif
 
 #if !ANDROID
 		GLExt.EnableDebugging();
@@ -244,6 +246,9 @@ public sealed class SpriteMaster : Mod {
 		Initialize();
 
 		if (!string.IsNullOrEmpty(help.DirectoryPath)) {
+#if ANDROID
+			DirectoryCleanup.Cleanup(help.DirectoryPath);
+#endif
 			Config.SetPath(Path.Combine(help.DirectoryPath, ConfigName));
 			if (!ConfigLoadedFromDisk) {
 				InitializeConfig();

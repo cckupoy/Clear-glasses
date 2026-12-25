@@ -319,11 +319,11 @@ internal static unsafe class GLExt {
 
 			if (Version is { } version) {
 				var contextVersion = ContextVersion.Value;
-				if (version.Major < contextVersion.Major) {
+				if (version.Major > contextVersion.Major) {
 					return false;
 				}
 
-				if (version.Major == contextVersion.Major && version.Minor < contextVersion.Minor) {
+				if (version.Major == contextVersion.Major && version.Minor > contextVersion.Minor) {
 					return false;
 				}
 			}

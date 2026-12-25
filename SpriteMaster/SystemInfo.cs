@@ -1,4 +1,4 @@
-﻿using LinqFasterer;
+using LinqFasterer;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Extensions;
@@ -190,7 +190,7 @@ internal static partial class SystemInfo {
 		AppendTabbedLine(0, "System Information:");
 
 		try {
-			AppendTabbedLine(1, $"Architecture: {(Environment.Is64BitProcess ? "x64" : "x86")}");
+			AppendTabbedLine(1, $"Architecture: {RuntimeInformation.ProcessArchitecture}");
 			AppendTabbedLine(1, $"Number of Cores: {Environment.ProcessorCount}");
 			var osVersion = Environment.OSVersion.ToString();
 			if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) {

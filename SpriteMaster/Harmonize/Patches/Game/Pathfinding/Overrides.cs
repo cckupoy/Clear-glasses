@@ -1,4 +1,4 @@
-﻿//#define VALIDATE_ROUTES
+//#define VALIDATE_ROUTES
 
 using HarmonyLib;
 using LinqFasterer;
@@ -38,6 +38,7 @@ internal static partial class Pathfinding {
 		}
 	}
 
+#if !ANDROID
 	[Harmonize(
 		typeof(NPC),
 		"getLocationRoute",
@@ -45,6 +46,7 @@ internal static partial class Pathfinding {
 		Harmonize.PriorityLevel.Last,
 		critical: false
 	)]
+#endif
 	public static bool GetLocationRoute(NPC __instance, ref List<string>? __result, string startingLocation, string endingLocation) {
 		if (!Config.IsUnconditionallyEnabled || !Config.Extras.Pathfinding.OptimizeWarpPoints) {
 			return true;

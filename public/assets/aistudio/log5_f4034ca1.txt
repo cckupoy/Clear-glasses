@@ -1,0 +1,407 @@
+Filter messages:
+ |  |  |  |  | 
+search to filter log...
+    
+showing 1 to 361 of 364 (total: 364)
+19:48:38	INFO	SMAPI	SMAPI v4.3.2.5 - 1775226918 with Stardew Valley 1.6.15.3 build 26177 on Android Unix 36.0.0.0
+19:48:38	INFO	SMAPI	Launcher v2.3.0 - 1796150883
+19:48:38	INFO	SMAPI	Mods go here: /storage/emulated/0/Android/data/abc.smapi.gameloader/files/Mods
+19:48:38	TRACE	SMAPI	Log started at 2026-12-25T12:48:38 UTC
+19:48:38	TRACE	SMAPI	Starting saves backup...
+19:48:38	TRACE	SMAPI	On ApplyHarmonyPatchAll()..
+19:48:38	TRACE	SMAPI	Already backed up today.
+19:48:38	TRACE	SMAPI	Done harmony.PatchAll()
+19:48:38	TRACE	SMAPI	MobileFarmChooserPatcher patched
+19:48:38	INFO	SMAPI	You enabled developer mode, so the console will be much more verbose. You can disable it by installing the non-developer version of SMAPI.
+19:48:38	DEBUG	SMAPI	Waiting for game to launch...
+19:48:39	TRACE	game	Instance_Initialize() finished, elapsed = '00:00:00.1395227'
+19:48:39	TRACE	game	Instance_LoadContent() finished, elapsed = '00:00:00.2574253'
+19:48:39	DEBUG	SMAPI	Loading mod metadata...
+19:48:39	DEBUG	SMAPI	Loading mods...
+19:48:39	TRACE	SMAPI	   Generic Mod Config Menu (from Mods/GenericModConfigMenu/GenericModConfigMenu.dll, ID: spacechase0.GenericModConfigMenu, assembly version: 1.16.0)...
+19:48:40	TRACE	SMAPI	      Rewrote GenericModConfigMenu.dll to fix Game1.get_locations method, IClickableMenu.drawToolTip method, OptionsPage.options field...
+19:48:40	TRACE	SMAPI	      Rewrote GenericModConfigMenu.dll to fix GameMenu.optionsTab (field => const)...
+19:48:40	TRACE	SMAPI	      Rewrote GenericModConfigMenu.dll to fix Game1.parseText (added missing optional parameters), IClickableMenu.drawTextureBox (added missing optional parameters), OptionsButton..ctor (added missing optional parameters)...
+19:48:40	TRACE	SMAPI	      Rewrote GenericModConfigMenu.dll to fix Replace Method: System.Void Microsoft.Xna.Framework.Graphics.Texture2D::GetData<Microsoft.Xna.Framework.Color>(!!0[])...
+19:48:40	TRACE	SMAPI	      Detected direct console access (System.Console type) in assembly GenericModConfigMenu.dll.
+19:48:40	TRACE	SMAPI	Start GenericModConfigFix
+19:48:40	TRACE	SMAPI	Patch ModEntry.OnRendered()
+19:48:40	TRACE	SMAPI	Done GenericModConfigFix
+19:48:40	TRACE	SMAPI	   Clear Glasses (from Mods/ClearGlasses/ClearGlasses.dll, ID: aurpine.ClearGlasses, assembly version: 0.0.0)...
+19:48:40	TRACE	SMAPI	      Loading assembly 'CommunityToolkit.HighPerformance.dll'...
+19:48:40	TRACE	SMAPI	      Loading assembly 'FastExpressionCompiler.LightExpression.dll'...
+19:48:40	TRACE	SMAPI	      Loading assembly 'PriorityQueue.dll'...
+19:48:40	TRACE	SMAPI	      Loading assembly 'Tomlyn.dll'...
+19:48:40	TRACE	SMAPI	      Loading assembly 'LinqFasterer.dll'...
+19:48:40	TRACE	SMAPI	      Loading assembly 'Pastel.dll'...
+19:48:40	TRACE	SMAPI	      Rewrote ClearGlasses.dll for OS...
+19:48:41	TRACE	SMAPI	      Rewrote ClearGlasses.dll to fix Replace Method: System.Void Microsoft.Xna.Framework.Graphics.Texture2D::GetData<Microsoft.Xna.Framework.Color>(!!0[])...
+19:48:41	TRACE	SMAPI	      Detected game patcher in assembly ClearGlasses.dll.
+19:48:41	TRACE	SMAPI	      Loading assembly 'ClearGlasses.dll' (rewritten)...
+19:48:43	INFO	SMAPI	Loaded 2 mods: This section is hidden. Click here to show it.
+19:48:43	INFO	SMAPI	   --------------------------------------------------
+19:48:43	INFO	SMAPI	      These mods directly change the game code. They're more likely to cause errors or bugs in-game; if
+19:48:43	INFO	SMAPI	      your game has issues, try removing these first. Otherwise you can ignore this warning.
+19:48:43	INFO	SMAPI	      - Clear Glasses
+19:48:43	TRACE	SMAPI	   Direct console access
+19:48:43	TRACE	SMAPI	   --------------------------------------------------
+19:48:43	TRACE	SMAPI	      These mods access the SMAPI console window directly. This is more fragile, and their output may not
+19:48:43	TRACE	SMAPI	      be logged by SMAPI.
+19:48:43	TRACE	SMAPI	      - Generic Mod Config Menu
+19:48:43	DEBUG	SMAPI	Launching mods...
+19:48:44	TRACE	game	Registered trigger action handler 'spacechase0.GenericModConfigMenu_OpenModConfig'.
+19:48:44	TRACE	Clear Glasses	[Cleanup] Could not determine root directory to perform cleanup
+19:48:44	INFO	Clear Glasses	[Initialize] Clear Glasses 0.2.6 build 23023 (Release, 0.2.6, aurpine)
+19:48:44	TRACE	Clear Glasses	[ApplyPatches] Applying Patches (early)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Configuration.Preview.PrecipitationPatches.IsSnowingHere (PrecipitationPatches::IsSnowingHereReverse)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Core.OnDrawImpl.Draw (OnDrawImpl::RawDraw)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.PExit.Exit (PExit::Exit)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Configuration.Preview.PrecipitationPatches.IsSnowingHere (PrecipitationPatches::IsSnowingHere)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.ColorChanger.swapColor (ColorChanger::SwapColor)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.GL.Texture2DExt.GenerateGLTextureIfRequired (Texture2DExt::GenerateGLTextureIfRequiredOverride)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.ModContentManager.LoadRawImageData (ModContentManager::OnLoadRawImageData)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PTexture2D..ctor (PTexture2D::OnConstructTexture2D)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Configuration.Preview.PrecipitationPatches.IsRainingHere (PrecipitationPatches::IsRainingHere)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Exception Patching Method SpriteMaster.Harmonize.Patches.Game.ColorChanger.swapColor (ColorChanger::SwapColor)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.ShadowedText.drawTextWithShadow (ShadowedText::DrawTextWithShadow)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.ColorChanger.swapColors (ColorChanger::SwapColor)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Exception Patching Method SpriteMaster.Harmonize.Patches.Game.ColorChanger.swapColors (ColorChanger::SwapColor)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.HoeDirt.drawAboveFrontLayer (HoeDirt::DrawAboveFrontLayerPre)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Core.OnDrawImpl.Draw (OnDrawImpl::RawDraw)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PTexture2D..ctor (PTexture2D::OnConstructTexture2DPost)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PTexture2D.PlatformGetData (PTexture2D::OnPlatformGetData)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.ShadowedText.drawTextWithShadow (ShadowedText::DrawTextWithShadow)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.GL.Texture2DExt.Activate (Texture2DExt::ActivateTranspiler)
+19:48:44	DEBUG	Clear Glasses	[IsSupported] Deflate Compression not supported: 'ObjectDisposedException Cannot access a closed Stream.'
+19:48:44	DEBUG	Clear Glasses	[IsSupported] System.IO Compression not supported: 'ObjectDisposedException Cannot access a closed Stream.'
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PGraphicsDevice.Present (PGraphicsDevice::PresentPre)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PTexture2D.PlatformSetData (PTexture2D::PlatformSetDataTranspiler2)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PGraphicsDevice.Present (PGraphicsDevice::PresentPost)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.Line.drawLineWithScreenCoordinates (Line::DrawLineWithScreenCoordinates)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.ShadowedText.drawTextWithColoredShadow (ShadowedText::DrawTextWithColoredShadow)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PTexture2D.PlatformSetData (PTexture2D::PlatformSetDataTranspiler)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PGraphicsDevice.BeginDraw (PGraphicsDevice::OnBeginDraw)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PGraphicsDevice.Reset (PGraphicsDevice::OnResetPost)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PGraphicsDevice.SetVertexAttributeArray (PGraphicsDevice::OnSetVertexAttributeArray)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PGraphicsDevice.PlatformDrawUserIndexedPrimitives (PGraphicsDevice::OnDrawUserIndexedPrimitives)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.Snow..ctor (Snow::WeatherDebrisReverse)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.Snow.drawWeather (Snow::DrawWeatherPre)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PGraphicsDevice.PlatformDrawUserIndexedPrimitives (PGraphicsDevice::OnDrawUserIndexedPrimitives)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.Snow.drawWeather (Snow::DrawWeatherPost)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.Snow.updateWeather (Snow::UpdateWeatherPre)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.Snow.updateWeather (Snow::UpdateWeatherPost)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.Snow.updateRainDropPositionForPlayerMovement (Snow::UpdateRainDropPositionForPlayerMovement)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.Snow.populateDebrisWeatherArray (Snow::PopulateDebrisWeatherArray)
+19:48:44	WARN	Clear Glasses	[GetPatchMethod] Failed to patch [38;2;255;255;224mGame1[0m.[38;2;255;255;224mpopulateDebrisWeatherArray[0m
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Exception Patching Method SpriteMaster.Harmonize.Patches.Game.Snow.populateDebrisWeatherArray (Snow::PopulateDebrisWeatherArray)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.Threading.Run (Threading::Run)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.Threading.EnsureUIThread (Threading::EnsureUIThreadTranspiler)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.Utility.removeDuplicates (Utility::RemoveDuplicates)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.xTile.get_Item (xTile::DeprecationManagerWarnPre)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.xTile.get_Item (xTile::DeprecationManagerWarnPost)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.xTile.IndexKey (xTile::DeprecationManagerWarnPre)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.xTile.IndexKey (xTile::DeprecationManagerWarnPost)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PGraphicsDeviceManager..ctor (PGraphicsDeviceManager::OnRenderTarget2DConstruct)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PGraphicsDeviceManager..ctor (PGraphicsDeviceManager::OnRenderTarget2DConstructPost)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PGraphicsDeviceManager.ApplyChanges (PGraphicsDeviceManager::OnApplyChanges)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.PGraphicsDeviceManager.ApplyChanges (PGraphicsDeviceManager::OnApplyChangesPost)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.Game.Pathfinding.Pathfinding.getLocationRoute (Pathfinding::GetLocationRoute)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Exception Patching Method SpriteMaster.Harmonize.Patches.Game.Pathfinding.Pathfinding.getLocationRoute (Pathfinding::GetLocationRoute)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.TMX.TMXParser.Parse (TMXParser::ParsePre)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.TMX.TMXParser.Parse (TMXParser::ParsePost)
+repeats 1 times
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.TMX.TMXParser.Parse (TMXParser::ParsePre)
+repeats 1 times
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.TMX.TMXParser.Parse (TMXParser::ParsePost)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Patching Method SpriteMaster.Harmonize.Patches.SMAPI.DeprecationManager.Warn (DeprecationManager::DeprecationManagerWarnPre)
+19:48:44	TRACE	Clear Glasses	[ApplyPatches] Applying Patches (late)
+19:48:44	TRACE	Clear Glasses	[ApplyPatch] Skipping Method Patch SpriteMaster.Harmonize.Patches.Mods.CustomNPCFixes.PCustomNPCFixes.FixSchedules (PCustomNPCFixes::FixSchedules): mod 'spacechase0.CustomNPCFixes' not loaded
+19:48:44	TRACE	Clear Glasses	[ApplyPatches] Done Applying Patches
+19:48:44	DEBUG	SMAPI	Mods loaded and ready!
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[209, 166] [10, 18]]: DisabledSolid
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[233, 184] [10, 18]]: DisabledSolid
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[250, 51] [4, 22]]: DisabledSolid
+19:48:44	TRACE	Clear Glasses	[FetchOrCreate] Not enough frame time left to begin resampling '[38;2;255;255;224m[Unknown][0m' (async cached) ([38;2;173;216;230m0.7151[0m ms >= [38;2;173;216;230m0.5349[0m ms)
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[72, 35] [8, 18]]: DisabledSolid
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[254, 27] [1, 1]]: DisabledSolid
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[221, 184] [10, 18]]: DisabledSolid
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[185, 122] [14, 20]]: DisabledSolid
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[153, 122] [14, 20]]: DisabledSolid
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[1, 107] [14, 20]]: DisabledSolid
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[103, 224] [10, 12]]: DisabledSolid
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[1, 191] [4, 18]]: DisabledSolid
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[43, 129] [2, 12]]: DisabledSolid
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[179, 144] [10, 20]]: DisabledSolid
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[237, 222] [12, 12]]: DisabledSolid
+19:48:44	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[33, 107] [14, 20]]: DisabledSolid
+19:48:45	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[165, 236] [10, 12]]: DisabledSolid
+19:48:45	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[13, 171] [10, 18]]: DisabledSolid
+19:48:45	TRACE	Clear Glasses	[FetchOrCreate] Not enough frame time left to begin resampling '[38;2;255;255;224m[Unknown][0m' (async cached) ([38;2;173;216;230m1.2958[0m ms >= [38;2;173;216;230m1.2626[0m ms)
+19:48:45	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[84, 55] [4, 22]]: DisabledSolid
+19:48:45	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[99, 185] [10, 18]]: DisabledSolid
+19:48:45	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[177, 236] [10, 12]]: DisabledSolid
+19:48:45	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[61, 224] [10, 12]]: DisabledSolid
+19:48:45	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[212, 100] [16, 20]]: DisabledSolid
+19:48:46	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[201, 122] [14, 20]]: DisabledSolid
+19:48:46	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[15, 225] [10, 12]]: DisabledSolid
+19:48:46	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[135, 222] [8, 14]]: DisabledSolid
+19:48:46	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[93, 166] [2, 16]]: DisabledSolid
+19:48:46	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[169, 122] [14, 20]]: DisabledSolid
+19:48:46	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[243, 164] [12, 18]]: DisabledSolid
+19:48:46	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[245, 184] [10, 18]]: DisabledSolid
+19:48:46	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[111, 123] [8, 18]]: DisabledSolid
+19:48:46	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[1, 227] [10, 12]]: DisabledSolid
+19:48:46	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[165, 222] [18, 12]]: DisabledSolid
+19:48:46	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[205, 222] [14, 12]]: DisabledSolid
+19:48:46	TRACE	Clear Glasses	[FetchOrCreate] Not enough frame time left to begin resampling '[38;2;255;255;224m[Unknown][0m' (async cached) ([38;2;173;216;230m0.8381[0m ms >= [38;2;173;216;230m0.3277[0m ms)
+19:48:46	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[21, 249] [4, 6]]: DisabledSolid
+19:48:46	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[245, 144] [10, 18]]: DisabledSolid
+19:48:46	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[1, 171] [10, 18]]: DisabledSolid
+19:48:47	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[25, 171] [10, 18]]: DisabledSolid
+19:48:47	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[17, 107] [14, 20]]: DisabledSolid
+19:48:47	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[203, 144] [10, 20]]: DisabledSolid
+19:48:47	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[97, 145] [12, 18]]: DisabledSolid
+19:48:47	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[111, 144] [12, 20]]: DisabledSolid
+19:48:48	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[1, 129] [12, 20]]: DisabledSolid
+19:48:48	TRACE	Clear Glasses	[FetchOrCreate] Texture Data fetch for '[38;2;255;255;224m[Unknown][0m' (async) was [38;2;255;0;0mblocked[0m; retrying later
+repeats 7 times
+19:48:48	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[207, 186] [8, 18]]: DisabledSolid
+19:48:48	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[87, 185] [10, 18]]: DisabledSolid
+19:48:49	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[230, 100] [16, 20]]: DisabledSolid
+19:48:49	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[201, 236] [10, 12]]: DisabledSolid
+19:48:50	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[75, 223] [12, 12]]: DisabledSolid
+19:48:50	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[217, 186] [2, 4]]: DisabledSolid
+19:48:51	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[121, 122] [14, 20]]: DisabledSolid
+19:49:02	TRACE	SMAPI	Starting load cueModificationData...
+19:49:02	TRACE	game	setGameMode( 'titleScreenGameMode (0)' )
+19:49:03	INFO	SMAPI	Type 'help' for help, or 'help <cmd>' for a command's usage
+19:49:03	TRACE	Clear Glasses	Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+19:49:03	TRACE	Clear Glasses	[Collect] Garbage Collecting
+19:49:03	INFO	Clear Glasses	[Dump] System Information:
+	Architecture: x64
+	Number of Cores: 8
+	OS Version: Unix 36.0.0.0
+	CPU Information
+		Brand             : Unknown
+		Microarchitecture : Unknown
+		Family            : 0
+		Model             : 0
+		Stepping          : 0
+		Type              : OriginalOem
+		Instruction Sets:
+			SSSE3  : false
+			SSE4.1 : false
+			BMI2   : false
+			AVX2   : false
+	Total Committed Memory: 92.43 MiB
+	Total Available Memory: 265.34 MiB
+	Graphics Adapter
+		Description    : 
+		Vendor         : Qualcomm
+		Dedicated      : False
+19:49:03	INFO	Clear Glasses	[Dump] GLExt Dump:
+  Context Version: 3.2
+  CreateTextures              : False
+  TexStorage2D                : False
+  TextureStorage2D            : False
+  TextureStorage2DExt         : False
+  CopyImageSubData            : True
+  GetInteger64v               : True
+  GetTexImage                 : False
+  GetTextureSubImage          : False
+  GetCompressedTexImage       : False
+  GetCompressedTextureSubImage: False
+  DrawElements                : False
+  DrawRangeElements           : False
+  VertexAttribPointer         : False
+  BindBuffer                  : False
+  BufferData                  : False
+  VertexAttribDivisor         : False
+  GetTexParameteriv           : False
+  _bindTexture                : False
+  _pixelStorei                : False
+19:49:03	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mLooseSprites\MobileAtlas_manually_made[0m
+19:49:03	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mLooseSprites\Cursors[0m
+19:49:03	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mMinigames\Clouds[0m
+19:49:03	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mMinigames\TitleButtons[0m
+repeats 1 times
+19:49:03	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224m[Unknown][0m
+19:49:03	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\MobileAtlas_manually_made'] Est: 0 ms, Act: 16.6028 ms  (148.50 KiB) (rem: -104.1266 ms)
+19:49:03	TRACE	SMAPI	Generic Mod Config Menu loaded asset 'Mods/GenericModConfigMenu/ConfigButton'.
+19:49:03	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mMods\GenericModConfigMenu\ConfigButton[0m
+19:49:04	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\Clouds'] Est: 15.8481 ms, Act: 3.7934 ms  (141.75 KiB) (rem: -299.4739 ms)
+19:49:04	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\Clouds'] Est: 29.7115 ms, Act: 1.5867 ms  (422.81 KiB) (rem: -242.4207 ms)
+19:49:04	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\Clouds'] Est: 18.9481 ms, Act: 5.4536 ms  (614.63 KiB) (rem: -193.7102 ms)
+19:49:05	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[212, 100] [16, 20]]: DisabledSolid
+19:49:06	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\Clouds'] Est: 24.1081 ms, Act: 3.8997 ms  (1.14 MiB) (rem: -1038.4501 ms)
+19:49:06	TRACE	SMAPI	Generic Mod Config Menu loaded asset 'Mods/GenericModConfigMenu/KeyboardButton'.
+19:49:06	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mMaps\MenuTiles[0m
+19:49:06	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mLooseSprites\font_bold[0m
+19:49:06	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224m[Unknown][0m
+19:49:06	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mMods\GenericModConfigMenu\KeyboardButton[0m
+19:49:06	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\Clouds'] Est: 18.2855 ms, Act: 7.3677 ms  (1.42 MiB) (rem: -122.679 ms)
+19:49:06	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\TitleButtons'] Est: 0.1364 ms, Act: 0.6721 ms  (13.92 KiB) (rem: -32.2977 ms)
+19:49:06	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\TitleButtons'] Est: 0.3414 ms, Act: 0.5793 ms  (34.38 KiB) (rem: -73.8461 ms)
+19:49:06	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\TitleButtons'] Est: 0.4216 ms, Act: 0.5779 ms  (42.19 KiB) (rem: -98.5063 ms)
+19:49:06	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\MobileAtlas_manually_made'] Est: 0.2831 ms, Act: 0.7749 ms  (28.22 KiB) (rem: -62.5579 ms)
+19:49:06	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\MobileAtlas_manually_made'] Est: 0.1199 ms, Act: 2.2488 ms  (11.82 KiB) (rem: -33.8562 ms)
+19:49:06	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\MobileAtlas_manually_made'] Est: 0.1261 ms, Act: 0.5142 ms  (11.82 KiB) (rem: -36.0991 ms)
+19:49:06	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\MobileAtlas_manually_made'] Est: 0.1832 ms, Act: 0.5774 ms  (17.02 KiB) (rem: -77.5051 ms)
+19:49:06	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\MobileAtlas_manually_made'] Est: 0.1283 ms, Act: 0.4179 ms  (11.82 KiB) (rem: -30.6925 ms)
+19:49:06	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\MobileAtlas_manually_made'] Est: 0.1292 ms, Act: 0.5956 ms  (11.82 KiB) (rem: -91.7516 ms)
+19:49:07	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\MobileAtlas_manually_made'] Est: 0.188 ms, Act: 0.565 ms  (17.02 KiB) (rem: -45.1334 ms)
+19:49:07	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\MobileAtlas_manually_made'] Est: 0.1895 ms, Act: 0.5205 ms  (17.02 KiB) (rem: -29.5416 ms)
+19:49:07	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\MobileAtlas_manually_made'] Est: 0.1908 ms, Act: 3.2243 ms  (17.02 KiB) (rem: -57.7424 ms)
+19:49:07	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\MobileAtlas_manually_made'] Est: 0.2032 ms, Act: 0.5309 ms  (17.02 KiB) (rem: -33.094 ms)
+19:49:07	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 138.0919 ms, Act: 41.4944 ms  (11.22 MiB) (rem: -27.6816 ms)
+19:49:07	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0098 ms, Act: 0.2171 ms  (1.69 KiB) (rem: -32.5134 ms)
+19:49:07	TRACE	Clear Glasses	[Upscale] Skipping resample of LooseSprites\font_bold [[0, 0] [8, 16]]: DisabledSolid
+19:49:07	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[505, 74] [6, 27]]: DisabledSolid
+19:49:07	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[497, 36] [1, 1]]: DisabledSolid
+19:49:07	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[277, 230] [18, 18]]: DisabledSolid
+19:49:07	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[460, 230] [15, 18]]: DisabledSolid
+19:49:07	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[134, 111] [21, 30]]: DisabledSolid
+19:49:07	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[409, 230] [15, 18]]: DisabledSolid
+19:49:07	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[197, 109] [24, 30]]: DisabledSolid
+19:49:07	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[477, 230] [15, 18]]: DisabledSolid
+19:49:07	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 34.7952 ms, Act: 25.4391 ms  (5.78 MiB) (rem: -55.2979 ms)
+19:49:07	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 32.1816 ms, Act: 14.7559 ms  (5.77 MiB) (rem: -14.2749 ms)
+19:49:07	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[508, 103] [3, 24]]: DisabledSolid
+19:49:07	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[426, 230] [15, 18]]: DisabledSolid
+19:49:07	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[297, 230] [15, 18]]: DisabledSolid
+19:49:07	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Maps\MenuTiles'] Est: 0.1732 ms, Act: 0.5991 ms  (36.00 KiB) (rem: -19.471 ms)
+19:49:07	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0289 ms, Act: 0.4991 ms  (6.00 KiB) (rem: -17.141 ms)
+19:49:07	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0148 ms, Act: 0.4818 ms  (3.06 KiB) (rem: -17.5236 ms)
+19:49:07	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0127 ms, Act: 0.4979 ms  (2.63 KiB) (rem: -19.0577 ms)
+19:49:07	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\MobileAtlas_manually_made'] Est: 0.5001 ms, Act: 1.0735 ms  (102.52 KiB) (rem: -14.0031 ms)
+19:49:07	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0235 ms, Act: 0.4983 ms  (4.81 KiB) (rem: -13.963 ms)
+19:49:07	TRACE	Generic Mod Config Menu	Changing to mod config page for mod aurpine.ClearGlasses
+19:49:08	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mMaps\summer_outdoorsTileSheet[0m
+19:49:08	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mLooseSprites\shadow[0m
+19:49:08	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mCharacters\Penny[0m
+19:49:08	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mPortraits\Penny[0m
+19:49:08	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 29.1046 ms, Act: 17.75 ms  (5.78 MiB) (rem: -632.5994 ms)
+19:49:08	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 27.0613 ms, Act: 15.3421 ms  (5.77 MiB) (rem: -197.7975 ms)
+19:49:08	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0187 ms, Act: 0.5967 ms  (4.38 KiB) (rem: -286.036 ms)
+19:49:09	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0236 ms, Act: 0.4246 ms  (5.50 KiB) (rem: -210.5565 ms)
+19:49:09	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0258 ms, Act: 0.4929 ms  (6.00 KiB) (rem: -207.5739 ms)
+19:49:09	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0132 ms, Act: 0.4116 ms  (3.06 KiB) (rem: -188.2165 ms)
+19:49:09	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0132 ms, Act: 0.4389 ms  (3.06 KiB) (rem: -195.9907 ms)
+19:49:09	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0113 ms, Act: 0.4952 ms  (2.63 KiB) (rem: -188.4629 ms)
+19:49:10	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0133 ms, Act: 0.491 ms  (3.06 KiB) (rem: -177.44 ms)
+19:49:10	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\TitleButtons'] Est: 11.4171 ms, Act: 8.8856 ms  (2.56 MiB) (rem: -186.7436 ms)
+19:49:10	TRACE	Clear Glasses	[Add] SuspendedSpriteCache Size: [38;2;240;128;128m1[0m
+19:49:10	TRACE	Clear Glasses	[SuspendChain] Sprite Instance 'LooseSprites\MobileAtlas_manually_made' [38;2;250;250;210mSuspended[0m
+19:49:10	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\MobileAtlas_manually_made'] Est: 0.0508 ms, Act: 10.4934 ms  (11.82 KiB) (rem: -179.4916 ms)
+19:49:10	TRACE	Clear Glasses	[Add] SuspendedSpriteCache Size: [38;2;240;128;128m2[0m
+19:49:10	TRACE	Clear Glasses	[SuspendChain] Sprite Instance 'LooseSprites\MobileAtlas_manually_made' [38;2;250;250;210mSuspended[0m
+19:49:10	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\MobileAtlas_manually_made'] Est: 0.0537 ms, Act: 0.996 ms  (11.82 KiB) (rem: -195.5079 ms)
+19:49:11	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Maps\MenuTiles'] Est: 0.0228 ms, Act: 0.4436 ms  (5.00 KiB) (rem: -199.2979 ms)
+19:49:11	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mMaps\spring_outdoorsTileSheet[0m
+19:49:11	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mCharacters\Junimo[0m
+19:49:11	TRACE	Clear Glasses	[.ctor] Reloading Texture Data (not in cache): [38;2;255;255;224mPortraits\Clint[0m
+19:49:11	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Maps\MenuTiles'] Est: 0.0928 ms, Act: 0.6521 ms  (20.25 KiB) (rem: -217.7917 ms)
+19:49:11	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Maps\MenuTiles'] Est: 0.0229 ms, Act: 0.4561 ms  (5.00 KiB) (rem: -175.5354 ms)
+19:49:11	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Maps\MenuTiles'] Est: 0.0932 ms, Act: 0.5663 ms  (20.25 KiB) (rem: -185.911 ms)
+19:49:11	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Maps\MenuTiles'] Est: 0.0935 ms, Act: 0.6284 ms  (20.25 KiB) (rem: -196.7681 ms)
+19:49:12	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Maps\MenuTiles'] Est: 0.0937 ms, Act: 0.5276 ms  (20.25 KiB) (rem: -200.6897 ms)
+19:49:12	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Maps\MenuTiles'] Est: 0.0522 ms, Act: 0.4744 ms  (11.25 KiB) (rem: -50.855 ms)
+19:49:12	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Maps\MenuTiles'] Est: 0.0627 ms, Act: 0.7588 ms  (13.50 KiB) (rem: -42.6139 ms)
+19:49:12	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\Clouds'] Est: 46.348 ms, Act: 33.4366 ms  (9.70 MiB) (rem: -38.1623 ms)
+19:49:12	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[331, 143] [15, 30]]: DisabledSolid
+19:49:12	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[321, 111] [21, 30]]: DisabledSolid
+19:49:12	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Maps\summer_outdoorsTileSheet'] Est: 0.1105 ms, Act: 0.5275 ms  (25.00 KiB) (rem: -43.2459 ms)
+19:49:12	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Maps\summer_outdoorsTileSheet'] Est: 0.1107 ms, Act: 0.5849 ms  (25.00 KiB) (rem: -40.1057 ms)
+19:49:12	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Maps\summer_outdoorsTileSheet'] Est: 0.1109 ms, Act: 0.5649 ms  (25.00 KiB) (rem: -37.1301 ms)
+19:49:12	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Maps\summer_outdoorsTileSheet'] Est: 0.0573 ms, Act: 0.5093 ms  (12.89 KiB) (rem: -50.9194 ms)
+19:49:12	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0155 ms, Act: 0.4468 ms  (3.50 KiB) (rem: -60.896 ms)
+19:49:12	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0267 ms, Act: 0.4426 ms  (6.00 KiB) (rem: -47.3823 ms)
+19:49:12	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[50, 230] [27, 18]]: DisabledSolid
+19:49:12	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[1, 179] [15, 27]]: DisabledSolid
+19:49:12	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0178 ms, Act: 0.457 ms  (4.00 KiB) (rem: -46.46 ms)
+19:49:12	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0167 ms, Act: 0.4414 ms  (3.75 KiB) (rem: -44.2758 ms)
+19:49:12	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[217, 141] [18, 30]]: DisabledSolid
+19:49:12	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[70, 178] [15, 27]]: DisabledSolid
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0117 ms, Act: 0.3972 ms  (2.63 KiB) (rem: -96.5318 ms)
+19:49:13	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[413, 111] [21, 30]]: DisabledSolid
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0269 ms, Act: 5.9738 ms  (6.00 KiB) (rem: -69.1784 ms)
+19:49:13	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[443, 230] [15, 18]]: DisabledSolid
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.012 ms, Act: 0.4664 ms  (2.63 KiB) (rem: -58.1781 ms)
+19:49:13	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[329, 230] [18, 18]]: DisabledSolid
+19:49:13	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[479, 108] [27, 30]]: DisabledSolid
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0277 ms, Act: 7.6999 ms  (6.00 KiB) (rem: -54.0288 ms)
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0208 ms, Act: 0.5775 ms  (4.38 KiB) (rem: -48.2017 ms)
+19:49:13	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[1, 231] [15, 18]]: DisabledSolid
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0167 ms, Act: 0.5764 ms  (3.50 KiB) (rem: -52.2899 ms)
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0164 ms, Act: 0.6749 ms  (3.44 KiB) (rem: -56.244 ms)
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 0.0018 ms, Act: 0.2707 ms  (400.00 B) (rem: -43.1155 ms)
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 0.0018 ms, Act: 0.3642 ms  (400.00 B) (rem: -35.4048 ms)
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 0.0018 ms, Act: 0.2825 ms  (400.00 B) (rem: -33.1436 ms)
+19:49:13	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[446, 172] [18, 27]]: DisabledSolid
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 0.0018 ms, Act: 0.3914 ms  (400.00 B) (rem: -48.675 ms)
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 0.0027 ms, Act: 0.4608 ms  (576.00 B) (rem: -37.7378 ms)
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 0.0018 ms, Act: 0.3932 ms  (400.00 B) (rem: -34.2386 ms)
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 0.0018 ms, Act: 0.3978 ms  (400.00 B) (rem: -36.2737 ms)
+19:49:13	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 0.0006 ms, Act: 0.4003 ms  (144.00 B) (rem: -33.3129 ms)
+19:49:14	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 0.0027 ms, Act: 0.3491 ms  (576.00 B) (rem: -34.935 ms)
+19:49:14	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 0.0284 ms, Act: 0.4804 ms  (5.86 KiB) (rem: -30.8997 ms)
+19:49:14	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0292 ms, Act: 0.4731 ms  (6.00 KiB) (rem: -32.8088 ms)
+19:49:14	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\font_bold'] Est: 0.0164 ms, Act: 0.7002 ms  (3.38 KiB) (rem: -40.786 ms)
+19:49:14	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['LooseSprites\Cursors'] Est: 0.0386 ms, Act: 0.4696 ms  (7.91 KiB) (rem: -34.3597 ms)
+19:49:14	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[155, 202] [12, 27]]: DisabledSolid
+19:49:14	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[314, 251] [12, 3]]: DisabledSolid
+19:49:14	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[124, 175] [15, 27]]: DisabledSolid
+19:49:14	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[275, 173] [15, 27]]: DisabledSolid
+19:49:14	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[275, 109] [21, 30]]: DisabledSolid
+19:49:14	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[237, 141] [18, 30]]: DisabledSolid
+19:49:14	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[141, 175] [12, 27]]: DisabledSolid
+19:49:14	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Mods\GenericModConfigMenu\KeyboardButton'] Est: 0.4649 ms, Act: 0.8432 ms  (94.92 KiB) (rem: -10.2459 ms)
+19:49:15	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[93, 166] [2, 16]]: DisabledSolid
+19:49:15	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[254, 27] [1, 1]]: DisabledSolid
+19:49:15	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[43, 129] [2, 12]]: DisabledSolid
+19:49:15	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[203, 144] [10, 20]]: DisabledSolid
+19:49:15	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[207, 186] [8, 18]]: DisabledSolid
+19:49:15	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[121, 122] [14, 20]]: DisabledSolid
+19:49:15	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[15, 225] [10, 12]]: DisabledSolid
+19:49:15	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[87, 185] [10, 18]]: DisabledSolid
+19:49:15	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[237, 222] [12, 12]]: DisabledSolid
+19:49:15	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[165, 236] [10, 12]]: DisabledSolid
+19:49:15	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[153, 122] [14, 20]]: DisabledSolid
+19:49:15	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[75, 223] [12, 12]]: DisabledSolid
+19:49:15	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[99, 185] [10, 18]]: DisabledSolid
+19:49:15	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[185, 122] [14, 20]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[17, 107] [14, 20]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[177, 236] [10, 12]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[103, 224] [10, 12]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[61, 224] [10, 12]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[111, 144] [12, 20]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[1, 227] [10, 12]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[205, 222] [14, 12]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[169, 122] [14, 20]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[172, 100] [18, 20]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[179, 144] [10, 20]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[137, 122] [14, 20]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[1, 191] [4, 18]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[121, 101] [2, 18]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\TitleButtons'] Est: 1.316 ms, Act: 1.2222 ms  (268.25 KiB) (rem: -51.0489 ms)
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[165, 222] [18, 12]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[189, 236] [10, 12]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[209, 166] [10, 18]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\TitleButtons'] Est: 1.3155 ms, Act: 1.0157 ms  (268.25 KiB) (rem: -56.4012 ms)
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[37, 162] [2, 2]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[243, 164] [12, 18]]: DisabledSolid
+19:49:16	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[13, 171] [10, 18]]: DisabledSolid
+19:49:17	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[97, 145] [12, 18]]: DisabledSolid
+19:49:17	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[79, 102] [14, 20]]: DisabledSolid
+19:49:17	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[25, 171] [10, 18]]: DisabledSolid
+19:49:17	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[1, 171] [10, 18]]: DisabledSolid
+19:49:17	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[233, 184] [10, 18]]: DisabledSolid
+19:49:17	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\TitleButtons'] Est: 0.0976 ms, Act: 0.479 ms  (19.93 KiB) (rem: -41.5718 ms)
+19:49:17	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\TitleButtons'] Est: 0.0977 ms, Act: 0.433 ms  (19.93 KiB) (rem: -37.2945 ms)
+19:49:17	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\TitleButtons'] Est: 0.0979 ms, Act: 0.4871 ms  (19.93 KiB) (rem: -37.3778 ms)
+19:49:17	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[221, 184] [10, 18]]: DisabledSolid
+19:49:17	TRACE	Clear Glasses	[Upscale] Skipping resample of [Unknown] [[72, 35] [8, 18]]: DisabledSolid
+19:49:17	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Mods\GenericModConfigMenu\ConfigButton'] Est: 0.4669 ms, Act: 0.7653 ms  (94.92 KiB) (rem: -42.1669 ms)
+19:49:19	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\TitleButtons'] Est: 0.0685 ms, Act: 0.4633 ms  (13.92 KiB) (rem: -35.2219 ms)
+19:49:19	TRACE	Clear Glasses	[ProcessTask] Sprite Finished: ['Minigames\TitleButtons'] Est: 0.0686 ms, Act: 0.7029 ms  (13.92 KiB) (rem: -41.2507 ms)
+19:49:22	TRACE	Clear Glasses	[OnParentDispose] Parent Texture Disposing: [Unknown], suspending/disposing ManagedSpriteInstance
