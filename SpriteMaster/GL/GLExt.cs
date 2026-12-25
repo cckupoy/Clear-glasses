@@ -970,7 +970,6 @@ internal static unsafe class GLExt {
 	internal static readonly delegate* unmanaged[Stdcall]<BufferTarget, nint, nint, BufferUsageHint, void> BufferData = null;
 	internal static readonly delegate* unmanaged[Stdcall]<uint, uint, void> VertexAttribDivisor = null;
 	internal static readonly delegate* unmanaged[Stdcall]<TextureTarget, TextureParameterName, nint, void> GetTexParameteriv = null;
-	private static readonly delegate* unmanaged[Stdcall]<TextureTarget, GLExt.ObjectId, void> _bindTexture = null;
 #else
 	internal static readonly delegate* unmanaged[Stdcall]<GLPrimitiveType, uint, ValueType, nint, void> DrawElements =
 		Delegates.LoadActionPtrRequired<GLPrimitiveType, uint, ValueType, nint>("glDrawElements");
@@ -1000,10 +999,14 @@ internal static unsafe class GLExt {
 
 	internal static readonly delegate* unmanaged[Stdcall]<TextureTarget, TextureParameterName, nint, void> GetTexParameteriv =
 		Delegates.LoadActionPtrRequired<TextureTarget, TextureParameterName, nint>("glGetTexParameteriv");
+#endif
 
 	#region BindTexture
 
-	private static readonly delegate* unmanaged[Stdcall]<TextureTarget, GLExt.ObjectId, void> _bindTexture = 
+#if ANDROID
+	private static readonly delegate* unmanaged[Stdcall]<TextureTarget, GLExt.ObjectId, void> _bindTexture = null;
+#else
+	private static readonly delegate* unmanaged[Stdcall]<TextureTarget, GLExt.ObjectId, void> _bindTexture =
 		Delegates.LoadActionPtrRequired<TextureTarget, GLExt.ObjectId>("glBindTexture");
 #endif
 
