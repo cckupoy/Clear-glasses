@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Graphics;
 using System.Diagnostics.CodeAnalysis;
 using static SpriteMaster.Harmonize.Harmonize;
 
@@ -40,10 +40,18 @@ internal static class PGraphicsDevice {
 
 	[Harmonize("SetVertexAttributeArray", fixation: Fixation.Prefix, priority: PriorityLevel.Last)]
 	public static bool OnSetVertexAttributeArray(GraphicsDevice __instance, bool[] attrs) {
+#if ANDROID
+		return true;
+#else
+		if (!Configuration.Config.Extras.OpenGL.Enabled) {
+			return true;
+		}
+
 		return !GL.GraphicsDeviceExt.SetVertexAttributeArray(
 			__instance,
 			attrs
 		);
+#endif
 	}
 
 	#region OnPlatformDrawUserIndexedPrimitives

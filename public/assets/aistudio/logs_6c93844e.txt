@@ -1,0 +1,28 @@
+
+18:23:27	INFO	SMAPI	SMAPI v4.3.2.5 - 1775226918 with Stardew Valley 1.6.15.3 build 26177 on Android Unix 36.0.0.0
+18:23:27	INFO	SMAPI	Launcher v2.3.0 - 1796150883
+18:23:27	INFO	SMAPI	Mods go here: /storage/emulated/0/Android/data/abc.smapi.gameloader/files/Mods
+18:23:27	INFO	SMAPI	You enabled developer mode, so the console will be much more verbose. You can disable it by installing the non-developer version of SMAPI.
+18:23:27	DEBUG	SMAPI	Waiting for game to launch...
+18:23:28	DEBUG	SMAPI	Loading mod metadata...
+18:23:28	DEBUG	SMAPI	Loading mods...
+18:23:31	ERROR	SMAPI	Critical app domain exception: System.InvalidOperationException: Begin cannot be called again until End has been successfully called.
+   at Microsoft.Xna.Framework.Graphics.SpriteBatch.Begin(SpriteSortMode sortMode, BlendState blendState, SamplerState samplerState, DepthStencilState depthStencilState, RasterizerState rasterizerState, Effect effect, Nullable`1 transformMatrix)
+   at StardewValley.Game1.renderScreenBuffer(RenderTarget2D target_screen)
+   at StardewValley.Game1.Draw(GameTime gameTime)
+   at StardewValley.Game1.Instance_Draw(GameTime gameTime)
+   at StardewValley.GameRunner.InnerDraw(GameTime gameTime_)
+   at StardewValley.GameRunner.Draw(GameTime gameTime)
+   at StardewModdingAPI.Framework.SGameRunner.Draw(GameTime time)
+   at Microsoft.Xna.Framework.Game.DoDraw(GameTime gameTime)
+   at Microsoft.Xna.Framework.Game.Tick()
+   at Microsoft.Xna.Framework.AndroidGameWindow.OnUpdateFrame(Object sender, FrameEventArgs frameEventArgs)
+   at Microsoft.Xna.Framework.MonoGameAndroidGameView.UpdateFrameInternal(FrameEventArgs e)
+   at Microsoft.Xna.Framework.MonoGameAndroidGameView.UpdateAndRenderFrame()
+   at Microsoft.Xna.Framework.MonoGameAndroidGameView.processStateRunning(CancellationToken token)
+   at Microsoft.Xna.Framework.MonoGameAndroidGameView.RunIteration(CancellationToken token)
+   at Microsoft.Xna.Framework.MonoGameAndroidGameView.<>c__DisplayClass62_0.<WorkerThreadFrameDispatcher>b__0(Object s)
+   at Android.App.SyncContext.<>c__DisplayClass3_0.<Send>b__0()
+   at Java.Lang.Thread.RunnableImplementor.Run()
+   at Java.Lang.IRunnableInvoker.n_Run(IntPtr jnienv, IntPtr native__this)
+   at Android.Runtime.JNINativeWrapper.Wrap_JniMarshal_PP_V(_JniMarshal_PP_V callback, IntPtr jnienv, IntPtr klazz)

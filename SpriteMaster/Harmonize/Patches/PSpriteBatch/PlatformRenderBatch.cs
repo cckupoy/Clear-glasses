@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using LinqFasterer;
 using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Configuration;
@@ -246,6 +246,9 @@ internal static class PlatformRenderBatch {
 		platform: Platform.MonoGame
 	)]
 	public static bool OnEnsureArrayCapacity(SpriteBatcher __instance, int numBatchItems) {
+#if ANDROID
+		return true;
+#else
 		if (!Config.IsEnabled || !EnsureArrayCapacityEnabled) {
 			//var field = typeof(SpriteBatcher).GetField("_index", BindingFlags.NonPublic | BindingFlags.Instance);
 			//short[] _index = (short[]) field?.GetValue(__instance);
@@ -271,6 +274,7 @@ internal static class PlatformRenderBatch {
 			}
 			return true;
 		}
+#endif
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]

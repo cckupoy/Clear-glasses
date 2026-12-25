@@ -193,16 +193,28 @@ internal static partial class GraphicsDeviceExt {
 
 	// Gets a bitmask from the current MonoGame enabledVertexAttributes list.
 	private static uint GetEnabledAttributeBitmask() {
+#if ANDROID
+		return 0u;
+#else
 		uint bitmask = 0u;
-		foreach (var attribute in GraphicsDevice._enabledVertexAttributes) {
-			bitmask |= 1u << attribute;
+		if (GraphicsDevice._enabledVertexAttributes is not null) {
+			foreach (var attribute in GraphicsDevice._enabledVertexAttributes) {
+				bitmask |= 1u << attribute;
+			}
 		}
 
 		return bitmask;
+#endif
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	internal static bool SetVertexAttributeArray(GraphicsDevice @this, bool[] attributes) {
+#if ANDROID
+		return false;
+#else
+		if (!SMConfig.Extras.OpenGL.Enabled) {
+			return false;
+		}
 		
 		// Iterate over each attribute, setting the bitmask's bits appropriately for each offset in the array.
 		uint attributeBit = 1u;
@@ -222,6 +234,7 @@ internal static partial class GraphicsDeviceExt {
 		}
 
 		return true;
+#endif
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -393,8 +406,13 @@ internal static partial class GraphicsDeviceExt {
 
 	private static readonly Lazy<int> MaxVertexAttributes = new(
 		() => {
-			MonoGame.OpenGL.GL.GetInteger((int)MonoGame.OpenGL.GetPName.MaxVertexAttribs, out int value);
-			return value;
+			try {
+				MonoGame.OpenGL.GL.GetInteger((int)MonoGame.OpenGL.GetPName.MaxVertexAttribs, out int value);
+				return Math.Max(value, 16);
+			}
+			catch {
+				return 16;
+			}
 		}
 	);
 
@@ -1103,8 +1121,17 @@ internal static partial class GraphicsDeviceExt {
 		Enabled.DrawUserIndexedPrimitives.IndexBufferObjects =
 			SMConfig.Extras.OpenGL.DrawUserIndexedPrimitives.UseIndexBufferObjects;
 
-		MonoGame.OpenGL.GL.BindBuffer = BindBufferOverride;
-		MonoGame.OpenGL.GL.VertexAttribDivisor = VertexAttribDivisorOverride;
-		MonoGame.OpenGL.GL.VertexAttribPointer = VertexAttribPointerOverride;
+#if !ANDROID
+		if (SMConfig.Extras.OpenGL.Enabled) {
+			MonoGame.OpenGL.GL.BindBuffer = BindBufferOverride;
+			MonoGame.OpenGL.GL.VertexAttribDivisor = VertexAttribDivisorOverride;
+			MonoGame.OpenGL.GL.VertexAttribPointer = VertexAttribPointerOverride;
+		}
+		else {
+			MonoGame.OpenGL.GL.BindBuffer = OriginalBindBuffer;
+			MonoGame.OpenGL.GL.VertexAttribDivisor = OriginalVertexAttribDivisor;
+			MonoGame.OpenGL.GL.VertexAttribPointer = OriginalVertexAttribPointer;
+		}
+#endif
 	}
 }
