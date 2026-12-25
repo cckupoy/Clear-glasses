@@ -23,14 +23,31 @@ internal static partial class Debug {
 
 	[DebuggerStepThrough, DebuggerHidden]
 	private static void DebugWrite(LogLevel level, string str) {
-		var originalColor = Console.ForegroundColor;
-		Console.ForegroundColor = level.GetColor();
+#if ANDROID
+		DebugWriteStr(str, level);
+#else
+		ConsoleColor? originalColor = null;
+		try {
+			originalColor = Console.ForegroundColor;
+			Console.ForegroundColor = level.GetColor();
+		}
+		catch {
+			// Console color is not supported on all platforms/streams
+		}
 		try {
 			DebugWriteStr(str, level);
 		}
 		finally {
-			Console.ForegroundColor = originalColor;
+			if (originalColor.HasValue) {
+				try {
+					Console.ForegroundColor = originalColor.Value;
+				}
+				catch {
+					// ignored
+				}
+			}
 		}
+#endif
 	}
 
 	private static IMonitor? GetTemporaryMonitor() {
@@ -72,6 +89,9 @@ internal static partial class Debug {
 	}
 
 	private static volatile IMonitor? TemporaryMonitor = null;
+#if ANDROID
+	private static readonly System.Collections.Generic.List<(LogLevel Level, string Message)> EarlyLogs = new();
+#endif
 	//[DebuggerStepThrough, DebuggerHidden]
 	private static void DebugWriteStr(string str, LogLevel level) {
 		if (str.Contains("\n\n")) {
@@ -94,15 +114,29 @@ internal static partial class Debug {
 		}
 
 		lock (IoLock) {
-			if (SpriteMaster.Self.Monitor is not {} monitor) {
+			if (SpriteMaster.Self?.Monitor is not {} monitor) {
 				if (TemporaryMonitor is not { } tempMonitor) {
 					tempMonitor = GetTemporaryMonitor();
+					TemporaryMonitor = tempMonitor;
 				}
 
 				monitor = tempMonitor;
 			}
 			else {
 				TemporaryMonitor = null;
+#if ANDROID
+				if (EarlyLogs.Count > 0) {
+					foreach (var entry in EarlyLogs) {
+						try {
+							monitor.Log(entry.Message, entry.Level);
+						}
+						catch {
+							// Swallow Exceptions
+						}
+					}
+					EarlyLogs.Clear();
+				}
+#endif
 			}
 
 			try {
@@ -114,7 +148,17 @@ internal static partial class Debug {
 			catch {
 				// Swallow Exceptions
 			}
-			Console.WriteLine(str);
+#if ANDROID
+			if (EarlyLogs.Count < 64) {
+				EarlyLogs.Add((level, str));
+			}
+#endif
+			try {
+				Console.WriteLine(str);
+			}
+			catch {
+				// Swallow Exceptions
+			}
 		}
 
 	}

@@ -1,4 +1,4 @@
-﻿using LinqFasterer;
+using LinqFasterer;
 using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Configuration;
 using SpriteMaster.Types;
@@ -20,10 +20,20 @@ internal static class Garbage {
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	internal static void EnterNonInteractive() {
-		GCSettings.LatencyMode = GCLatencyMode.Interactive;
+#if !ANDROID
+		try {
+			GCSettings.LatencyMode = GCLatencyMode.Interactive;
+		}
+		catch {
+			// ignored
+		}
+#endif
 	}
 
 	internal static void EnterInteractive() {
+#if ANDROID
+		return;
+#else
 		//Debug.Error("Interactive GC");
 
 		try {
@@ -44,6 +54,7 @@ internal static class Garbage {
 				}
 			}
 		}
+#endif
 	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
