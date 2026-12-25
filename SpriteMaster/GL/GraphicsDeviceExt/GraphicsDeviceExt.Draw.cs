@@ -1,4 +1,4 @@
-﻿// #define ENABLE_VBO
+// #define ENABLE_VBO
 // #define ENABLE_VBO_MULTI
 // #define CHECK_DRAW_RANGE_ELEMENTS
 
@@ -46,7 +46,7 @@ internal static partial class GraphicsDeviceExt {
 	}
 
 	internal static unsafe class SpriteBatcherValues {
-		internal static int MaxBatchSize = (int) typeof(SpriteBatcher).GetField("MaxBatchSize", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null); //6000;//5461;
+		internal static int MaxBatchSize = typeof(SpriteBatcher).GetField("MaxBatchSize", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)?.GetValue(null) as int? ?? 5461;
 		internal static int MaxIndicesCount = MaxBatchSize * 6;
 		internal static readonly short[] Indices16 = GC.AllocateUninitializedArray<short>(MaxIndicesCount);
 
