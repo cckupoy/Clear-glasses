@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using System;
 using System.Runtime.CompilerServices;
 
@@ -20,6 +20,7 @@ internal static class ThreadingExt {
 	internal static void ExecuteOnMainThread(Action action) {
 		if (!IsMainThread) {
 			Threading.BlockOnUIThread(action);
+			return;
 		}
 
 		action();

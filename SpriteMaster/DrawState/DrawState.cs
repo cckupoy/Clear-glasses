@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
@@ -101,8 +101,8 @@ internal static partial class DrawState {
 		}
 	}
 	internal static void UpdateDevice() {
-		var currentDevice = Game1.graphics.GraphicsDevice;
-		if (currentDevice != PreviousDevice) {
+		var currentDevice = Game1.graphics?.GraphicsDevice;
+		if (currentDevice is not null && currentDevice != PreviousDevice) {
 			PreviousDevice = currentDevice;
 			Harmonize.Patches.Game.HoeDirt.OnNewGraphicsDevice(currentDevice);
 		}
@@ -124,7 +124,9 @@ internal static partial class DrawState {
 	}
 
 	internal static void OnPresent() {
+#if !ANDROID
 		Thread.CurrentThread.Priority = ThreadPriority.Highest;
+#endif
 
 		using var watchdogScoped = WatchDog.WatchDog.ScopedWorkingState;
 
@@ -288,7 +290,7 @@ internal static partial class DrawState {
 		if (renderTarget is null) {
 			ForceSynchronous = false;
 		}
-		else if (renderTarget == Game1.game1.uiScreen || renderTarget == Game1.game1.screen) {
+		else if (Game1.game1 is not null && (renderTarget == Game1.game1.uiScreen || renderTarget == Game1.game1.screen)) {
 			ForceSynchronous = false;
 		}
 		else {

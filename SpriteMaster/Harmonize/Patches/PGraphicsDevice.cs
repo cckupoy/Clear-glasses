@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework.Graphics;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using static SpriteMaster.Harmonize.Harmonize;
 
@@ -7,6 +8,10 @@ namespace SpriteMaster.Harmonize.Patches;
 [SuppressMessage("Code Quality", "IDE0051:Remove unused private members", Justification = "Harmony")]
 [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Harmony")]
 internal static class PGraphicsDevice {
+#if ANDROID
+	private static bool LoggedPresentError = false;
+#endif
+
 	#region Present
 
 	//[Harmonize("Present", fixation: Harmonize.Fixation.Postfix, priority: PriorityLevel.Last, critical: false)]
@@ -14,26 +19,74 @@ internal static class PGraphicsDevice {
 
 	[Harmonize("Present", fixation: Fixation.Prefix, priority: PriorityLevel.Last)]
 	public static void PresentPre(GraphicsDevice __instance) {
+#if ANDROID
+		try {
+			DrawState.OnPresent();
+		}
+		catch (Exception ex) {
+			if (!LoggedPresentError) {
+				LoggedPresentError = true;
+				Debug.Error("GraphicsDevice.PresentPre failed on Android", ex);
+			}
+		}
+#else
 		DrawState.OnPresent();
+#endif
 	}
 
 	[Harmonize("Present", fixation: Fixation.Postfix, priority: PriorityLevel.Last)]
 	public static void PresentPost(GraphicsDevice __instance) {
+#if ANDROID
+		try {
+			DrawState.OnPresentPost();
+		}
+		catch (Exception ex) {
+			if (!LoggedPresentError) {
+				LoggedPresentError = true;
+				Debug.Error("GraphicsDevice.PresentPost failed on Android", ex);
+			}
+		}
+#else
 		DrawState.OnPresentPost();
+#endif
 	}
 
 	#endregion
 
 	[Harmonize(typeof(Microsoft.Xna.Framework.Game), "BeginDraw", fixation: Fixation.Prefix, priority: PriorityLevel.First)]
 	public static void OnBeginDraw(Microsoft.Xna.Framework.Game __instance) {
+#if ANDROID
+		try {
+			DrawState.OnBeginDraw();
+		}
+		catch (Exception ex) {
+			if (!LoggedPresentError) {
+				LoggedPresentError = true;
+				Debug.Error("Game.OnBeginDraw failed on Android", ex);
+			}
+		}
+#else
 		DrawState.OnBeginDraw();
+#endif
 	}
 
 	#region Reset
 
 	[Harmonize("Reset", fixation: Fixation.Postfix, priority: PriorityLevel.Last)]
 	public static void OnResetPost(GraphicsDevice __instance) {
+#if ANDROID
+		try {
+			DrawState.OnPresentPost();
+		}
+		catch (Exception ex) {
+			if (!LoggedPresentError) {
+				LoggedPresentError = true;
+				Debug.Error("GraphicsDevice.OnResetPost failed on Android", ex);
+			}
+		}
+#else
 		DrawState.OnPresentPost();
+#endif
 	}
 
 	#endregion
@@ -73,6 +126,9 @@ internal static class PGraphicsDevice {
 		int primitiveCount,
 		VertexDeclaration vertexDeclaration
 	) where T : unmanaged {
+#if ANDROID
+		return true;
+#else
 		return !GL.GraphicsDeviceExt.DrawUserIndexedPrimitives(
 			__instance,
 			primitiveType,
@@ -84,6 +140,7 @@ internal static class PGraphicsDevice {
 			primitiveCount,
 			vertexDeclaration
 		);
+#endif
 	}
 
 	[Harmonize(
@@ -103,6 +160,9 @@ internal static class PGraphicsDevice {
 		int primitiveCount,
 		VertexDeclaration vertexDeclaration
 	) where T : unmanaged {
+#if ANDROID
+		return true;
+#else
 		return !GL.GraphicsDeviceExt.DrawUserIndexedPrimitives(
 			__instance,
 			primitiveType,
@@ -114,6 +174,7 @@ internal static class PGraphicsDevice {
 			primitiveCount,
 			vertexDeclaration
 		);
+#endif
 	}
 
 	#endregion

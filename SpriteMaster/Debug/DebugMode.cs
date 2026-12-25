@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using SpriteMaster.Extensions;
 using SpriteMaster.Types;
 using StardewValley;
@@ -371,18 +371,26 @@ internal static partial class Debug {
 		}
 
 		private static void DrawFrameTime(string name, TimeSpan frameTime, float offset) {
+			if (Game1.spriteBatch is null || Game1.smallFont is null) {
+				return;
+			}
+
 			string frameTimeString = $"{frameTime.TotalMilliseconds:N2} ms ({name})";
 
 			Game1.spriteBatch.Begin();
-			Utility.drawTextWithShadow(
-				b: Game1.spriteBatch,
-				text: frameTimeString,
-				font: Game1.smallFont,
-				position: new(200.0f, offset),
-				color: XColor.White,
-				scale: 1.0f
-			);
-			Game1.spriteBatch.End();
+			try {
+				Utility.drawTextWithShadow(
+					b: Game1.spriteBatch,
+					text: frameTimeString,
+					font: Game1.smallFont,
+					position: new(200.0f, offset),
+					color: XColor.White,
+					scale: 1.0f
+				);
+			}
+			finally {
+				Game1.spriteBatch.End();
+			}
 		}
 
 		[MethodImpl(MethodImplOptions.NoInlining)]

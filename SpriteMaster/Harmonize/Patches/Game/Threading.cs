@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using LinqFasterer;
 using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
@@ -14,13 +14,22 @@ using System.Runtime.CompilerServices;
 namespace SpriteMaster.Harmonize.Patches.Game;
 
 internal static class Threading {
-	private static readonly Func<List<Action>> ThreadingActionsGet = 
+	private static readonly Func<List<Action>>? ThreadingActionsGet =
+#if ANDROID
+		null;
+#else
 		typeof(Microsoft.Xna.Framework.Threading).
 		GetFieldGetter<List<Action>>("actions") ??
 			throw new NullReferenceException(nameof(ThreadingActionsGet));
+#endif
 	
 	// TODO : find a nice, generic way to do this without [ModuleInitializer]
-	private static readonly bool Functional = true;
+	private static readonly bool Functional =
+#if ANDROID
+		false;
+#else
+		true;
+#endif
 
 	[Harmonize(
 		typeof(Microsoft.Xna.Framework.Threading),
@@ -31,7 +40,7 @@ internal static class Threading {
 		critical: false
 	)]
 	public static bool Run() {
-		if (!Functional || !Config.IsUnconditionallyEnabled || !Config.Extras.OptimizeEngineTaskRunner) {
+		if (!Functional || ThreadingActionsGet is null || !Config.IsUnconditionallyEnabled || !Config.Extras.OptimizeEngineTaskRunner) {
 			return true;
 		}
 
@@ -57,6 +66,9 @@ internal static class Threading {
 		IEnumerable<CodeInstruction> instructions,
 		ILGenerator generator
 	) {
+#if ANDROID
+		return instructions;
+#else
 		var isMainThreadField = typeof(ThreadingExt).GetField(nameof(ThreadingExt.IsMainThread), BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static) ??
 			throw new NullReferenceException($"Could not access field '{nameof(ThreadingExt.IsMainThread)}'");
 
@@ -68,5 +80,6 @@ internal static class Threading {
 		yield return new(OpCodes.Ldstr, "Operation not called on UI thread.") {labels = new() {throwLabel}};
 		yield return new(OpCodes.Call, new Action<string>(ThrowHelper.ThrowInvalidOperationException).Method);
 		yield return new(OpCodes.Ret);
+#endif
 	}
 }

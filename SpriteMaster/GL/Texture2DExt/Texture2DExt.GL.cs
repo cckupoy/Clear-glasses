@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.OpenGL;
 using SpriteMaster.Harmonize;
@@ -40,8 +40,12 @@ internal static partial class Texture2DExt {
 		instance: true
 	)]
 	public static bool GenerateGLTextureIfRequiredOverride(Texture2D __instance) {
+#if ANDROID
+		return true;
+#else
 		GenerateTexture(__instance, false);
 		return false;
+#endif
 	}
 
 	[HarmonizeTranspile(
@@ -50,6 +54,9 @@ internal static partial class Texture2DExt {
 		argumentTypes: new[] { typeof(GraphicsDevice), typeof(TextureTarget), typeof(bool) }
 	)]
 	public static IEnumerable<CodeInstruction> ActivateTranspiler(IEnumerable<CodeInstruction> instructions) {
+#if ANDROID
+		return instructions;
+#else
 		var codeInstructions = instructions as CodeInstruction[] ?? instructions.ToArray();
 
 		bool applied = false;
@@ -90,6 +97,7 @@ internal static partial class Texture2DExt {
 		}
 
 		return result;
+#endif
 	}
 
 	[Conditional("CHECK_TEXTURE_MIP")]

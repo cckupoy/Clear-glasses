@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using JetBrains.Annotations;
 using LinqFasterer;
 using Microsoft.Xna.Framework.Input;
@@ -51,7 +51,9 @@ public sealed class SpriteMaster : Mod {
 
 		DirectoryCleanup.Cleanup();
 
+#if !ANDROID
 		GLExt.EnableDebugging();
+#endif
 
 		Initialize();
 
@@ -61,6 +63,7 @@ public sealed class SpriteMaster : Mod {
 
 		MemoryMonitor = new();
 
+#if !ANDROID
 		var assemblyPath = Assembly.Location;
 		assemblyPath = Path.GetDirectoryName(assemblyPath);
 
@@ -68,6 +71,7 @@ public sealed class SpriteMaster : Mod {
 		if (assemblyPath is not null) {
 			DirectoryExt.CompressDirectory(assemblyPath, force: true);
 		}
+#endif
 
 		TextureFileCache.Precache();
 	}
@@ -205,8 +209,8 @@ public sealed class SpriteMaster : Mod {
 
 			Initialized = true;
 		}
-		catch {
-			// Swallow Exceptions
+		catch (Exception ex) {
+			Debug.Error("Failed to initialize Clear Glasses", ex);
 		}
 	}
 

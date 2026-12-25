@@ -1,8 +1,9 @@
-﻿// #define DO_UNNEEDED_PATCHES
+// #define DO_UNNEEDED_PATCHES
 
 using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Configuration;
 using SpriteMaster.Core;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -29,6 +30,10 @@ internal static class Draw {
 	// This is here because the M1 seems to have issues with reverse patches.
 	internal static readonly ThreadLocal<bool> IsReverse = new(false);
 
+#if ANDROID
+	private static bool LoggedDrawError = false;
+#endif
+
 	[Harmonize("Draw", priority: Harmonize.PriorityLevel.First)]
 	public static bool OnDrawFirst(
 		XSpriteBatch __instance,
@@ -50,6 +55,29 @@ internal static class Draw {
 			return true;
 		}
 
+#if ANDROID
+		try {
+			return __instance.OnDrawFirst(
+				texture: ref texture,
+				destination: ref destinationRectangle,
+				source: ref sourceRectangle,
+				color: color,
+				rotation: rotation,
+				origin: ref origin,
+				effects: ref effects,
+				layerDepth: layerDepth,
+				__state: ref __state
+			);
+		}
+		catch (Exception ex) {
+			if (!LoggedDrawError) {
+				LoggedDrawError = true;
+				Debug.Error("SpriteBatch.OnDrawFirst failed on Android", ex);
+			}
+			__state = null;
+			return true;
+		}
+#else
 		return __instance.OnDrawFirst(
 			texture: ref texture,
 			destination: ref destinationRectangle,
@@ -61,6 +89,7 @@ internal static class Draw {
 			layerDepth: layerDepth,
 			__state: ref __state
 		);
+#endif
 	}
 
 	[Harmonize("Draw", priority: Harmonize.PriorityLevel.Last)]
@@ -84,6 +113,28 @@ internal static class Draw {
 			return true;
 		}
 
+#if ANDROID
+		try {
+			return __instance.OnDraw(
+				texture: ref texture,
+				destination: ref destinationRectangle,
+				source: ref sourceRectangle,
+				color: ref color,
+				rotation: rotation,
+				origin: ref origin,
+				effects: ref effects,
+				layerDepth: ref layerDepth,
+				__state: ref __state
+			);
+		}
+		catch (Exception ex) {
+			if (!LoggedDrawError) {
+				LoggedDrawError = true;
+				Debug.Error("SpriteBatch.OnDrawLast failed on Android", ex);
+			}
+			return true;
+		}
+#else
 		return __instance.OnDraw(
 			texture: ref texture,
 			destination: ref destinationRectangle,
@@ -95,6 +146,7 @@ internal static class Draw {
 			layerDepth: ref layerDepth,
 			__state: ref __state
 		);
+#endif
 	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
@@ -198,6 +250,28 @@ internal static class Draw {
 			return true;
 		}
 
+#if ANDROID
+		try {
+			return __instance.OnDraw(
+				texture: ref texture,
+				position: ref position,
+				source: ref sourceRectangle,
+				color: ref color,
+				rotation: rotation,
+				origin: ref origin,
+				scale: ref scale,
+				effects: effects,
+				layerDepth: ref layerDepth
+			);
+		}
+		catch (Exception ex) {
+			if (!LoggedDrawError) {
+				LoggedDrawError = true;
+				Debug.Error("SpriteBatch.OnDraw failed on Android", ex);
+			}
+			return true;
+		}
+#else
 		return __instance.OnDraw(
 			texture: ref texture,
 			position: ref position,
@@ -209,6 +283,7 @@ internal static class Draw {
 			effects: effects,
 			layerDepth: ref layerDepth
 		);
+#endif
 	}
 
 #if DO_UNNEEDED_PATCHES

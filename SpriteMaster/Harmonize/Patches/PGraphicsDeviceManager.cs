@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
@@ -177,6 +177,7 @@ internal static class PGraphicsDeviceManager {
 
 		DrawState.UpdateDeviceManager(@this);
 
+#if !ANDROID
 		@this.GraphicsProfile = GraphicsProfile.HiDef;
 		//@this.PreferMultiSampling = Config.DrawState.MSAASamples > 1;
 		@this.SynchronizeWithVerticalRetrace = true;
@@ -184,6 +185,7 @@ internal static class PGraphicsDeviceManager {
 		if (Config.DrawState.DisableDepthBuffer) {
 			@this.PreferredDepthStencilFormat = DepthFormat.None;
 		}
+#endif
 
 		return true;
 	}

@@ -1,4 +1,4 @@
-﻿using SpriteMaster.Extensions;
+using SpriteMaster.Extensions;
 using SpriteMaster.Extensions.Reflection;
 using StardewModdingAPI;
 using System;
@@ -64,7 +64,7 @@ internal static partial class Debug {
 		};
 
 		try {
-			return getMonitorInfo.Invoke(logManagerInfo, new object[] { "ClearGlasses" }) as IMonitor;
+			return getMonitorInfo.Invoke(logManager, new object[] { "ClearGlasses" }) as IMonitor;
 		}
 		catch {
 			return null;

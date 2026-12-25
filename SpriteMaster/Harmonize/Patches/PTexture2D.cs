@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using LinqFasterer;
 using CommunityToolkit.HighPerformance;
 using Microsoft.Xna.Framework.Graphics;
@@ -181,6 +181,9 @@ internal static class PTexture2D {
 		int arraySize,
 		ref bool __state
 	) {
+#if ANDROID
+		__state = false;
+#else
 		if (PlatformConstruct is not null && arraySize == 1 && type == SurfaceType.Texture) {
 			type = SurfaceType.SwapChainRenderTarget;
 			__state = true;
@@ -188,6 +191,7 @@ internal static class PTexture2D {
 		else {
 			__state = false;
 		}
+#endif
 	}
 
 	[Harmonize(".ctor", Fixation.Postfix, PriorityLevel.First)]
@@ -228,6 +232,9 @@ internal static class PTexture2D {
 		int startIndex,
 		int elementCount
 	) where T : unmanaged {
+#if ANDROID
+		return true;
+#else
 		if (!Config.IsEnabled || !Config.SMAPI.ApplyGetDataPatch) {
 			return true;
 		}
@@ -261,6 +268,7 @@ internal static class PTexture2D {
 		}
 
 		return !(arraySlice == 0 && GL.Texture2DExt.GetDataInternal(__instance, level, rect, data.AsSpan())); ;
+#endif
 	}
 
 	[DoesNotReturn]
@@ -411,6 +419,9 @@ internal static class PTexture2D {
 		IEnumerable<CodeInstruction> instructions,
 		ILGenerator generator
 	) where T : unmanaged {
+#if ANDROID
+		return instructions;
+#else
 		var preMethod = ((Func<XTexture2D, int, int, XRectangle, T[], int, int, bool>)OnPlatformSetDataPre).Method;
 		var postMethod = ((Action<XTexture2D, int, int, XRectangle, T[], int, int>)OnPlatformSetDataPost).Method;
 
@@ -459,6 +470,7 @@ internal static class PTexture2D {
 		}
 
 		return ApplyPatch(); 
+#endif
 	}
 
 	[HarmonizeTranspile(
@@ -472,6 +484,9 @@ internal static class PTexture2D {
 		IEnumerable<CodeInstruction> instructions,
 		ILGenerator generator
 	) where T : unmanaged {
+#if ANDROID
+		return instructions;
+#else
 		var preMethod = ((Func<XTexture2D, int, T[], int, int, bool>)OnPlatformSetDataPre).Method;
 		var postMethod = ((Action<XTexture2D, int, T[], int, int>)OnPlatformSetDataPost).Method;
 
@@ -513,6 +528,7 @@ internal static class PTexture2D {
 		}
 
 		return ApplyPatch();
+#endif
 	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]

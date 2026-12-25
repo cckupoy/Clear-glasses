@@ -217,7 +217,7 @@ internal static class Config {
 		[Attributes.Comment("Should a frametime counter be displayed?")]
 		[Attributes.Advanced]
 		internal static bool DisplayFrameTime =
-#if !SHIPPING
+#if !SHIPPING && !ANDROID
 	true;
 #else
 	false;
@@ -863,7 +863,12 @@ internal static class Config {
 		}
 
 		[Attributes.Comment("Should the default batch sort be replaced with a stable sort?")]
-		internal static bool StableSort = true;
+		internal static bool StableSort =
+#if ANDROID
+			false;
+#else
+			true;
+#endif
 
 		[Attributes.Comment("Should the game be prevented from going 'unresponsive' during loads?")]
 		internal static bool PreventUnresponsive = true;

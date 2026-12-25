@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using JetBrains.Annotations;
 using LinqFasterer;
 using Microsoft.Xna.Framework.Graphics;
@@ -15,7 +15,12 @@ namespace SpriteMaster.Harmonize.Patches.PSpriteBatch.Patch;
 
 internal static class StableSort {
 	private static readonly Type? SpriteBatchItemType = typeof(XSpriteBatch).Assembly.GetType("Microsoft.Xna.Framework.Graphics.SpriteBatchItem");
-	private static readonly Func<object?, float>? GetSortKeyImpl = SpriteBatchItemType?.GetFieldGetter<object?, float>("SortKey");
+	private static readonly Func<object?, float>? GetSortKeyImpl =
+#if ANDROID
+		null;
+#else
+		SpriteBatchItemType?.GetFieldGetter<object?, float>("SortKey");
+#endif
 
 	private readonly record struct KeyType<TKey>(TKey Key, int Index) where TKey : IComparable<TKey>;
 
@@ -114,6 +119,9 @@ internal static class StableSort {
 		argumentTypes: new [] { typeof(SpriteSortMode), typeof(Effect) }
 	)]
 	public static IEnumerable<CodeInstruction> DrawBatchTranspiler(IEnumerable<CodeInstruction> instructions) {
+#if ANDROID
+		return instructions;
+#else
 		if (SpriteBatchItemType is null) {
 			Debug.Error($"Could not apply SpriteBatcher stable sorting patch: {nameof(SpriteBatchItemType)} was null");
 			return instructions;
@@ -182,5 +190,6 @@ internal static class StableSort {
 		}
 
 		return result;
+#endif
 	}
 }

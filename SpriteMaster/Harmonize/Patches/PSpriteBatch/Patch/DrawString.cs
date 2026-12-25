@@ -1,9 +1,13 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Graphics;
+using System;
 using System.Text;
 
 namespace SpriteMaster.Harmonize.Patches.PSpriteBatch.Patch;
 
 internal class DrawString {
+#if ANDROID
+	private static bool LoggedDrawStringError = false;
+#endif
 	// public unsafe void DrawString (SpriteFont spriteFont, string text, XVector2 position, XColor color)
 	// public unsafe void DrawString (SpriteFont spriteFont, string text, XVector2 position, XColor color, float rotation, XVector2 origin, XVector2 scale, SpriteEffects effects, float layerDepth)
 	// public unsafe void DrawString (SpriteFont spriteFont, StringBuilder text, XVector2 position, XColor color)
@@ -54,6 +58,29 @@ internal class DrawString {
 		SpriteEffects effects,
 		float layerDepth
 	) {
+#if ANDROID
+		try {
+			return Core.OnDrawStringImpl.DrawString(
+				__instance,
+				spriteFont,
+				text,
+				position,
+				color,
+				rotation,
+				origin,
+				scale,
+				effects,
+				layerDepth
+			);
+		}
+		catch (Exception ex) {
+			if (!LoggedDrawStringError) {
+				LoggedDrawStringError = true;
+				Debug.Error("SpriteBatch.OnDrawString(string) failed on Android", ex);
+			}
+			return true;
+		}
+#else
 		return Core.OnDrawStringImpl.DrawString(
 			__instance,
 			spriteFont,
@@ -66,6 +93,7 @@ internal class DrawString {
 			effects,
 			layerDepth
 		);
+#endif
 	}
 
 	[Harmonize("DrawString", priority: Harmonize.PriorityLevel.Last)]
@@ -81,6 +109,29 @@ internal class DrawString {
 		SpriteEffects effects,
 		float layerDepth
 	) {
+#if ANDROID
+		try {
+			return Core.OnDrawStringImpl.DrawString(
+				__instance,
+				spriteFont,
+				text,
+				position,
+				color,
+				rotation,
+				origin,
+				scale,
+				effects,
+				layerDepth
+			);
+		}
+		catch (Exception ex) {
+			if (!LoggedDrawStringError) {
+				LoggedDrawStringError = true;
+				Debug.Error("SpriteBatch.OnDrawString(StringBuilder) failed on Android", ex);
+			}
+			return true;
+		}
+#else
 		return Core.OnDrawStringImpl.DrawString(
 			__instance,
 			spriteFont,
@@ -93,5 +144,6 @@ internal class DrawString {
 			effects,
 			layerDepth
 		);
+#endif
 	}
 }
