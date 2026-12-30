@@ -1,4 +1,4 @@
-﻿//#define SM_SINGLE_THREAD
+//#define SM_SINGLE_THREAD
 
 using SpriteMaster.Configuration;
 using System;
@@ -47,9 +47,20 @@ internal sealed class ThreadedTaskScheduler : TaskScheduler, IDisposable {
 		try {
 			if (concurrencyLevel is null or 0) {
 #if SM_SINGLE_THREAD
-			concurrencyLevel = 1;
+				concurrencyLevel = 1;
 #else
-				concurrencyLevel = Environment.ProcessorCount;
+				int configured = Config.Performance.MaxWorkerThreads;
+				if (configured > 0) {
+					concurrencyLevel = Math.Clamp(configured, 1, Environment.ProcessorCount);
+				}
+				else if (Runtime.IsAndroid) {
+					// Leave headroom on mobile big.LITTLE SoCs for MonoGame render/UI thread and thermal stability.
+					concurrencyLevel = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
+				}
+				else {
+					// Leave at least one core free on desktop for Stardew Valley's main thread and OS.
+					concurrencyLevel = Math.Clamp(Environment.ProcessorCount - 1, 1, 8);
+				}
 #endif
 			}
 

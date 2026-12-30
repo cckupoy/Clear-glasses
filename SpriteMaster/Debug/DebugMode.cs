@@ -62,8 +62,17 @@ internal static partial class Debug {
 				case "mode":
 					ProcessModeCommand(arguments);
 					break;
+				case "on":
+					ModDiagnostics.SetEnabled(true);
+					break;
+				case "off":
+					ModDiagnostics.SetEnabled(false);
+					break;
+				case "dump":
+					ModDiagnostics.DumpNow();
+					break;
 				default:
-					Error($"Unknown 'debug' command: '{subCommand}'");
+					Error($"Unknown 'debug' command: '{subCommand}' (expected: on, off, dump, mode)");
 					break;
 			}
 		}

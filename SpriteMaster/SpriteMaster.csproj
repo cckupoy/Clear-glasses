@@ -6,8 +6,8 @@
 	<Import Project="$(SolutionDir)SpriteMasterCommon.props" />
 
 	<PropertyGroup>
-		<AssemblyName>ClearGlasses</AssemblyName>
-		<PackageId>Clear Glasses</PackageId>
+		<AssemblyName>CrystalGlass</AssemblyName>
+		<PackageId>CrystalGlass</PackageId>
 		<ProjectGuid>C270B7AD-DA11-4176-83B9-8998FE58A601</ProjectGuid>
 		<EnableHarmony>true</EnableHarmony>
 		<RunPostBuildEvent>OnBuildSuccess</RunPostBuildEvent>
@@ -29,7 +29,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-	  <DefineConstants>TRACE;CONTRACTS_FULL</DefineConstants>
+	  <DefineConstants>RELEASE;SHIPPING</DefineConstants>
 	  <Optimize>true</Optimize>
 	</PropertyGroup>
 
@@ -143,15 +143,15 @@
 		<InternalsAssemblyUseEmptyMethodBodies>false</InternalsAssemblyUseEmptyMethodBodies>
 		<TargetFramework Condition="'$(BuildAndroid)' != 'true'">net6.0</TargetFramework>
 		<TargetFramework Condition="'$(BuildAndroid)' == 'true'">net9.0</TargetFramework>
-		<Version>0.2.8</Version>
-		<Product />
-		<Authors />
-		<Company />
-		<Copyright>aurpine</Copyright>
+		<Version>2.0.0</Version>
+		<Product>CrystalGlass</Product>
+		<Authors>AetherWorks</Authors>
+		<Company>AetherWorks</Company>
+		<Copyright>AetherWorks</Copyright>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(BuildAndroid)' == 'true'">
-		<DefineConstants>$(DefineConstants);ANDROID;TRACE</DefineConstants>
+		<DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
 		<NoWarn>$(NoWarn);NU1701;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625</NoWarn>
 		<EnforceCodeStyleInBuild>False</EnforceCodeStyleInBuild>
 		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>

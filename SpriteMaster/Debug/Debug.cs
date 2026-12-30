@@ -1,4 +1,4 @@
-﻿using SpriteMaster.Extensions;
+using SpriteMaster.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -43,7 +43,7 @@ internal static partial class Debug {
 	}
 
 	[DebuggerStepThrough, DebuggerHidden]
-	internal static void Flush() => _ = Console.Error.FlushAsync();
+	internal static void Flush() { }
 
 	[DebuggerStepThrough, DebuggerHidden]
 	[Conditional("DEBUG")]

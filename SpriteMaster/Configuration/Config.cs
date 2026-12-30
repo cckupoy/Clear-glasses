@@ -76,14 +76,14 @@ internal static class Config {
 	[Attributes.GMCMHidden] internal static string ConfigVersion = "";
 
 	[Attributes.Ignore]
-	internal static string ClearConfigBefore = "0.1.5";
+	internal static string ClearConfigBefore = "2.0.0";
 
 	[Attributes.Ignore] internal static bool ForcedDisable = false;
 
 	[Attributes.Ignore] internal static bool ToggledEnable = true;
 
-	[Attributes.Comment("Should Clear Glasses be enabled? Unsetting this will disable _all_ Clear Glasses functionality.")]
-	[Attributes.MenuName("Enable Clear Glasses")]
+	[Attributes.Comment("Should CrystalGlass be enabled? Unsetting this will disable _all_ CrystalGlass functionality.")]
+	[Attributes.MenuName("Enable CrystalGlass")]
 	[Obsolete($"Use {nameof(IsEnabled)}")]
 	internal static bool Enabled = true;
 
@@ -148,18 +148,92 @@ internal static class Config {
 #endif
 		;
 
-[Attributes.Ignore]
-	internal static readonly string LocalRootDefault = System.IO.Path.Combine(
-		Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-		"StardewValley",
-		"Mods",
-		ModuleName
-	);
+	[Attributes.Ignore]
+	internal static string LocalRootDefault { get; private set; } = BuildDefaultLocalRoot();
+
+	private static string BuildDefaultLocalRoot() {
+		var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+		if (string.IsNullOrEmpty(appData)) {
+			return System.IO.Path.Combine("CrystalGlass", "Cache");
+		}
+		return System.IO.Path.Combine(
+			appData,
+			"StardewValley",
+			"Mods",
+			"CrystalGlass"
+		);
+	}
+
+	internal static void SetLocalRootDefault(string path) {
+		if (!string.IsNullOrEmpty(path)) {
+			LocalRootDefault = path;
+		}
+	}
+
 	internal static string LocalRoot => DataStoreOverride.Length == 0 ? LocalRootDefault : DataStoreOverride;
 	[Attributes.Comment("If the data cache is preferred to be elsewhere, it can be set here")]
 	[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushFileCache)]
 	[Attributes.GMCMHidden]
 	internal static string DataStoreOverride = "";
+
+	internal enum PerformanceProfile {
+		Auto = 0,
+		Performance = 1,
+		Balanced = 2,
+		Quality = 3,
+		Custom = 4
+	}
+
+	[Attributes.MenuName("Performance")]
+	internal static class Performance {
+		[Attributes.Comment("Choose a preset optimized for your device. Auto selects Balanced on Android and Quality on PC. Choose Custom to tune individual sliders freely.")]
+		[Attributes.MenuName("Performance Profile")]
+		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushAllRenderingCaches)]
+		internal static PerformanceProfile Profile = PerformanceProfile.Auto;
+
+		[Attributes.Comment("Maximum background upscaling worker threads (0 = Auto: optimal per platform). Restart game after changing.")]
+		[Attributes.MenuName("Max Worker Threads (0 = Auto)")]
+		[Attributes.LimitsInt(0, 16)]
+		[Attributes.Advanced]
+		internal static int MaxWorkerThreads = 0;
+
+		internal static void ApplyProfile(PerformanceProfile profile) {
+			var resolved = profile == PerformanceProfile.Auto
+				? (Runtime.IsAndroid ? PerformanceProfile.Balanced : PerformanceProfile.Quality)
+				: profile;
+
+			switch (resolved) {
+				case PerformanceProfile.Performance:
+					Resample.MaxScale = 3;
+					Resample.OverScale = 0.0f;
+					Resample.ForceOverScaling = false;
+					Resample.UseColorEnhancement = false;
+					break;
+				case PerformanceProfile.Balanced:
+					Resample.MaxScale = 4;
+					Resample.OverScale = 0.0f;
+					Resample.ForceOverScaling = false;
+					Resample.UseColorEnhancement = true;
+					break;
+				case PerformanceProfile.Quality:
+					Resample.MaxScale = 6;
+					Resample.OverScale = 0.5f;
+					Resample.ForceOverScaling = true;
+					Resample.UseColorEnhancement = true;
+					break;
+				case PerformanceProfile.Custom:
+				default:
+					break;
+			}
+		}
+	}
+
+	[Attributes.MenuName("Diagnostics")]
+	internal static class Diagnostics {
+		[Attributes.Comment("Enable periodic health & performance diagnostics in SMAPI logs (frame time, cache hit rate, memory, errors). Keep OFF for silent, zero-overhead gameplay.")]
+		[Attributes.MenuName("Debug Mode")]
+		internal static bool Enabled = false;
+	}
 
 	[Attributes.GMCMHidden]
 	[Attributes.Advanced]
@@ -191,11 +265,21 @@ internal static class Config {
 		[Attributes.Comment("The amount of free memory required by SM after which it triggers hard recovery operations")]
 		[Attributes.LimitsInt(1L, int.MaxValue * (long)SizesExt.MiB)]
 		[Attributes.Advanced]
-		internal static long RequiredFreeMemoryHard = SizesExt.AsMiB(128L);
+		internal static long RequiredFreeMemoryHard =
+#if ANDROID
+			SizesExt.AsMiB(64L);
+#else
+			SizesExt.AsMiB(128L);
+#endif
 		[Attributes.Comment("The amount of free memory required by SM after which it triggers soft recovery operations")]
 		[Attributes.LimitsInt(1L, int.MaxValue * (long)SizesExt.MiB)]
 		[Attributes.Advanced]
-		internal static long RequiredFreeMemorySoft = SizesExt.AsGiB(1L);
+		internal static long RequiredFreeMemorySoft =
+#if ANDROID
+			SizesExt.AsMiB(160L);
+#else
+			SizesExt.AsMiB(512L);
+#endif
 		[Attributes.Comment("Hysteresis applied to RequiredFreeMemory")]
 		[Attributes.LimitsReal(1.01, 10.0)]
 		[Attributes.Advanced]
@@ -206,7 +290,12 @@ internal static class Config {
 		internal static GCLatencyMode LatencyMode = GCLatencyMode.SustainedLowLatency;
 		[Attributes.Comment("Perform an ephemeral (Generation 0 and 1) garbage collection pass every N time periods (if <= 0, disabled)")]
 		[Attributes.LimitsTimeSpan(0L, 12_000L * TimeSpan.TicksPerMillisecond)]
-		internal static TimeSpan EphemeralCollectPeriod = TimeSpan.FromMilliseconds(6_000);
+		internal static TimeSpan EphemeralCollectPeriod =
+#if ANDROID
+			TimeSpan.Zero;
+#else
+			TimeSpan.FromMilliseconds(10_000);
+#endif
 		[Attributes.Comment("What ephemeral collection pause period goal should be used")]
 		[Attributes.LimitsTimeSpan(500L * TimeSpan.TicksPerMillisecond, 2000L * TimeSpan.TicksPerMillisecond)]
 		internal static TimeSpan EphemeralCollectPauseGoal = TimeSpan.FromTicks(500L * TimeSpan.TicksPerMillisecond);
@@ -227,7 +316,7 @@ internal static class Config {
 		internal const bool TestZoomedOutOverMax = false;
 
 		internal static class Logging {
-			internal static LogLevel LogLevel = LogLevel.Trace;
+			internal static LogLevel LogLevel = LogLevel.Info;
 #if (!SHIPPING && !RELEASE) || LOG_MONITOR
 			internal static bool SilenceOtherMods = true;
 			internal static string[] SilencedMods = new[] {
@@ -361,16 +450,31 @@ internal static class Config {
 		[Attributes.Comment("Maximum scale factor of sprites (clamped to chosen scaler)")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushAllRenderingCaches)]
 		[Attributes.LimitsInt(1, 6)]
-		internal static int MaxScale = 6;
+		internal static int MaxScale =
+#if ANDROID
+			4;
+#else
+			6;
+#endif
 		[Attributes.Comment("What value should be added to the calculated scale?")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushAllRenderingCaches)]
 		[Attributes.Advanced]
 		[Attributes.LimitsReal(0.0, 6.0)]
-		internal static float OverScale = 0.5f;
+		internal static float OverScale =
+#if ANDROID
+			0.0f;
+#else
+			0.5f;
+#endif
 		[Attributes.Comment("Should sprites that are already at their rendering size be forced to be rescaled?")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushAllRenderingCaches)]
 		[Attributes.Advanced]
-		internal static bool ForceOverScaling = true;
+		internal static bool ForceOverScaling =
+#if ANDROID
+			false;
+#else
+			true;
+#endif
 		[Attributes.Comment("Minimum edge length of a sprite to be considered for resampling")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushAllRenderingCaches)]
 		[Attributes.LimitsInt(1, AbsoluteMaxTextureDimension)]
@@ -775,9 +879,9 @@ internal static class Config {
 		[Attributes.LimitsInt(0, long.MaxValue)]
 		internal static long MaxSize =
 #if ANDROID
-			SizesExt.AsMiB(128);
+			SizesExt.AsMiB(64);
 #else
-			SizesExt.AsGiB(2);
+			SizesExt.AsMiB(512);
 #endif
 		[Attributes.Comment("The preferred compression algorithm for the resident cache")]
 		internal static Compression.Algorithm Compress = Compression.Algorithm.None;
@@ -801,7 +905,7 @@ internal static class Config {
 #if ANDROID
 			SizesExt.AsMiB(128);
 #else
-			SizesExt.AsGiB(2);
+			SizesExt.AsMiB(512);
 #endif
 
 		[Attributes.Comment("Should all texture files in the Mods directory attempt to be pre-cached?")]
@@ -823,9 +927,9 @@ internal static class Config {
 		[Attributes.LimitsInt(0, long.MaxValue)]
 		internal static long MaxCacheSize =
 #if ANDROID
-			SizesExt.AsMiB(256);
+			SizesExt.AsMiB(128);
 #else
-			SizesExt.AsGiB(4);
+			SizesExt.AsGiB(1);
 #endif
 	}
 
@@ -981,7 +1085,7 @@ internal static class Config {
 		internal static class ModPatches {
 			[Attributes.Comment("Patch CustomNPCFixes in order to improve load times?")]
 			internal static bool PatchCustomNPCFixes = true;
-			[Attributes.Comment("Disable unnecessary PyTK mitigation for Clear Glasses?")]
+			[Attributes.Comment("Disable unnecessary PyTK mitigation for CrystalGlass?")]
 			[Attributes.MenuName("Disable PyTK Mitigation")]
 			internal static bool DisablePyTKMitigation = true;
 		}
@@ -990,12 +1094,19 @@ internal static class Config {
 	[Attributes.Advanced]
 	internal static class FileCache {
 		internal const bool Purge = false;
-		[Attributes.Comment("Should the file cache be enabled?")]
+		[Attributes.Comment("Cache upscaled sprites to disk (compressed) for near-instant repeat loads on Android & PC.")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushFileCache)]
-		internal static bool Enabled = DevEnabled && true;
-		private const bool DevEnabled = false;
-		internal const int LockRetries = 32;
-		internal const int LockSleepMilliseconds = 32;
+		internal static bool Enabled = true;
+		[Attributes.Comment("Maximum disk space used by the compressed sprite cache before oldest entries are pruned.")]
+		[Attributes.LimitsInt(0, long.MaxValue)]
+		internal static long MaxSize =
+#if ANDROID
+			SizesExt.AsMiB(256);
+#else
+			SizesExt.AsGiB(1);
+#endif
+		internal const int LockRetries = 16;
+		internal const int LockSleepMilliseconds = 16;
 		[Attributes.Comment("What compression algorithm should be used?")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushFileCache)]
 		internal static Compression.Algorithm Compress = Compression.BestAlgorithm;

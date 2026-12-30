@@ -1,27 +1,45 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 @layer base {
-  html, body, #root {
+  html,
+  body,
+  #root {
     height: 100%;
+    font-family: var(--font-sans);
+    background-color: #0b0e14;
+    color: #e6ebf2;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  a:focus-visible {
+    outline: 2px solid #14b8a6;
+    outline-offset: 2px;
   }
 }
 
 .checkerboard {
   background-image:
-    linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.08) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.08) 75%);
+    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }
 
 .checkerboard-light {
   background-image:
-    linear-gradient(45deg, rgba(0, 0, 0, 0.09) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(0, 0, 0, 0.09) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(0, 0, 0, 0.09) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(0, 0, 0, 0.09) 75%);
+    linear-gradient(45deg, rgba(15, 23, 42, 0.09) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(15, 23, 42, 0.09) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(15, 23, 42, 0.09) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(15, 23, 42, 0.09) 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }
@@ -36,5 +54,14 @@
 }
 
 input[type="range"] {
-  accent-color: #10b981;
+  accent-color: #14b8a6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

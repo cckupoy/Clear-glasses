@@ -1,4 +1,4 @@
-name: Build Clear Glasses (Android)
+name: Build CrystalGlass v2 (Android & PC)
 
 on:
   push:
@@ -51,28 +51,27 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG="${{ github.ref_name }}"
           else
-            TAG="v${MOD_VERSION}-android"
+            TAG="v${MOD_VERSION}"
           fi
           echo "release_tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "zip_name=ClearGlasses-Android-${MOD_VERSION}.zip" >> "$GITHUB_OUTPUT"
+          echo "zip_name=CrystalGlass-Android-${MOD_VERSION}.zip" >> "$GITHUB_OUTPUT"
 
-      - name: Restore dependencies
+      - name: Restore dependencies (Android)
         run: dotnet restore SpriteMaster/SpriteMaster.csproj -p:BuildAndroid=true -p:SolutionDir="${{ github.workspace }}/"
 
-      - name: Build ClearGlasses.dll (Release - Android)
-        run: dotnet build SpriteMaster/SpriteMaster.csproj -c Release -p:BuildAndroid=true -p:SolutionDir="${{ github.workspace }}/" --no-restore -o out/build
+      - name: Build CrystalGlass.dll (Release - Android)
+        run: dotnet build SpriteMaster/SpriteMaster.csproj -c Release -p:BuildAndroid=true -p:SolutionDir="${{ github.workspace }}/" --no-restore -o out/build-android
 
       - name: Package SMAPI Android mod zip
         run: |
-          PKG_DIR="out/package/ClearGlasses"
+          PKG_DIR="out/package-android/CrystalGlass"
           mkdir -p "$PKG_DIR"
-          cp -r out/build/. "$PKG_DIR/"
+          cp -r out/build-android/. "$PKG_DIR/"
           cp SpriteMaster/manifest.json "$PKG_DIR/manifest.json"
           if [ -d SpriteMaster/i18n ]; then
             cp -r SpriteMaster/i18n "$PKG_DIR/i18n"
           fi
 
-          # Remove game, SMAPI, desktop-only, and debug files that must not be bundled
           rm -f "$PKG_DIR"/StardewModdingAPI* \
                 "$PKG_DIR"/SMAPI.Toolkit* \
                 "$PKG_DIR"/0Harmony* \
@@ -86,30 +85,70 @@ jobs:
                 "$PKG_DIR"/libzstd* \
                 "$PKG_DIR"/*.pdb
 
-          cd out/package
-          zip -r "../${{ steps.meta.outputs.zip_name }}" ClearGlasses
+          cd out/package-android
+          zip -r "../${{ steps.meta.outputs.zip_name }}" CrystalGlass
           ls -la "../${{ steps.meta.outputs.zip_name }}"
 
-      - name: Upload workflow artifact
+      - name: Optional PC build (when refs/pc is present)
+        id: pc
+        run: |
+          if [ -f "refs/pc/Stardew Valley.dll" ]; then
+            dotnet restore SpriteMaster/SpriteMaster.csproj -p:BuildAndroid=false -p:GamePath="${{ github.workspace }}/refs/pc" -p:SolutionDir="${{ github.workspace }}/"
+            dotnet build SpriteMaster/SpriteMaster.csproj -c Release -p:BuildAndroid=false -p:GamePath="${{ github.workspace }}/refs/pc" -p:SolutionDir="${{ github.workspace }}/" --no-restore -o out/build-pc
+            PKG_PC="out/package-pc/CrystalGlass"
+            mkdir -p "$PKG_PC"
+            cp -r out/build-pc/. "$PKG_PC/"
+            cp SpriteMaster/manifest.json "$PKG_PC/manifest.json"
+            if [ -d SpriteMaster/i18n ]; then
+              cp -r SpriteMaster/i18n "$PKG_PC/i18n"
+            fi
+            rm -f "$PKG_PC"/*.pdb
+            cd out/package-pc
+            PC_ZIP="CrystalGlass-PC-${{ steps.meta.outputs.mod_version }}.zip"
+            zip -r "../${PC_ZIP}" CrystalGlass
+            echo "built=true" >> "$GITHUB_OUTPUT"
+            echo "zip_path=out/${PC_ZIP}" >> "$GITHUB_OUTPUT"
+          else
+            echo "built=false" >> "$GITHUB_OUTPUT"
+            echo "PC refs not bundled in refs/pc; skipping PC zip in CI (build locally with: dotnet build SpriteMaster/SpriteMaster.csproj -c Release)."
+          fi
+
+      - name: Upload Android workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ClearGlasses-Android-${{ steps.meta.outputs.mod_version }}
+          name: CrystalGlass-Android-${{ steps.meta.outputs.mod_version }}
           path: out/${{ steps.meta.outputs.zip_name }}
+
+      - name: Upload PC workflow artifact (if built)
+        if: steps.pc.outputs.built == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CrystalGlass-PC-${{ steps.meta.outputs.mod_version }}
+          path: ${{ steps.pc.outputs.zip_path }}
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.release_tag }}
-          name: Clear Glasses Android ${{ steps.meta.outputs.release_tag }}
+          name: CrystalGlass ${{ steps.meta.outputs.release_tag }} by AetherWorks
           body: |
-            Build otomatis **Clear Glasses** (`v${{ steps.meta.outputs.mod_version }}`) untuk **SMAPI Android** (minimal **SMAPI v${{ steps.meta.outputs.min_smapi }}**).
+            **CrystalGlass v${{ steps.meta.outputs.mod_version }}** by **AetherWorks** — Cross-platform HD pixel upscaling & anti-stutter engine untuk Stardew Valley (**Android & PC**, minimal **SMAPI v${{ steps.meta.outputs.min_smapi }}**).
 
-            ### Cara Pasang
+            ### Fitur Utama v2.0.0
+            - **Anti-Stutter Frame Engine**: Kalkulasi frame budget aktif (`RealFrameStopwatch`), adaptive worker threads (Android & PC), serta penghapusan paksaan GC berkala di render thread.
+            - **Compressed Disk Cache**: Cache sprite terkompresi otomatis (batas aman 256 MiB Android / 1 GiB PC) untuk loading berikutnya yang jauh lebih cepat.
+            - **Performance Profile (GMCM)**: Pilih cepat *Auto / Performance / Balanced / Quality / Custom* + perbaikan GMCM Save agar tidak me-reload tekstur jika tidak ada perubahan.
+            - **Silent Trace & Debug Mode On/Off**: Nol beban log `TRACE` di build rilis; aktifkan **Debug Mode** di GMCM atau `cg debug on` kapan saja untuk melihat laporan FPS, cache hit rate, memori, dan error.
+
+            ### Cara Pasang (Android)
             1. Unduh `${{ steps.meta.outputs.zip_name }}` di bawah.
-            2. Ekstrak folder `ClearGlasses` ke dalam folder `StardewValley/Mods/`.
+            2. Hapus folder `ClearGlasses` lama jika ada, lalu ekstrak folder `CrystalGlass` ke `StardewValley/Mods/`.
             3. Jalankan game melalui SMAPI Android.
 
-            > **Catatan:** Port ini masih bersifat eksperimental. Jika muncul error saat memuat mod di Android, silakan lampirkan log SMAPI untuk perbaikan lanjutan.
-          files: out/${{ steps.meta.outputs.zip_name }}
+            ### Build PC (Windows / Linux / macOS)
+            Jalankan `dotnet build SpriteMaster/SpriteMaster.csproj -c Release` di komputer yang terpasang Stardew Valley (atau taruh DLL game PC di `refs/pc/` untuk otomatis dibuild oleh workflow ini).
+          files: |
+            out/${{ steps.meta.outputs.zip_name }}
+            ${{ steps.pc.outputs.zip_path }}
           generate_release_notes: true
           make_latest: true

@@ -26,6 +26,7 @@ internal static class PGraphicsDevice {
 		catch (Exception ex) {
 			if (!LoggedPresentError) {
 				LoggedPresentError = true;
+				ModDiagnostics.RecordError("PresentPre", ex);
 				Debug.Error("GraphicsDevice.PresentPre failed on Android", ex);
 			}
 		}
@@ -43,6 +44,7 @@ internal static class PGraphicsDevice {
 		catch (Exception ex) {
 			if (!LoggedPresentError) {
 				LoggedPresentError = true;
+				ModDiagnostics.RecordError("PresentPost", ex);
 				Debug.Error("GraphicsDevice.PresentPost failed on Android", ex);
 			}
 		}
@@ -62,6 +64,7 @@ internal static class PGraphicsDevice {
 		catch (Exception ex) {
 			if (!LoggedPresentError) {
 				LoggedPresentError = true;
+				ModDiagnostics.RecordError("OnBeginDraw", ex);
 				Debug.Error("Game.OnBeginDraw failed on Android", ex);
 			}
 		}
@@ -81,6 +84,7 @@ internal static class PGraphicsDevice {
 		catch (Exception ex) {
 			if (!LoggedPresentError) {
 				LoggedPresentError = true;
+				ModDiagnostics.RecordError("OnResetPost", ex);
 				Debug.Error("GraphicsDevice.OnResetPost failed on Android", ex);
 			}
 		}

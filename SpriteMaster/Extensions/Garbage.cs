@@ -123,7 +123,9 @@ internal static class Garbage {
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	internal static void Mark(long size) {
 		size.AssertPositiveOrZero();
-		GC.AddMemoryPressure(size);
+		if (size > 0) {
+			GC.AddMemoryPressure(size);
+		}
 	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
@@ -135,7 +137,9 @@ internal static class Garbage {
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	internal static void Unmark(long size) {
 		size.AssertPositiveOrZero();
-		GC.RemoveMemoryPressure(size);
+		if (size > 0) {
+			GC.RemoveMemoryPressure(size);
+		}
 	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
@@ -196,7 +200,8 @@ internal static class Garbage {
 
 		[MethodImpl(Runtime.MethodImpl.Inline)]
 		internal static void Collect(ulong currentFrame) {
-			if (Stopwatch.Elapsed < Config.Garbage.EphemeralCollectPeriod) {
+			var period = Config.Garbage.EphemeralCollectPeriod;
+			if (period <= TimeSpan.Zero || Stopwatch.Elapsed < period) {
 				return;
 			}
 

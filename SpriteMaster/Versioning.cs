@@ -1,4 +1,4 @@
-﻿using LinqFasterer;
+using LinqFasterer;
 using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
 using System;
@@ -60,5 +60,5 @@ internal static class Versioning {
 	}
 
 	internal static string StringHeader =>
-		$"Clear Glasses {FullVersion} build {AssemblyVersion.Revision} ({Config.BuildConfiguration}, {ChangeList}, {BuildComputerName})";
+		$"CrystalGlass {FullVersion} ({Runtime.Platform}, {Config.BuildConfiguration}, by {BuildComputerName})";
 }

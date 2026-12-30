@@ -30,7 +30,7 @@ namespace SpriteMaster;
 
 public sealed class SpriteMaster : Mod {
 	internal static Assembly Assembly => typeof(SpriteMaster).Assembly;
-	private const string UniqueId = "aurpine.ClearGlasses";
+	private const string UniqueId = "AetherWorks.CrystalGlass";
 	private static string ModDirectory {
 		get {
 			if (Self?.Helper?.DirectoryPath is { Length: > 0 } helperDir) {
@@ -114,6 +114,9 @@ public sealed class SpriteMaster : Mod {
 			Config.DefaultConfig.Position = 0;
 			Config.ConfigVersion = Versioning.CurrentVersion;
 		}
+
+		Config.Performance.ApplyProfile(Config.Performance.Profile);
+		Serialize.RefreshHash();
 
 		static Regex ProcessTexturePattern(string pattern) {
 			pattern = pattern.StartsWith('@') ?
@@ -231,7 +234,8 @@ public sealed class SpriteMaster : Mod {
 			Initialized = true;
 		}
 		catch (Exception ex) {
-			Debug.Error("Failed to initialize Clear Glasses", ex);
+			Debug.Error("Failed to initialize CrystalGlass", ex);
+			ModDiagnostics.RecordError("Initialize", ex);
 		}
 	}
 
@@ -248,6 +252,11 @@ public sealed class SpriteMaster : Mod {
 		if (!string.IsNullOrEmpty(help.DirectoryPath)) {
 #if ANDROID
 			DirectoryCleanup.Cleanup(help.DirectoryPath);
+			Config.SetLocalRootDefault(Path.Combine(help.DirectoryPath, "Cache"));
+#else
+			if (string.IsNullOrEmpty(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData))) {
+				Config.SetLocalRootDefault(Path.Combine(help.DirectoryPath, "Cache"));
+			}
 #endif
 			Config.SetPath(Path.Combine(help.DirectoryPath, ConfigName));
 			if (!ConfigLoadedFromDisk) {
@@ -264,8 +273,8 @@ public sealed class SpriteMaster : Mod {
 			Serialize.Save(Config.Path);
 		}
 
-		foreach (var prefix in new[] { "clearglasses", "cg" }) {
-			_ = TryAddConsoleCommand(prefix, "ClearGlasses Commands", ConsoleSupport.Invoke);
+		foreach (var prefix in new[] { "crystalglass", "cg" }) {
+			_ = TryAddConsoleCommand(prefix, "CrystalGlass Commands", ConsoleSupport.Invoke);
 		}
 
 		InitializeEvents();
@@ -352,7 +361,7 @@ public sealed class SpriteMaster : Mod {
 		Garbage.EnterInteractive();
 	}
 
-	private const string UnderTestingMessage = "which is still in testing under SpriteMaster - results may vary";
+	private const string UnderTestingMessage = "which is still in testing under CrystalGlass - results may vary";
 	private static readonly (string UID, string Name, string Message)[] WarnFrameworks = new (string UID, string Name, string Message)[] {
 		(ModUid.ContentPatcherAnimations, "Content Patcher Animations", UnderTestingMessage),
 		(ModUid.DynamicGameAssets, "Dynamic Game Assets", UnderTestingMessage),
@@ -442,6 +451,7 @@ public sealed class SpriteMaster : Mod {
 
 		ForceGarbageCollect();
 		ManagedSpriteInstance.ClearTimers();
+		ModDiagnostics.LogStartupSummary();
 	}
 
 	private static void OnDayEnded(object? _, DayEndingEventArgs _1) {

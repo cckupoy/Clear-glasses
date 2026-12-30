@@ -236,7 +236,9 @@ internal static partial class SystemInfo {
 		}
 
 		try {
+#if !ANDROID
 			GC.Collect(int.MaxValue, GCCollectionMode.Forced, blocking: true, compacting: true);
+#endif
 			var memoryInfo = GC.GetGCMemoryInfo();
 			AppendTabbedLine(1, $"Total Committed Memory: {memoryInfo.TotalCommittedBytes.AsDataSize()}");
 			AppendTabbedLine(1, $"Total Available Memory: {memoryInfo.TotalAvailableMemoryBytes.AsDataSize()}");

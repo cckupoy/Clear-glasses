@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Caching;
 using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
@@ -637,9 +637,8 @@ internal sealed class Texture2DMeta : IDisposable {
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	internal void SetCachedDataUnsafe(Span<byte> data) {
 		if (ExpectedByteSize != (uint)data.Length) {
-			Console.Error.WriteLine($"Cached Data length mismatch: {ExpectedByteSize} != {data.Length}");
+			Debug.Error($"Cached Data length mismatch: {ExpectedByteSize} != {data.Length}\n{Environment.StackTrace}");
 			Debug.Break();
-			Debug.Error(Environment.StackTrace);
 			InvalidateCachedRawData();
 
 			return;

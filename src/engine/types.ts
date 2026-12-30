@@ -1,9 +1,22 @@
 export type ScalerType = 'xBRZ' | 'EPX' | 'xBREPX' | 'SuperXBR' | 'Nearest';
+export type PlatformTarget = 'Android' | 'PC';
+export type PerformanceProfile = 'Auto' | 'Performance' | 'Balanced' | 'Quality' | 'Custom';
 
 export interface ClearGlassesConfig {
   enabled: boolean;
+  platform: PlatformTarget;
+  performanceProfile: PerformanceProfile;
+  maxWorkerThreads: number; // 0 = Auto
+  debugMode: boolean;
+  diskCache: {
+    enabled: boolean;
+    maxSizeMiB: number;
+  };
   scaler: ScalerType;
   scale: number;
+  overScale: number;
+  forceOverScaling: boolean;
+  useColorEnhancement: boolean;
   setLinear: boolean;
   assumeGammaCorrected: boolean;
   premultiplyAlpha: boolean;
@@ -41,13 +54,23 @@ export interface ClearGlassesConfig {
 }
 
 /**
- * Defaults ported directly from SpriteMaster/Configuration/Config.cs
- * (Clear Glasses v0.2.5).
+ * Defaults ported directly from CrystalGlass v2.0.0 (SpriteMaster/Configuration/Config.cs).
  */
 export const DEFAULT_CONFIG: ClearGlassesConfig = {
   enabled: true,
+  platform: 'Android',
+  performanceProfile: 'Auto',
+  maxWorkerThreads: 0,
+  debugMode: false,
+  diskCache: {
+    enabled: true,
+    maxSizeMiB: 256,
+  },
   scaler: 'xBRZ',
   scale: 4,
+  overScale: 0.0,
+  forceOverScaling: false,
+  useColorEnhancement: true,
   setLinear: true,
   assumeGammaCorrected: true,
   premultiplyAlpha: true,
@@ -106,38 +129,130 @@ export const SCALER_SCALES: Record<ScalerType, readonly number[]> = {
   Nearest: [2, 3, 4, 5, 6],
 };
 
-/**
- * Export configuration in Clear Glasses' SMAPI config.json structure.
- */
-export function toClearGlassesJson(config: ClearGlassesConfig) {
-  return {
-    Enabled: config.enabled,
-    DrawState: {
-      SetLinear: config.setLinear,
-    },
-    Resample: {
-      Enabled: config.enabled,
-      Scaler: config.scaler === 'Nearest' ? 'xBRZ' : config.scaler,
-      AssumeGammaCorrected: config.assumeGammaCorrected,
-      PremultiplyAlpha: config.premultiplyAlpha,
-      UseRedmean: config.useRedmean,
-      EnableWrappedAddressing: config.wrappedX || config.wrappedY,
-      MaxScale: config.scale,
-      Common: {
-        EqualColorTolerance: config.common.equalColorTolerance,
-        LuminanceWeight: config.common.luminanceWeight,
-      },
-      xBRZ: {
-        DominantDirectionThreshold: config.xbrz.dominantDirectionThreshold,
-        SteepDirectionThreshold: config.xbrz.steepDirectionThreshold,
-        CenterDirectionBias: config.xbrz.centerDirectionBias,
-      },
-      Filters: {
-        Enabled: config.filters.enabled,
-        Saturation: config.filters.saturation,
-        Brightness: config.filters.brightness,
-        Temperature: config.filters.temperature,
-      },
+export function resolveEffectiveProfile(
+  profile: PerformanceProfile,
+  platform: PlatformTarget
+): Exclude<PerformanceProfile, 'Auto'> {
+  if (profile === 'Auto') {
+    return platform === 'Android' ? 'Balanced' : 'Quality';
+  }
+  return profile;
+}
+
+export function applyPerformanceProfile(
+  config: ClearGlassesConfig,
+  profile: PerformanceProfile,
+  platform: PlatformTarget = config.platform
+): ClearGlassesConfig {
+  const effective = resolveEffectiveProfile(profile, platform);
+  const diskCacheMaxMiB = platform === 'Android' ? 256 : 1024;
+  const base: ClearGlassesConfig = {
+    ...config,
+    platform,
+    performanceProfile: profile,
+    diskCache: {
+      ...config.diskCache,
+      maxSizeMiB: diskCacheMaxMiB,
     },
   };
+
+  if (effective === 'Custom') {
+    return base;
+  }
+
+  const allowed = SCALER_SCALES[base.scaler];
+  const clampScale = (desired: number) =>
+    allowed.includes(desired) ? desired : allowed[allowed.length - 1];
+
+  switch (effective) {
+    case 'Performance':
+      return {
+        ...base,
+        scale: clampScale(3),
+        overScale: 0.0,
+        forceOverScaling: false,
+        useColorEnhancement: false,
+      };
+    case 'Balanced':
+      return {
+        ...base,
+        scale: clampScale(4),
+        overScale: 0.0,
+        forceOverScaling: false,
+        useColorEnhancement: true,
+      };
+    case 'Quality':
+      return {
+        ...base,
+        scale: clampScale(6),
+        overScale: 0.5,
+        forceOverScaling: true,
+        useColorEnhancement: true,
+      };
+  }
+}
+
+/**
+ * Generate CrystalGlass v2.0.0 config.toml matching SpriteMaster/Configuration/Config.cs.
+ */
+export function toCrystalGlassToml(config: ClearGlassesConfig): string {
+  const maxBytes = config.diskCache.maxSizeMiB * 1024 * 1024;
+  const residentMax = config.platform === 'Android' ? 64 * 1024 * 1024 : 512 * 1024 * 1024;
+  const suspendedMax = config.platform === 'Android' ? 128 * 1024 * 1024 : 1024 * 1024 * 1024;
+  const scalerName = config.scaler === 'Nearest' ? 'xBRZ' : config.scaler;
+
+  return [
+    '# CrystalGlass v2.0.0 by AetherWorks — SMAPI Configuration',
+    `# Target platform profile: ${config.platform}`,
+    `Enabled = ${config.enabled}`,
+    '',
+    '[Performance]',
+    `Profile = "${config.performanceProfile}"`,
+    `MaxWorkerThreads = ${config.maxWorkerThreads}`,
+    '',
+    '[Diagnostics]',
+    '# Toggle ON to emit 15s health snapshots (frame time, stalls, cache hit rate, RAM/VRAM, errors)',
+    `Enabled = ${config.debugMode}`,
+    '',
+    '[DrawState]',
+    `SetLinear = ${config.setLinear}`,
+    '',
+    '[FileCache]',
+    `Enabled = ${config.diskCache.enabled}`,
+    `MaxSize = ${maxBytes}`,
+    '',
+    '[ResidentCache]',
+    `MaxSize = ${residentMax}`,
+    '',
+    '[SuspendedCache]',
+    `MaxCacheSize = ${suspendedMax}`,
+    '',
+    '[Resample]',
+    `Enabled = ${config.enabled}`,
+    `Scaler = "${scalerName}"`,
+    `MaxScale = ${config.scale}`,
+    `OverScale = ${config.overScale.toFixed(1)}`,
+    `ForceOverScaling = ${config.forceOverScaling}`,
+    `UseColorEnhancement = ${config.useColorEnhancement}`,
+    `AssumeGammaCorrected = ${config.assumeGammaCorrected}`,
+    `PremultiplyAlpha = ${config.premultiplyAlpha}`,
+    `UseRedmean = ${config.useRedmean}`,
+    `EnableWrappedAddressing = ${config.wrappedX || config.wrappedY}`,
+    '',
+    '[Resample.Common]',
+    `EqualColorTolerance = ${config.common.equalColorTolerance}`,
+    `LuminanceWeight = ${config.common.luminanceWeight.toFixed(1)}`,
+    '',
+    '[Resample.xBRZ]',
+    `DominantDirectionThreshold = ${config.xbrz.dominantDirectionThreshold.toFixed(1)}`,
+    `SteepDirectionThreshold = ${config.xbrz.steepDirectionThreshold.toFixed(1)}`,
+    `CenterDirectionBias = ${config.xbrz.centerDirectionBias.toFixed(1)}`,
+    '',
+    '[Resample.Filters]',
+    `Enabled = ${config.filters.enabled}`,
+    `Saturation = ${config.filters.saturation}`,
+    `Brightness = ${config.filters.brightness}`,
+    `Temperature = ${config.filters.temperature}`,
+    '',
+  ].join('\n');
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -227,13 +227,31 @@ internal static class Command {
 		}
 	}
 
+	private static void HandleSpecialFieldChange(FieldInfo field, object? newValue) {
+		if (field.DeclaringType == typeof(Config.Performance) && field.Name == nameof(Config.Performance.Profile) && newValue is Config.PerformanceProfile profile) {
+			Config.Performance.ApplyProfile(profile);
+			ModDiagnostics.LogEvent($"Performance Profile changed to {profile} (MaxScale={Config.Resample.MaxScale}, OverScale={Config.Resample.OverScale:0.##}, ForceOverScaling={Config.Resample.ForceOverScaling})");
+		}
+		else if (field.DeclaringType == typeof(Config.Diagnostics) && field.Name == nameof(Config.Diagnostics.Enabled) && newValue is bool enabled) {
+			if (enabled) {
+				Debug.Message("[Diag] Debug Mode ENABLED via config", format: false);
+				ModDiagnostics.LogStartupSummary();
+			}
+			else {
+				Debug.Message("[Diag] Debug Mode DISABLED via config", format: false);
+			}
+		}
+	}
+
 	internal static void SetValue(FieldInfo field, string value) {
+		var oldValue = field.GetValue(null);
+		object? newValue;
+
 		if (field.FieldType == typeof(string)) {
-			field.SetValue(null, value);
+			newValue = value;
 		}
 		else if (field.FieldType.IsEnum) {
-			var enumValue = Enum.Parse(field.FieldType, value, true);
-			field.SetValue(null, enumValue);
+			newValue = Enum.Parse(field.FieldType, value, true);
 		}
 		else if (
 			field.FieldType == typeof(byte) ||
@@ -244,7 +262,7 @@ internal static class Command {
 			if (!ulong.TryParse(value, out var intValue)) {
 				Debug.Warning($"Could not parse '{value}' as an unsigned integer");
 			}
-			field.SetValue(null, Convert.ChangeType(intValue, field.FieldType));
+			newValue = Convert.ChangeType(intValue, field.FieldType);
 		}
 		else if (
 			field.FieldType == typeof(sbyte) ||
@@ -255,28 +273,39 @@ internal static class Command {
 			if (!long.TryParse(value, out var intValue)) {
 				Debug.Warning($"Could not parse '{value}' as a signed integer");
 			}
-			field.SetValue(null, Convert.ChangeType(intValue, field.FieldType));
+			newValue = Convert.ChangeType(intValue, field.FieldType);
 		}
 		else if (field.FieldType == typeof(float) || field.FieldType == typeof(double)) {
 			if (!double.TryParse(value, out var realValue)) {
 				Debug.Warning($"Could not parse '{value}' as a floating-point value");
 			}
-			field.SetValue(null, Convert.ChangeType(realValue, field.FieldType));
+			newValue = Convert.ChangeType(realValue, field.FieldType);
 		}
 		else {
 			throw new NotImplementedException($"Type not yet implemented: {field.FieldType}");
 		}
 
+		if (Equals(oldValue, newValue)) {
+			return;
+		}
+
+		field.SetValue(null, newValue);
+		HandleSpecialFieldChange(field, newValue);
 		OnSetValue(field);
 	}
 
 	internal static void SetValue<T>(FieldInfo field, T value) {
-		if (field.FieldType.IsEnum) {
-			field.SetValue(null, (int)(object)value!);
+		var oldValue = field.GetValue(null);
+		object? newValue = field.FieldType.IsEnum
+			? Enum.ToObject(field.FieldType, (int)(object)value!)
+			: Convert.ChangeType(value, field.FieldType);
+
+		if (Equals(oldValue, newValue)) {
+			return;
 		}
-		else {
-			field.SetValue(null, Convert.ChangeType(value, field.FieldType));
-		}
+
+		field.SetValue(null, newValue);
+		HandleSpecialFieldChange(field, newValue);
 		OnSetValue(field);
 	}
 

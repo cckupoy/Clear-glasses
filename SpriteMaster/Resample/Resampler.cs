@@ -941,18 +941,28 @@ internal sealed class Resampler {
 					data: out bitmapData
 				)) {
 					scale = fetchScale;
+
+					var referenceScaler = input.Reference.Meta().Type switch {
+						Texture2DMeta.SpriteType.Portrait => input.ScalerPortrait,
+						Texture2DMeta.SpriteType.LargeText or Texture2DMeta.SpriteType.SmallText => input.ScalerText,
+						_ => gradient ? input.ScalerGradient : input.Scaler
+					};
+					if (spriteInstance.ScalerInfo?.Scaler != referenceScaler) {
+						bitmapData = null;
+						ModDiagnostics.RecordDiskCacheMiss();
+					}
+					else {
+						ModDiagnostics.RecordDiskCacheHit();
+					}
 				}
 				else {
 					bitmapData = null;
-				}
-
-				var referenceScaler = gradient ? input.ScalerGradient : input.Scaler;
-				if (spriteInstance.ScalerInfo?.Scaler != referenceScaler) {
-					bitmapData = null;
+					ModDiagnostics.RecordDiskCacheMiss();
 				}
 			}
 			catch (Exception ex) {
 				ex.PrintWarning();
+				ModDiagnostics.RecordDiskCacheError();
 				bitmapData = null;
 			}
 

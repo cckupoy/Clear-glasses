@@ -1,4 +1,4 @@
-﻿using LinqFasterer;
+using LinqFasterer;
 using SpriteMaster.Extensions;
 using SpriteMaster.Metadata;
 using System;
@@ -133,9 +133,8 @@ internal static partial class Debug {
 			}
 		}
 
-		lock (Console.Error) {
+		lock (IoLock) {
 			MessageLn(dumpBuilder.ToString());
-			Console.Error.Flush();
 		}
 	}
 }

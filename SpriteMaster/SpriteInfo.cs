@@ -298,9 +298,11 @@ internal sealed class SpriteInfo : IDisposable {
 						Buffer.BlockCopy(fullData, y * fullStride, dest, y * destStride, destStride);
 					}
 				}
+				ModDiagnostics.RecordNonPotFallback();
 				return true;
 			}
 			catch (Exception ex) {
+				ModDiagnostics.RecordError($"ReadTextureDataAndroid({reference.NormalizedName()})", ex);
 				Debug.WarningOnce($"Failed fallback GetData on Android for '{reference.NormalizedName()}' ({width}x{height}, {reference.Format}): {ex.GetTypeName()}: {ex.Message}");
 				return false;
 			}
@@ -311,6 +313,7 @@ internal sealed class SpriteInfo : IDisposable {
 			return true;
 		}
 		catch (Exception ex) {
+			ModDiagnostics.RecordError($"ReadTextureDataAndroidCompressed({reference.NormalizedName()})", ex);
 			Debug.WarningOnce($"Failed compressed GetData on Android for '{reference.NormalizedName()}' ({width}x{height}, {reference.Format}): {ex.GetTypeName()}: {ex.Message}");
 			return false;
 		}

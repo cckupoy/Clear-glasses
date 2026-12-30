@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using SpriteMaster.Caching;
 using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
@@ -69,7 +69,10 @@ internal sealed class Monitor {
 	private static ulong ClampedWiden(long value) =>
 		(ulong)Math.Max(0L, value);
 
+	private volatile bool MemoryFailPointSupported = !Runtime.IsAndroid;
+
 	private void MemoryPressureLoop() {
+		int idleSleepMs = Runtime.IsAndroid ? 2000 : 1000;
 		for (; ; ) {
 			if (DrawState.TriggerCollection && DrawState.TriggerCollection.Wait()) {
 				continue;
@@ -79,12 +82,52 @@ internal sealed class Monitor {
 			ulong softRequired = ClampedWiden(Interlocked.Read(ref Config.Garbage.RequiredFreeMemorySoft));
 
 			if (TryPurge<HardPurgeMethod>(hardRequired) || TryPurge<SoftPurgeMethod>(softRequired)) {
+				ModDiagnostics.RecordMemoryPurge();
 				DrawState.TriggerCollection.Set(true);
-				Thread.Sleep(2000);
+				Thread.Sleep(2500);
 			}
 			else {
-				Thread.Sleep(512);
+				Thread.Sleep(idleSleepMs);
 			}
+		}
+	}
+
+	private bool IsMemoryInsufficient(ulong target) {
+		if (MemoryFailPointSupported) {
+			ulong targetMegabytes = Math.Clamp(target / SizesExt<ulong>.MiB, 1, int.MaxValue);
+			try {
+				using var _ = new MemoryFailPoint((int)targetMegabytes);
+				return false;
+			}
+			catch (InsufficientMemoryException) {
+				return true;
+			}
+			catch (PlatformNotSupportedException) {
+				MemoryFailPointSupported = false;
+				ModDiagnostics.LogEvent("MemoryFailPoint not supported on this runtime; switched to GCMemoryInfo pressure monitor.");
+			}
+			catch {
+				return false;
+			}
+		}
+
+		try {
+			var info = GC.GetGCMemoryInfo();
+			if (info.TotalAvailableMemoryBytes <= 0 || info.HighMemoryLoadThresholdBytes <= 0) {
+				return false;
+			}
+			// Only trigger purge if actual memory load is genuinely above high-pressure threshold
+			// and estimated remaining headroom is below target.
+			long available = info.TotalAvailableMemoryBytes;
+			long load = info.MemoryLoadBytes;
+			if (load <= 0) {
+				return false;
+			}
+			long headroom = available - load;
+			return load >= info.HighMemoryLoadThresholdBytes && headroom < (long)target;
+		}
+		catch {
+			return false;
 		}
 	}
 
@@ -92,30 +135,23 @@ internal sealed class Monitor {
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private bool TryPurge<TPurge>(ulong target, TPurge callback = default) where TPurge : struct, IPurgeMethod {
 		lock (CollectLock) {
-			ulong targetMegabytes = target / SizesExt<ulong>.MiB;
-
-			targetMegabytes = Math.Clamp(targetMegabytes, 1, int.MaxValue);
-
-			try {
-				using var _ = new MemoryFailPoint((int)targetMegabytes);
+			if (!IsMemoryInsufficient(target)) {
+				return false;
 			}
-			catch (InsufficientMemoryException) {
-				ulong usedMemory = Math.Max(target, ClampedWiden(GC.GetTotalMemory(false)));
-				ulong newTarget = usedMemory - target;
 
-				Debug.Warning($"Less than {target.AsDataSize(decimals: 0)} available for block allocation, purging");
+			ulong usedMemory = Math.Max(target, ClampedWiden(GC.GetTotalMemory(false)));
+			ulong newTarget = usedMemory - target;
 
-				Garbage.Collect(compact: false, blocking: false, background: true);
+			Debug.Warning($"Less than {target.AsDataSize(decimals: 0)} available for block allocation, purging");
 
-				_ = callback.Invoke(usedMemory, newTarget);
+			Garbage.Collect(compact: false, blocking: false, background: true);
 
-				Garbage.Collect(compact: true, blocking: true, background: false);
+			_ = callback.Invoke(usedMemory, newTarget);
 
-				return true;
-			}
+			Garbage.Collect(compact: true, blocking: true, background: false);
+
+			return true;
 		}
-
-		return false;
 	}
 
 	private interface IPurgeMethod {

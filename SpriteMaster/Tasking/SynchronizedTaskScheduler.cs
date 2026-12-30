@@ -1,4 +1,4 @@
-﻿using SpriteMaster.Configuration;
+using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
 using SpriteMaster.Types;
 using System;
@@ -261,6 +261,7 @@ internal sealed class SynchronizedTaskScheduler : TaskScheduler, IDisposable {
 		var start = watch.Elapsed;
 		InvokeTask(task);
 		var duration = watch.Elapsed - start;
+		ModDiagnostics.RecordTextureUpload(duration);
 		Debug.Trace($"Sprite Finished: ['{task.ActionData.Name}'] Est: {estimate.TotalMilliseconds} ms, Act: {duration.TotalMilliseconds} ms  ({task.ActionData.Size.AsDataSize()}) (rem: {remainingTime.TotalMilliseconds} ms)");
 		TexelAverage.Add(task.ActionData, duration);
 

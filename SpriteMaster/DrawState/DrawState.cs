@@ -76,6 +76,7 @@ internal static partial class DrawState {
 	private static TimeSpan[] LastFrameTimesTotal = new TimeSpan[64];
 	private static readonly System.Diagnostics.Stopwatch FrameStopwatch = System.Diagnostics.Stopwatch.StartNew();
 	private static readonly System.Diagnostics.Stopwatch RealFrameStopwatch = System.Diagnostics.Stopwatch.StartNew();
+	private static volatile bool HasBeginDraw = false;
 
 	private const int BaselineFrameTimeRunningCount = 20;
 	private static TimeSpan BaselineFrameTime = TimeSpan.Zero;
@@ -90,7 +91,9 @@ internal static partial class DrawState {
 
 	internal static void UpdateDeviceManager(GraphicsDeviceManager manager) {
 		var rate = manager.GetField("game")?.GetProperty<TimeSpan>("TargetElapsedTime");
-		ExpectedFrameTime = rate.GetValueOrDefault(ExpectedFrameTime);
+		if (rate is { } validRate && validRate > TimeSpan.FromMilliseconds(1)) {
+			ExpectedFrameTime = validRate;
+		}
 	}
 
 	private static GraphicsDevice? PreviousDevice = null;
@@ -117,9 +120,15 @@ internal static partial class DrawState {
 	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
-	private static TimeSpan ActualRemainingFrameTime() => ExpectedFrameTime - FrameStopwatch.Elapsed;
+	private static TimeSpan ActualRemainingFrameTime() {
+		// Use active draw CPU time (RealFrameStopwatch) so vsync/choreographer sleep between frames
+		// on Android and high-refresh PC displays does not produce false negative frame budgets.
+		var elapsed = HasBeginDraw ? RealFrameStopwatch.Elapsed : FrameStopwatch.Elapsed;
+		return ExpectedFrameTime - elapsed;
+	}
 
 	internal static void OnBeginDraw() {
+		HasBeginDraw = true;
 		RealFrameStopwatch.Restart();
 	}
 
@@ -163,10 +172,12 @@ internal static partial class DrawState {
 			Garbage.Collect(compact: true, blocking: true, background: false);
 		}
 
+		var remaining = ActualRemainingFrameTime();
 		if (Config.AsyncScaling.CanFetchAndLoadSameFrame || !IsUpdatedThisFrame) {
-			var remaining = ActualRemainingFrameTime();
 			SynchronizedTaskScheduler.Instance.Dispatch(remaining);
 		}
+		ModDiagnostics.RecordFrame(HasBeginDraw ? RealFrameStopwatch.Elapsed : FrameStopwatch.Elapsed, remaining);
+		ModDiagnostics.Tick();
 
 		if (!IsUpdatedThisFrame) {
 			var duration = FrameStopwatch.Elapsed;

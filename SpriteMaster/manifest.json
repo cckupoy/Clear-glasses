@@ -1,13 +1,10 @@
 {
-  "Name": "Clear Glasses",
-  "Author": "aurpine",
-  "Version": "0.2.8",
-  "Description": "Steps up the visuals of your game by using pixel scaling techniques and filters.",
-  "UniqueID": "aurpine.ClearGlasses",
-  "EntryDll": "ClearGlasses.dll",
+  "Name": "CrystalGlass",
+  "Author": "AetherWorks",
+  "Version": "2.0.0",
+  "Description": "Next-generation cross-platform HD pixel upscaling and anti-stutter rendering engine for Stardew Valley (Android & PC).",
+  "UniqueID": "AetherWorks.CrystalGlass",
+  "EntryDll": "CrystalGlass.dll",
   "MinimumApiVersion": "4.3.0",
-  "UpdateKeys": [
-    "Nexus:21090",
-    "GitHub:aurpine/Stardew-SpriteMaster"
-  ]
+  "UpdateKeys": []
 }

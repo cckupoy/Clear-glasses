@@ -1,4 +1,4 @@
-﻿using LinqFasterer;
+using LinqFasterer;
 using Microsoft.Xna.Framework.Graphics;
 using Pastel;
 using SpriteMaster.Caching;
@@ -568,6 +568,7 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 		if (useStalling && DrawState.PushedUpdateWithin(0)) {
 			remainingTime = DrawState.RemainingFrameTime();
 			if (remainingTime <= TimeSpan.Zero) {
+				ModDiagnostics.RecordFrameStall();
 				allowCache = false;
 				return currentInstance;
 			}
@@ -575,6 +576,7 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 			var estimatedDuration = GetTimer(texture: texture, async: useAsync, out bool cached).Estimate(texture.Format.SizeBytes(source.Area));
 			isCached = cached;
 			if (estimatedDuration > TimeSpan.Zero && estimatedDuration > remainingTime) {
+				ModDiagnostics.RecordFrameStall();
 				Debug.Trace($"Not enough frame time left to begin resampling {GetNameString()} ({estimatedDuration.TotalMilliseconds.ToString(DrawingColor.LightBlue)} ms >= {remainingTime?.TotalMilliseconds.ToString(DrawingColor.LightBlue)} ms)");
 				allowCache = false;
 				return currentInstance;
@@ -864,6 +866,7 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 
 		Thread.MemoryBarrier();
 		IsLoaded = true;
+		ModDiagnostics.RecordSpriteResampled();
 		if (PreviousSpriteInstance is {} previousSpriteInstance) {
 			PreviousSpriteInstance = null;
 			previousSpriteInstance.Suspend(true);
@@ -1047,6 +1050,7 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 			SuspendedSpriteCache.Add(this);
 		}
 
+		ModDiagnostics.RecordSuspend();
 		Debug.Trace($"Sprite Instance '{Name}' {"Suspended".Pastel(DrawingColor.LightGoldenrodYellow)}");
 
 		return null;
@@ -1076,6 +1080,7 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 			SpriteMap.AddReplace(texture, this);
 		}
 
+		ModDiagnostics.RecordResurrect();
 		Debug.Trace($"Sprite Instance '{Name}' {"Resurrected".Pastel(DrawingColor.LightCyan)}");
 
 		return true;

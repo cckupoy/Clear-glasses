@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.HighPerformance;
+using CommunityToolkit.HighPerformance;
 using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
 using SpriteMaster.Hashing;
@@ -25,12 +25,16 @@ internal static class FileCache {
 	private static readonly Version RuntimeVersion = typeof(Runtime).Assembly.GetName().Version!;
 	private static readonly ulong AssemblyHash = AssemblyVersion.GetSafeHash().Fuse(RuntimeVersion.GetSafeHash()).Unsigned();
 	private static readonly string CacheName = $"{TextureCacheName}_{AssemblyVersion}";
-	private static readonly string LocalDataPath = Path.Combine(Config.LocalRoot, CacheName);
-	private static readonly string DumpPath = Path.Combine(LocalDataPath, "dump");
+	private static string LocalDataPath = Path.Combine(Config.LocalRoot, CacheName);
+	private static string DumpPath = Path.Combine(LocalDataPath, "dump");
 
 	private static bool SystemCompression = false;
 
-	private static readonly ThreadedTaskScheduler TaskScheduler = new(threadNameFunction: index => $"FileCache IO Thread #{index}", threadPriority: ThreadPriority.BelowNormal);
+	private static readonly ThreadedTaskScheduler TaskScheduler = new(
+		concurrencyLevel: Runtime.IsAndroid ? 1 : 2,
+		threadNameFunction: index => $"FileCache IO Thread #{index}",
+		threadPriority: ThreadPriority.BelowNormal
+	);
 	private static readonly TaskFactory TaskFactory = new(TaskScheduler);
 	internal static readonly ManualCondition Initialized = new(false);
 	internal static readonly ReaderWriterLockSlim CurrentTaskLock = new(LockRecursionPolicy.SupportsRecursion);
@@ -102,7 +106,7 @@ internal static class FileCache {
 
 		[MethodImpl(Runtime.MethodImpl.Inline)]
 		internal void Validate(string path) {
-			if (Assembly != AssemblyHash) {
+			if (Assembly != AssemblyHash || ConfigHash != Serialize.ConfigHash) {
 				ThrowOutOfDateException(path);
 			}
 
@@ -306,10 +310,11 @@ internal static class FileCache {
 				try {
 					var data = ((ReadOnlyPinnedSpan<byte>.FixedSpan)obj!).AsSpan;
 					bool failure = false;
+					var tempPath = $"{path}.tmp";
 					try {
 						long startTime = Config.FileCache.Profile ? DateTime.Now.Ticks : 0L;
 
-						using (var writer = new BinaryWriter(new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None))) {
+						using (var writer = new BinaryWriter(new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))) {
 							if (!writer.BaseStream.CanWrite) {
 								return;
 							}
@@ -343,7 +348,9 @@ internal static class FileCache {
 								writer.Flush();
 							}
 						}
+						File.Move(tempPath, path, overwrite: true);
 						SavingMap.TryUpdate(path, SaveState.Saved, SaveState.Saving);
+						ModDiagnostics.RecordDiskCacheSave();
 
 						if (Config.FileCache.Profile) {
 							var meanTicks = CacheProfiler?.AddStoreTime((ulong)(DateTime.Now.Ticks - startTime));
@@ -352,17 +359,17 @@ internal static class FileCache {
 					}
 					catch (IOException ex) {
 						Debug.Trace($"Failed to write texture cache file '{path}': {ex.Message}");
+						ModDiagnostics.RecordDiskCacheError();
 						failure = true;
 					}
 					catch (Exception ex) {
 						Debug.Warning($"Internal Error writing texture cache file '{path}': {ex} - {ex.Message}");
+						ModDiagnostics.RecordDiskCacheError();
 						failure = true;
 					}
 					if (failure) {
-						try { File.Delete(path); }
-						catch {
-							// ignored
-						}
+						try { File.Delete(tempPath); } catch { /* ignored */ }
+						try { File.Delete(path); } catch { /* ignored */ }
 
 						SavingMap.TryRemove(path, out _);
 					}
@@ -433,6 +440,8 @@ internal static class FileCache {
 	}
 
 	private static void BuildCache() {
+		LocalDataPath = Path.Combine(Config.LocalRoot, CacheName);
+		DumpPath = Path.Combine(LocalDataPath, "dump");
 		if (Config.FileCache.Enabled) {
 			try {
 				// Create the directory path
@@ -465,19 +474,72 @@ internal static class FileCache {
 			ex.PrintWarning();
 		}
 
-		// Set up a symbolic link to aid in debugging.
-		try {
-			Directory.Delete(Path.Combine(Config.LocalRoot, JunctionCacheName), false);
+		// Set up a symbolic link to aid in debugging (Windows only).
+		if (Runtime.IsWindows) {
+			try {
+				Directory.Delete(Path.Combine(Config.LocalRoot, JunctionCacheName), false);
+			}
+			catch { /* Ignore failure */ }
+			try {
+				CreateSymbolicLink(
+					link: Path.Combine(Config.LocalRoot, JunctionCacheName),
+					target: Path.Combine(LocalDataPath),
+					type: LinkType.Directory
+				);
+			}
+			catch { /* Ignore failure */ }
 		}
-		catch { /* Ignore failure */ }
-		try {
-			CreateSymbolicLink(
-				link: Path.Combine(Config.LocalRoot, JunctionCacheName),
-				target: Path.Combine(LocalDataPath),
-				type: LinkType.Directory
-			);
+
+		PruneOversizedCache();
+	}
+
+	private static void PruneOversizedCache() {
+		var maxBytes = Config.FileCache.MaxSize;
+		if (!Config.FileCache.Enabled || maxBytes <= 0 || !Directory.Exists(LocalDataPath)) {
+			return;
 		}
-		catch { /* Ignore failure */ }
+
+		try {
+			var files = new System.Collections.Generic.List<(string Path, long Length, DateTime LastAccess)>();
+			long totalBytes = 0;
+
+			foreach (var filePath in Directory.EnumerateFiles(LocalDataPath)) {
+				try {
+					if (filePath.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)) {
+						File.Delete(filePath);
+						continue;
+					}
+					var info = new FileInfo(filePath);
+					totalBytes += info.Length;
+					files.Add((filePath, info.Length, info.LastAccessTimeUtc));
+				}
+				catch { /* ignore */ }
+			}
+
+			if (totalBytes <= maxBytes) {
+				return;
+			}
+
+			files.Sort((a, b) => a.LastAccess.CompareTo(b.LastAccess));
+			long targetBytes = (long)(maxBytes * 0.8);
+			int prunedCount = 0;
+			foreach (var entry in files) {
+				if (totalBytes <= targetBytes) {
+					break;
+				}
+				try {
+					File.Delete(entry.Path);
+					totalBytes -= entry.Length;
+					++prunedCount;
+				}
+				catch { /* ignore */ }
+			}
+
+			if (prunedCount > 0) {
+				ModDiagnostics.LogEvent($"Pruned {prunedCount} old disk cache files (remaining: {totalBytes.AsDataSize()})");
+			}
+		}
+		catch { /* ignore */ }
 	}
 
 	static FileCache() {

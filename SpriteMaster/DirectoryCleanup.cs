@@ -21,7 +21,7 @@ internal static class DirectoryCleanup {
 			"CommunityToolkit.HighPerformance",
 			"Pastel",
 			"PriorityQueue",
-			"ClearGlasses",
+			"CrystalGlass",
 			"Tomlyn",
 			"ZstdNet"
 		};
