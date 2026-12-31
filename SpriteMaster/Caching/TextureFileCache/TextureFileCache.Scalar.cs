@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using SpriteMaster.Types;
 using SpriteMaster.Types.Fixed;
 using System;
@@ -26,7 +26,7 @@ internal static partial class TextureFileCache {
 
 			switch (alpha.Value) {
 				case 0:
-					Unsafe.AsRef(data[i].Packed) = 0;
+					Unsafe.AsRef(in data[i].Packed) = 0;
 					break;
 				case byte.MaxValue:
 					break;

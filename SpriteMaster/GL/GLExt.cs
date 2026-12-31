@@ -682,16 +682,16 @@ internal static unsafe class GLExt {
 	}
 	// ReSharper restore MemberHidesStaticFromOuterClass
 
+#if !ANDROID
 	private static bool DebuggingEnabled = false;
+#endif
 
 	[UnmanagedFunctionPointer(CallingConvention.Winapi)]
 	private delegate void DebugMessageCallbackProc(int source, int type, int id, int severity, int length, nint message, nint userParam);
 
 	private static readonly DebugMessageCallbackProc DebugProc = DebugMessageCallbackHandler;
 	delegate void DebugMessageCallbackDelegate(DebugMessageCallbackProc callback, nint userParam);
-#if ANDROID
-	static readonly DebugMessageCallbackDelegate? DebugMessageCallback = null;
-#else
+#if !ANDROID
 	static readonly DebugMessageCallbackDelegate DebugMessageCallback =
 		Delegates.Generic<DebugMessageCallbackDelegate>.LoadFunction("glDebugMessageCallback")!;
 #endif
@@ -1009,7 +1009,9 @@ internal static unsafe class GLExt {
 		Delegates.LoadActionPtrRequired<TextureTarget, GLExt.ObjectId>("glBindTexture");
 #endif
 
+#if !ANDROID
 	private static GLExt.ObjectId _lastBoundTexture = GLExt.ObjectId.None;
+#endif
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	internal static void BindTexture(TextureTarget target, GLExt.ObjectId texture) {

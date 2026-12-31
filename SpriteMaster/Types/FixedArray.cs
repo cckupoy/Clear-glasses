@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -45,7 +45,7 @@ internal readonly unsafe struct FixedArray<T> : IReadOnlyList<T> where T : unman
 		[MustUseReturnValue, MethodImpl(Runtime.MethodImpl.Inline)]
 		public readonly bool MoveNext() {
 			if ((uint)Index < (uint)Length) {
-				++Unsafe.AsRef(Index);
+				++Unsafe.AsRef(in Index);
 				return true;
 			}
 
@@ -54,7 +54,7 @@ internal readonly unsafe struct FixedArray<T> : IReadOnlyList<T> where T : unman
 
 		[MustUseReturnValue, MethodImpl(MethodImplOptions.NoInlining)]
 		private readonly bool MoveNextRare() {
-			Unsafe.AsRef(Index) = Length + 1;
+			Unsafe.AsRef(in Index) = Length + 1;
 			return false;
 		}
 
@@ -62,7 +62,7 @@ internal readonly unsafe struct FixedArray<T> : IReadOnlyList<T> where T : unman
 
 		[MethodImpl(Runtime.MethodImpl.Inline)]
 		readonly void IEnumerator.Reset() {
-			Unsafe.AsRef(Index) = 0;
+			Unsafe.AsRef(in Index) = 0;
 		}
 	}
 

@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using CommunityToolkit.HighPerformance;
 using SpriteMaster.Extensions;
 using SpriteMaster.Types.Spans;
@@ -91,7 +91,7 @@ internal static class StbBlockEncoder {
 		 29, 29 ,  29, 30 ,  29, 30 ,  30, 29 ,  30, 29 ,  30, 29 ,  30, 30 ,  30, 30 ,
 		 30, 30 ,  30, 31 ,  30, 31 ,  31, 30 ,  31, 30 ,  31, 30 ,  31, 31 ,  31, 31 ,
 	};
-	private static readonly unsafe byte* Match5 = (byte*)Unsafe.AsPointer(ref Unsafe.AsRef(Match5Span.GetPinnableReference()));
+	private static readonly unsafe byte* Match5 = (byte*)Unsafe.AsPointer(ref Unsafe.AsRef(in Match5Span.GetPinnableReference()));
 
 	private static ReadOnlySpan<byte> Match6Span => new byte[512] {
 			0,  0 ,   0,  1 ,   1,  0 ,   1,  1 ,   1,  1 ,   1,  2 ,   2,  1 ,   2,  2 ,
@@ -127,7 +127,7 @@ internal static class StbBlockEncoder {
 		 59, 60 ,  60, 59 ,  60, 60 ,  60, 60 ,  60, 61 ,  61, 60 ,  61, 61 ,  61, 61 ,
 		 61, 62 ,  62, 61 ,  62, 62 ,  62, 62 ,  62, 63 ,  63, 62 ,  63, 63 ,  63, 63 ,
 	};
-	private static readonly unsafe byte* Match6 = (byte*)Unsafe.AsPointer(ref Unsafe.AsRef(Match6Span.GetPinnableReference()));
+	private static readonly unsafe byte* Match6 = (byte*)Unsafe.AsPointer(ref Unsafe.AsRef(in Match6Span.GetPinnableReference()));
 
 	private static readonly float[] MidPoints5 = new float[32] {
 		0.01568627543747425079345703125f, 0.0470588244497776031494140625f, 0.078431375324726104736328125f, 0.111764706671237945556640625f, 0.14509804546833038330078125f, 0.17647059261798858642578125f, 0.20784313976764678955078125f, 0.24117647111415863037109375f,
@@ -152,9 +152,9 @@ internal static class StbBlockEncoder {
 	// some magic to save a lot of multiplies in the accumulating loop...
 	// (precomputed products of weights for least squares system, accumulated inside one 32-bit register)
 	private static ReadOnlySpan<byte> W1TabSpan => new byte[4] { 3, 0, 2, 1 };
-	private static readonly unsafe byte* W1Tab = (byte*)Unsafe.AsPointer(ref Unsafe.AsRef(W1TabSpan.GetPinnableReference()));
+	private static readonly unsafe byte* W1Tab = (byte*)Unsafe.AsPointer(ref Unsafe.AsRef(in W1TabSpan.GetPinnableReference()));
 	private static ReadOnlySpan<byte> ProductsSpan => new byte[] { 0x00, 0x00, 0x09, 0x00, 0x00, 0x09, 0x00, 0x00, 0x02, 0x01, 0x04, 0x00, 0x02, 0x04, 0x01, 0x00 };
-	private static readonly unsafe int* Products = (int*)Unsafe.AsPointer(ref Unsafe.AsRef(ProductsSpan.GetPinnableReference()));
+	private static readonly unsafe int* Products = (int*)Unsafe.AsPointer(ref Unsafe.AsRef(in ProductsSpan.GetPinnableReference()));
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static T ReadArray<T>(T[] array, int index) {

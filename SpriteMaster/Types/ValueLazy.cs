@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -53,8 +53,8 @@ internal readonly struct ValueLazy<T> : ILazy<T> {
 	private readonly void InitializeValue() {
 		_value.AssertDefault();
 		_factory.AssertNotNull();
-		Unsafe.AsRef(_value) = _factory!();
-		Unsafe.AsRef(_factory) = null!;
+		Unsafe.AsRef(in _value) = _factory!();
+		Unsafe.AsRef(in _factory) = null!;
 	}
 }
 
@@ -66,7 +66,7 @@ internal readonly struct ConcurrentValueLazy<T> : ILazy<T> {
 	private readonly FactoryDelegate? _factory = null;
 	private readonly T? _value = default;
 
-	public readonly bool IsInitialized => (Volatile.Read(ref Unsafe.AsRef(_factory)) is null && Volatile.Read(ref Unsafe.AsRef(_state)) is null);
+	public readonly bool IsInitialized => (Volatile.Read(ref Unsafe.AsRef(in _factory)) is null && Volatile.Read(ref Unsafe.AsRef(in _state)) is null);
 
 	public readonly T Value {
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -103,9 +103,9 @@ internal readonly struct ConcurrentValueLazy<T> : ILazy<T> {
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private readonly bool InitializeValue() {
-		if (Interlocked.Exchange(ref Unsafe.AsRef(_factory), null) is not {} factory) {
+		if (Interlocked.Exchange(ref Unsafe.AsRef(in _factory), null) is not {} factory) {
 			// If the factory is null, the object may still be being constructed.
-			if (Volatile.Read(ref Unsafe.AsRef(_state)) is {} state) {
+			if (Volatile.Read(ref Unsafe.AsRef(in _state)) is {} state) {
 				// Do nothing with the lock, we are using it as a sequence point.
 				lock (state) { }
 			}
@@ -118,14 +118,14 @@ internal readonly struct ConcurrentValueLazy<T> : ILazy<T> {
 			var value = factory();
 			
 			if (typeof(T).IsValueType) {
-				Unsafe.AsRef(_value) = value;
+				Unsafe.AsRef(in _value) = value;
 			}
 			else {
-				Volatile.Write(ref Unsafe.As<T?, object>(ref Unsafe.AsRef(_value))!, value!);
+				Volatile.Write(ref Unsafe.As<T?, object>(ref Unsafe.AsRef(in _value))!, value!);
 			}
 
-			Volatile.Write(ref Unsafe.AsRef(_factory), null!);
-			Volatile.Write(ref Unsafe.AsRef(_state), null!);
+			Volatile.Write(ref Unsafe.AsRef(in _factory), null!);
+			Volatile.Write(ref Unsafe.AsRef(in _state), null!);
 		}
 
 		return false;

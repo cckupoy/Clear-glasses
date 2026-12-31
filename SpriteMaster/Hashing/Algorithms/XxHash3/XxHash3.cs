@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using CommunityToolkit.HighPerformance;
 using SpriteMaster.Extensions;
 using System;
@@ -180,7 +180,7 @@ internal static unsafe partial class XxHash3 {
 
 	[StructLayout(LayoutKind.Sequential, Pack = 16, Size = 16)]
 	private struct Data16 {
-		internal readonly Span<byte> Span => new(Unsafe.AsPointer(ref Unsafe.AsRef(this)), 16);
+		internal readonly Span<byte> Span => new(Unsafe.AsPointer(ref Unsafe.AsRef(in this)), 16);
 		internal readonly ref byte Reference => ref MemoryMarshal.GetReference(Span);
 	}
 

@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using System;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -33,6 +33,6 @@ internal readonly ref struct TryLock {
 		}
 
 		Monitor.Exit(Lock);
-		Unsafe.AsRef(Lock) = null!;
+		Unsafe.AsRef(in Lock) = null!;
 	}
 }

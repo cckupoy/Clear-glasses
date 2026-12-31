@@ -1,4 +1,4 @@
-﻿using LinqFasterer;
+using LinqFasterer;
 using SpriteMaster.Extensions;
 using SpriteMaster.Extensions.Reflection;
 using System;
@@ -217,7 +217,9 @@ internal sealed class FieldVariableInfo : VariableInfo {
 	public override Type DataType => Field.FieldType;
 	public override bool IsInitOnly => Field.IsInitOnly;
 	public override bool IsLiteral => Field.IsLiteral;
+#pragma warning disable SYSLIB0050
 	public override bool IsNotSerialized => Field.IsNotSerialized;
+#pragma warning restore SYSLIB0050
 	public override bool IsPinvokeImpl => Field.IsPinvokeImpl;
 	public override bool IsSpecialName => Field.IsSpecialName;
 	public override bool IsStatic => Field.IsStatic;

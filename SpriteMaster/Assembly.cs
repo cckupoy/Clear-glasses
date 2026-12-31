@@ -10,7 +10,9 @@ global using DrawingColor = System.Drawing.Color;
 global using DrawingPoint = System.Drawing.Point;
 global using DrawingRectangle = System.Drawing.Rectangle;
 global using DrawingSize = System.Drawing.Size;
+#pragma warning disable CS8981
 global using half = System.Half;
+#pragma warning restore CS8981
 global using XTilePoint = xTile.Dimensions.Location;
 global using XTileRectangle = xTile.Dimensions.Rectangle;
 global using XTileSize = xTile.Dimensions.Size;

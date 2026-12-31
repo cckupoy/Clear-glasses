@@ -233,7 +233,9 @@ internal static class PlatformRenderBatch {
 		}
 	}
 
+#if !ANDROID
 	private static bool EnsureArrayCapacityEnabled = true;
+#endif
 
 	private static FieldInfo? SpriteBatcher__index = typeof(SpriteBatcher).GetField("_index", BindingFlags.NonPublic | BindingFlags.Instance);
 

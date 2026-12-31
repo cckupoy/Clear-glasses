@@ -149,9 +149,7 @@ internal sealed class SynchronizedTaskScheduler : TaskScheduler, IDisposable {
 			DispatchInternal(remainingTime);
 		}
 		catch (ThreadAbortException) {
-			if (!Environment.HasShutdownStarted && !AppDomain.CurrentDomain.IsFinalizingForUnload()) {
-				Thread.ResetAbort();
-			}
+			// Thread.ResetAbort() is obsolete and unsupported on modern .NET.
 		}
 		catch (OperationCanceledException) { /* do nothing */ }
 	}

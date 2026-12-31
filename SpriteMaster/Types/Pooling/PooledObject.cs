@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -110,7 +110,7 @@ internal readonly struct LazyPooledObject<T, TPool> : ISealedPooledObject<T, Poo
 
 		clear(result);
 
-		Unsafe.AsRef(HasValue) = true;
+		Unsafe.AsRef(in HasValue) = true;
 
 		return result;
 	}
@@ -192,7 +192,7 @@ internal readonly struct LazyDefaultPooledObject<T> : ISealedPooledObject<T, Def
 
 		clear(result);
 
-		Unsafe.AsRef(HasValue) = true;
+		Unsafe.AsRef(in HasValue) = true;
 
 		return result;
 	}

@@ -16,8 +16,10 @@ internal static class ClickCrash {
 	private static readonly TimeSpan RunLoopAfter = TimeSpan.FromMilliseconds(100);
 
 	private static readonly Stopwatch SdlUpdate = Stopwatch.StartNew();
+#if !ANDROID
 	private static readonly Action? SdlLoopMethod;
 	private static readonly bool IsRunnable = false;
+#endif
 
 	static ClickCrash() {
 #if !ANDROID

@@ -108,9 +108,7 @@ internal sealed class ThreadedTaskScheduler : TaskScheduler, IDisposable {
 						}
 					}
 					catch (ThreadAbortException) {
-						if (!Environment.HasShutdownStarted && !AppDomain.CurrentDomain.IsFinalizingForUnload()) {
-							Thread.ResetAbort();
-						}
+						// Thread.ResetAbort() is obsolete and unsupported on modern .NET.
 					}
 					catch (ThreadInterruptedException) {
 						// Thread was interrupted by watchdog

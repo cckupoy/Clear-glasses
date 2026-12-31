@@ -1003,7 +1003,7 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 			}
 
 			if (data.RecentAccessNode is { IsValid: true} recentAccessNode) {
-				RecentAccessList.Release(ref Unsafe.AsRef(recentAccessNode));
+				RecentAccessList.Release(ref Unsafe.AsRef(in recentAccessNode));
 			}
 		}
 	}

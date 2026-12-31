@@ -1,4 +1,4 @@
-﻿using SpriteMaster.Extensions;
+using SpriteMaster.Extensions;
 using System;
 using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
@@ -96,7 +96,7 @@ internal static unsafe partial class XxHash3 {
 		0x2b, 0x16, 0xbe, 0x58, 0x7d, 0x47, 0xa1, 0xfc, 0x8f, 0xf8, 0xb8, 0xd1, 0x7a, 0xd0, 0x31, 0xce,
 		0x45, 0xcb, 0x3a, 0x8f, 0x95, 0x16, 0x04, 0x28, 0xaf, 0xd7, 0xfb, 0xca, 0xbb, 0x4b, 0x40, 0x7e,
 	};
-	private static readonly byte* Secret = (byte *)Unsafe.AsPointer(ref Unsafe.AsRef(SecretSpan.GetPinnableReference()));
+	private static readonly byte* Secret = (byte *)Unsafe.AsPointer(ref Unsafe.AsRef(in SecretSpan.GetPinnableReference()));
 
 	private static class SecretValues64 {
 		internal const ulong Secret00 = 0xbe4ba423396cfeb8UL;

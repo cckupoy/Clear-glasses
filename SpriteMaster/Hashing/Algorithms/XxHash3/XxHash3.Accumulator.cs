@@ -1,4 +1,4 @@
-﻿using System.Runtime.CompilerServices;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 
@@ -19,7 +19,7 @@ internal static unsafe partial class XxHash3 {
 		internal readonly ref Vector256<T> Data1 => ref GetPointer<Vector256<T>>()[1];
 
 		[MethodImpl(Inline)]
-		private readonly TPtr* GetPointer<TPtr>() where TPtr : unmanaged => (TPtr*)Unsafe.AsPointer(ref Unsafe.AsRef(this));
+		private readonly TPtr* GetPointer<TPtr>() where TPtr : unmanaged => (TPtr*)Unsafe.AsPointer(ref Unsafe.AsRef(in this));
 	}
 
 	[StructLayout(LayoutKind.Sequential, Pack = 0x40, Size = 0x40)]
@@ -31,7 +31,7 @@ internal static unsafe partial class XxHash3 {
 		internal readonly ulong* Data => GetPointer<ulong>();
 
 		[MethodImpl(Inline)]
-		private readonly T* GetPointer<T>() where T : unmanaged => (T*)Unsafe.AsPointer(ref Unsafe.AsRef(this));
+		private readonly T* GetPointer<T>() where T : unmanaged => (T*)Unsafe.AsPointer(ref Unsafe.AsRef(in this));
 
 		[MethodImpl(Inline)]
 		public Accumulator() {

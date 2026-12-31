@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -22,10 +22,10 @@ internal struct InterlockedULong :
 	};
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
-	public readonly void Set(ulong value) => Unsafe.AsRef(_Value) = value;
+	public readonly void Set(ulong value) => Unsafe.AsRef(in _Value) = value;
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
-	public readonly ulong Get() => Interlocked.Read(ref Unsafe.AsRef(_Value));
+	public readonly ulong Get() => Interlocked.Read(ref Unsafe.AsRef(in _Value));
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	public readonly int CompareTo(ulong other) => Value.CompareTo(other);

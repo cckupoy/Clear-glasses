@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.HighPerformance;
+using CommunityToolkit.HighPerformance;
 using SpriteMaster.Extensions.Reflection;
 using System;
 using System.Reflection;
@@ -115,7 +115,9 @@ internal static class VariableAttributesExt {
 			CopyFieldAttribute(FieldAttributes.Static, VariableAttributes.Static);
 			CopyFieldAttribute(FieldAttributes.InitOnly, VariableAttributes.InitOnly);
 			CopyFieldAttribute(FieldAttributes.Literal, VariableAttributes.Literal);
+#pragma warning disable SYSLIB0050
 			CopyFieldAttribute(FieldAttributes.NotSerialized, VariableAttributes.NotSerialized);
+#pragma warning restore SYSLIB0050
 			CopyFieldAttribute(FieldAttributes.PinvokeImpl, VariableAttributes.PinvokeImpl);
 			CopyFieldAttribute(FieldAttributes.HasFieldMarshal, VariableAttributes.HasFieldMarshal);
 			CopyFieldAttribute(FieldAttributes.HasFieldRVA, VariableAttributes.HasFieldRVA);

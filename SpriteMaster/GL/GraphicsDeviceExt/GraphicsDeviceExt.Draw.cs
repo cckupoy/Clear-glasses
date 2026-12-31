@@ -126,7 +126,7 @@ internal static partial class GraphicsDeviceExt {
 				return (subOffsetDiv * 4u) + subOffsetMod switch {
 					3u => 1u,
 					4u => 3u,
-					5u => 2u
+					_ => 2u
 				};
 			}
 		}
@@ -464,8 +464,8 @@ internal static partial class GraphicsDeviceExt {
 	) {
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal unsafe bool FastEquals(in AttributePointer other) {
-			ulong* thisPtr = (ulong*)Unsafe.AsPointer(ref Unsafe.AsRef(this));
-			ulong* otherPtr = (ulong*)Unsafe.AsPointer(ref Unsafe.AsRef(other));
+			ulong* thisPtr = (ulong*)Unsafe.AsPointer(ref Unsafe.AsRef(in this));
+			ulong* otherPtr = (ulong*)Unsafe.AsPointer(ref Unsafe.AsRef(in other));
 
 			return
 				thisPtr[0] == otherPtr[0] &&
@@ -475,8 +475,8 @@ internal static partial class GraphicsDeviceExt {
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal unsafe bool FastEqualsBr(in AttributePointer other) {
-			ulong* thisPtr = (ulong*)Unsafe.AsPointer(ref Unsafe.AsRef(this));
-			ulong* otherPtr = (ulong*)Unsafe.AsPointer(ref Unsafe.AsRef(other));
+			ulong* thisPtr = (ulong*)Unsafe.AsPointer(ref Unsafe.AsRef(in this));
+			ulong* otherPtr = (ulong*)Unsafe.AsPointer(ref Unsafe.AsRef(in other));
 
 			return
 				(thisPtr[0] == otherPtr[0]) &

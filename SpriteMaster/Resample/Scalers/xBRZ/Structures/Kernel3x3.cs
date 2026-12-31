@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using SpriteMaster.Types;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -16,7 +16,7 @@ internal ref struct Kernel3X3 {
 	[UsedImplicitly]
 	private readonly ulong I, J, K;
 
-	internal readonly Color16 this[int index] => (Color16)Unsafe.Add(ref Unsafe.AsRef(A), index);
+	internal readonly Color16 this[int index] => (Color16)Unsafe.Add(ref Unsafe.AsRef(in A), index);
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	internal Kernel3X3(Color16 _0, Color16 _1, Color16 _2, Color16 _3, Color16 _4, Color16 _5, Color16 _6, Color16 _7, Color16 _8) : this() {

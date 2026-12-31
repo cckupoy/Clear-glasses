@@ -351,10 +351,10 @@ internal sealed class SpriteInfo : IDisposable {
 				if (Hash is not { } hash) {
 					var calculatedHashes = CalculateHashes(Flags, doThrow: false);
 					if (calculatedHashes.DataHash is { } calculatedDataHash) {
-						Unsafe.AsRef(DataHash) = calculatedDataHash;
+						Unsafe.AsRef(in DataHash) = calculatedDataHash;
 					}
 					if (calculatedHashes.SpriteHash is { } calculatedSpriteHash) {
-						Unsafe.AsRef(Hash) = hash = calculatedSpriteHash;
+						Unsafe.AsRef(in Hash) = hash = calculatedSpriteHash;
 					}
 					else {
 						return null;
@@ -370,10 +370,10 @@ internal sealed class SpriteInfo : IDisposable {
 				if (DataHash is not {} dataHash ) {
 					var calculatedHashes = CalculateHashes(Flags, doThrow: false);
 					if (calculatedHashes.SpriteHash is { } calculatedSpriteHash) {
-						Unsafe.AsRef(Hash) = calculatedSpriteHash;
+						Unsafe.AsRef(in Hash) = calculatedSpriteHash;
 					}
 					if (calculatedHashes.DataHash is { } calculatedDataHash) {
-						Unsafe.AsRef(DataHash) = dataHash = calculatedDataHash;
+						Unsafe.AsRef(in DataHash) = dataHash = calculatedDataHash;
 					}
 					else {
 						return null;
@@ -640,7 +640,7 @@ internal sealed class SpriteInfo : IDisposable {
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	public void Dispose() {
 		ReferenceData = null;
-		Unsafe.AsRef(Meta) = null!;
+		Unsafe.AsRef(in Meta) = null!;
 		HashInternal = 0ul;
 		SpriteDataHashInternal = 0ul;
 	}
