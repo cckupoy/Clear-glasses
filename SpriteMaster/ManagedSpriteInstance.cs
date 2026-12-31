@@ -459,8 +459,59 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 			source.Area >= Config.AsyncScaling.MinimumSizeTexels;
 		// !textureMeta.HasCachedData
 
+		var currentRevision = textureMeta.Revision;
+		// Check if there is already an in-flight task BEFORE initializing/hashing SpriteInfo.
+		if (textureMeta.InFlightTasks.TryGetValue(source, out var inFlightTask) && inFlightTask.Revision == currentRevision && inFlightTask.SpriteHash == spriteHash) {
+			TaskStatus taskStatus = TaskStatus.RanToCompletion;
+			bool taskCompleted = true;
+			if (inFlightTask.ResampleTask.TryGetTarget(out var resampleTask)) {
+				taskStatus = resampleTask.Status;
+				taskCompleted = resampleTask.IsCompleted;
+			}
+
+			if (
+				taskStatus != TaskStatus.WaitingToRun &&
+				currentInstance is not null &&
+				(currentInstance.IsReady ||
+				(currentInstance.DeferredTask.TryGetTarget(out var deferredTask) && !deferredTask.IsCompleted))
+			) {
+				allowCache = false;
+				return currentInstance;
+			}
+
+			if (!taskCompleted) {
+				allowCache = false;
+				return null;
+			}
+		}
+
+		// Fast O(1) frame budget circuit breaker BEFORE calling GetData / hashing SpriteInfo.
 		TimeSpan? remainingTime = null;
 		bool? isCached = null;
+		if (useStalling) {
+			if (DrawState.IsFrameBudgetExhausted || !DrawState.HasDispatchBudget) {
+				allowCache = false;
+				return currentInstance;
+			}
+
+			if (DrawState.PushedUpdateWithin(0)) {
+				remainingTime = DrawState.RemainingFrameTime();
+				if (remainingTime <= TimeSpan.Zero) {
+					DrawState.MarkFrameBudgetExhausted();
+					ModDiagnostics.RecordFrameStall();
+					allowCache = false;
+					return currentInstance;
+				}
+
+				var estimatedDuration = GetTimer(texture: texture, async: useAsync, out bool cached).Estimate(texture.Format.SizeBytes(source.Area));
+				isCached = cached;
+				if (estimatedDuration > TimeSpan.Zero && estimatedDuration > remainingTime) {
+					ModDiagnostics.RecordFrameStall();
+					allowCache = false;
+					return currentInstance;
+				}
+			}
+		}
 
 		string GetMetadataString() {
 			return isCached.HasValue ?
@@ -538,51 +589,6 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 			return resurrectedInstance;
 		}
 
-		var currentRevision = textureMeta.Revision;
-		// Check if there is already an in-flight task for this instance.
-		// TODO : this logic feels duplicated - we can already query for the Instance, and it already holds a WeakReference to the task...
-		if (textureMeta.InFlightTasks.TryGetValue(source, out var inFlightTask) && inFlightTask.Revision == currentRevision && inFlightTask.SpriteHash == spriteHash) {
-			TaskStatus taskStatus = TaskStatus.RanToCompletion;
-			bool taskCompleted = true;
-			if (inFlightTask.ResampleTask.TryGetTarget(out var resampleTask)) {
-				taskStatus = resampleTask.Status;
-				taskCompleted = resampleTask.IsCompleted;
-			}
-
-			if (
-				taskStatus != TaskStatus.WaitingToRun &&
-				currentInstance is not null &&
-				(currentInstance.IsReady ||
-				(currentInstance.DeferredTask.TryGetTarget(out var deferredTask) && !deferredTask.IsCompleted))
-			) {
-				allowCache = false;
-				return currentInstance;
-			}
-
-			if (!taskCompleted) {
-				allowCache = false;
-				return null;
-			}
-		}
-
-		if (useStalling && DrawState.PushedUpdateWithin(0)) {
-			remainingTime = DrawState.RemainingFrameTime();
-			if (remainingTime <= TimeSpan.Zero) {
-				ModDiagnostics.RecordFrameStall();
-				allowCache = false;
-				return currentInstance;
-			}
-
-			var estimatedDuration = GetTimer(texture: texture, async: useAsync, out bool cached).Estimate(texture.Format.SizeBytes(source.Area));
-			isCached = cached;
-			if (estimatedDuration > TimeSpan.Zero && estimatedDuration > remainingTime) {
-				ModDiagnostics.RecordFrameStall();
-				Debug.Trace($"Not enough frame time left to begin resampling {GetNameString()} ({estimatedDuration.TotalMilliseconds.ToString(DrawingColor.LightBlue)} ms >= {remainingTime?.TotalMilliseconds.ToString(DrawingColor.LightBlue)} ms)");
-				allowCache = false;
-				return currentInstance;
-			}
-		}
-
 		string GetRemainingTime() {
 			return remainingTime.HasValue
 				? $" (remaining time: {remainingTime.Value.TotalMilliseconds.ToString(DrawingColor.LightYellow)} ms)" :
@@ -602,6 +608,9 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 
 		try {
 			SpriteMap.Remove(spriteHash, textureMeta, forceDispose: false);
+			if (useStalling) {
+				DrawState.ConsumeFrameDispatch();
+			}
 
 			var resampleTask = ResampleTask.Dispatch(
 				spriteInfo: new(spriteInfoInitializer),

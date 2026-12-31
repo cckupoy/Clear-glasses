@@ -2,18 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseSmapiDiagnostics, SAMPLE_DIAGNOSTIC_LOG } from './diagnosticsParser';
 
-test('parseSmapiDiagnostics parses sample CrystalGlass v2.0.1 bracketed log completely', () => {
+test('parseSmapiDiagnostics parses sample CrystalGlass v2.1.0 bracketed log completely', () => {
   const report = parseSmapiDiagnostics(SAMPLE_DIAGNOSTIC_LOG);
   assert.ok(report.smapiHeader?.includes('SMAPI 4.5.2.6'));
-  assert.equal(report.modVersionHeader, 'CrystalGlass 2.0.1 (Android, Release, by AetherWorks)');
+  assert.equal(report.modVersionHeader, 'CrystalGlass 2.1.0 (Android, Release, by AetherWorks)');
   assert.ok(report.init);
   if (!report.init) throw new Error('Expected init summary');
   assert.equal(report.init.timestamp, '19:22:06');
   assert.equal(report.init.platform, 'Android');
   assert.equal(report.init.cores, 8);
-  assert.equal(report.init.workers, 4);
-  assert.equal(report.init.residentMax, '64 MiB');
-  assert.equal(report.init.suspendedMax, '128 MiB');
+  assert.equal(report.init.workers, 2);
+  assert.equal(report.init.residentMax, '48 MiB');
+  assert.equal(report.init.suspendedMax, '96 MiB');
   assert.equal(report.init.availMem, '7.42 GiB');
   assert.equal(report.snapshots.length, 3);
   assert.equal(report.snapshots[0].timestamp, '19:22:21');

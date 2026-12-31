@@ -181,48 +181,113 @@ internal static class Config {
 		Performance = 1,
 		Balanced = 2,
 		Quality = 3,
-		Custom = 4
+		Custom = 4,
+		Lite = 5
 	}
 
 	[Attributes.MenuName("Performance")]
 	internal static class Performance {
-		[Attributes.Comment("Choose a preset optimized for your device. Auto selects Balanced on Android and Quality on PC. Choose Custom to tune individual sliders freely.")]
+		[Attributes.Comment("Choose a preset optimized for your device. Auto selects Performance on Android and Quality on PC. Choose Lite for maximum FPS and lowest RAM/battery usage on phones (e.g. Poco F3). Choose Custom to tune individual sliders freely.")]
 		[Attributes.MenuName("Performance Profile")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushAllRenderingCaches)]
 		internal static PerformanceProfile Profile = PerformanceProfile.Auto;
 
-		[Attributes.Comment("Maximum background upscaling worker threads (0 = Auto: optimal per platform). Restart game after changing.")]
+		[Attributes.Comment("Maximum background upscaling worker threads (0 = Auto: up to 2 on Android, cores-1 on PC). Restart game after changing.")]
 		[Attributes.MenuName("Max Worker Threads (0 = Auto)")]
 		[Attributes.LimitsInt(0, 16)]
 		[Attributes.Advanced]
 		internal static int MaxWorkerThreads = 0;
 
+		[Attributes.Ignore]
+		internal static int MaxDispatchesPerFrame =
+#if ANDROID
+			3;
+#else
+			0;
+#endif
+
 		internal static void ApplyProfile(PerformanceProfile profile) {
 			var resolved = profile == PerformanceProfile.Auto
-				? (Runtime.IsAndroid ? PerformanceProfile.Balanced : PerformanceProfile.Quality)
+				? (Runtime.IsAndroid ? PerformanceProfile.Performance : PerformanceProfile.Quality)
 				: profile;
 
 			switch (resolved) {
+				case PerformanceProfile.Lite:
+					Resample.Scaler = Root.Resample.Scaler.EPX;
+					Resample.ScalerPortrait = Root.Resample.Scaler.xBRZ;
+					Resample.ScalerText = Root.Resample.Scaler.EPX;
+					Resample.EnabledLargeText = false;
+					Resample.EnabledSmallText = false;
+					Resample.MaxScale = 2;
+					Resample.OverScale = 0.0f;
+					Resample.ForceOverScaling = false;
+					Resample.UseColorEnhancement = false;
+					Resample.Padding.Enabled = false;
+#pragma warning disable CS0618
+					Resample.Filters.Enabled = false;
+#pragma warning restore CS0618
+					ResidentCache.MaxSize = SizesExt.AsMiB(32);
+					SuspendedCache.MaxCacheSize = SizesExt.AsMiB(64);
+					FileCache.Compress = Compression.Algorithm.None;
+					MaxDispatchesPerFrame = 2;
+					break;
 				case PerformanceProfile.Performance:
+					Resample.Scaler = Root.Resample.Scaler.xBRZ;
+					Resample.ScalerPortrait = Root.Resample.Scaler.xBRZ;
+					Resample.EnabledLargeText = false;
+					Resample.EnabledSmallText = false;
 					Resample.MaxScale = 3;
 					Resample.OverScale = 0.0f;
 					Resample.ForceOverScaling = false;
 					Resample.UseColorEnhancement = false;
+					Resample.Padding.Enabled = true;
+#pragma warning disable CS0618
+					Resample.Filters.Enabled = true;
+#pragma warning restore CS0618
+					ResidentCache.MaxSize = Runtime.IsAndroid ? SizesExt.AsMiB(48) : SizesExt.AsMiB(256);
+					SuspendedCache.MaxCacheSize = Runtime.IsAndroid ? SizesExt.AsMiB(96) : SizesExt.AsMiB(512);
+					FileCache.Compress = Runtime.IsAndroid ? Compression.Algorithm.None : Compression.BestAlgorithm;
+					MaxDispatchesPerFrame = Runtime.IsAndroid ? 3 : 0;
 					break;
 				case PerformanceProfile.Balanced:
+					Resample.Scaler = Root.Resample.Scaler.xBRZ;
+					Resample.ScalerPortrait = Root.Resample.Scaler.xBRZ;
+					Resample.EnabledLargeText = true;
+					Resample.EnabledSmallText = !Runtime.IsAndroid;
 					Resample.MaxScale = 4;
 					Resample.OverScale = 0.0f;
 					Resample.ForceOverScaling = false;
 					Resample.UseColorEnhancement = true;
+					Resample.Padding.Enabled = true;
+#pragma warning disable CS0618
+					Resample.Filters.Enabled = true;
+#pragma warning restore CS0618
+					ResidentCache.MaxSize = Runtime.IsAndroid ? SizesExt.AsMiB(64) : SizesExt.AsMiB(512);
+					SuspendedCache.MaxCacheSize = Runtime.IsAndroid ? SizesExt.AsMiB(128) : SizesExt.AsGiB(1);
+					FileCache.Compress = Runtime.IsAndroid ? Compression.Algorithm.None : Compression.BestAlgorithm;
+					MaxDispatchesPerFrame = Runtime.IsAndroid ? 4 : 0;
 					break;
 				case PerformanceProfile.Quality:
+					Resample.Scaler = Root.Resample.Scaler.xBRZ;
+					Resample.ScalerPortrait = Root.Resample.Scaler.xBRZ;
+					Resample.EnabledLargeText = true;
+					Resample.EnabledSmallText = true;
 					Resample.MaxScale = 6;
 					Resample.OverScale = 0.5f;
 					Resample.ForceOverScaling = true;
 					Resample.UseColorEnhancement = true;
+					Resample.Padding.Enabled = true;
+#pragma warning disable CS0618
+					Resample.Filters.Enabled = true;
+#pragma warning restore CS0618
+					ResidentCache.MaxSize = Runtime.IsAndroid ? SizesExt.AsMiB(96) : SizesExt.AsMiB(512);
+					SuspendedCache.MaxCacheSize = Runtime.IsAndroid ? SizesExt.AsMiB(192) : SizesExt.AsGiB(1);
+					FileCache.Compress = Compression.BestAlgorithm;
+					MaxDispatchesPerFrame = Runtime.IsAndroid ? 6 : 0;
 					break;
 				case PerformanceProfile.Custom:
 				default:
+					MaxDispatchesPerFrame = Runtime.IsAndroid ? 4 : 0;
 					break;
 			}
 		}
@@ -407,10 +472,20 @@ internal static class Config {
 		internal static bool EnabledPortraits = true;
 		[Attributes.Comment("Should resampling be enabled for regular text?")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushAllRenderingCaches)]
-		internal static bool EnabledLargeText = true;
+		internal static bool EnabledLargeText =
+#if ANDROID
+			false;
+#else
+			true;
+#endif
 		[Attributes.Comment("Should resampling be enabled for small text?")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushAllRenderingCaches)]
-		internal static bool EnabledSmallText = true;
+		internal static bool EnabledSmallText =
+#if ANDROID
+			false;
+#else
+			true;
+#endif
 		[Attributes.Comment("Should the texture be scale-adjusted if its scaled dimensions are outside preferred dimensional limits?")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushAllRenderingCaches)]
 		[Attributes.Advanced]
@@ -452,7 +527,7 @@ internal static class Config {
 		[Attributes.LimitsInt(1, 6)]
 		internal static int MaxScale =
 #if ANDROID
-			4;
+			3;
 #else
 			6;
 #endif
@@ -1109,7 +1184,12 @@ internal static class Config {
 		internal const int LockSleepMilliseconds = 16;
 		[Attributes.Comment("What compression algorithm should be used?")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushFileCache)]
-		internal static Compression.Algorithm Compress = Compression.BestAlgorithm;
+		internal static Compression.Algorithm Compress =
+#if ANDROID
+			Compression.Algorithm.None;
+#else
+			Compression.BestAlgorithm;
+#endif
 		[Attributes.Comment("Should files be compressed regardless of if it would be beneficial?")]
 		[Attributes.OptionsAttribute(Attributes.OptionsAttribute.Flag.FlushFileCache)]
 		internal static bool ForceCompress = false;

@@ -39,7 +39,7 @@ export function LogAnalyzerView({ rawLog, onChangeLog, onNotify }: LogAnalyzerVi
                 SMAPI Diagnostic Log Analyzer
               </h1>
               <p className="max-w-2xl text-sm text-slate-400">
-                Inspect CrystalGlass v2.0.1 runtime telemetry captured when Debug Mode is enabled in
+                Inspect CrystalGlass v2.1.0 runtime telemetry captured when Debug Mode is enabled in
                 GMCM or via <span className="font-mono text-slate-200">cg debug on</span>.
               </p>
             </div>

@@ -31,7 +31,7 @@ export function ConfigView({ config, onNotify }: ConfigViewProps) {
               CrystalGlass Configuration &amp; Setup
             </h1>
             <p className="text-sm text-slate-400">
-              CrystalGlass v2.0.1 · AetherWorks · Android &amp; PC · UniqueID{' '}
+              CrystalGlass v2.1.0 · AetherWorks · Android &amp; PC · UniqueID{' '}
               <span className="font-mono text-slate-200">AetherWorks.CrystalGlass</span>
             </p>
           </div>
@@ -80,7 +80,7 @@ export function ConfigView({ config, onNotify }: ConfigViewProps) {
                 </li>
                 <li>
                   <span className="font-mono text-teal-400">02.</span> Extract{' '}
-                  <span className="font-mono text-slate-100">CrystalGlass-Android-2.0.1.zip</span>{' '}
+                  <span className="font-mono text-slate-100">CrystalGlass-Android-2.1.0.zip</span>{' '}
                   (or PC build) into your SMAPI <span className="font-mono text-slate-100">Mods/</span>{' '}
                   directory.
                 </li>

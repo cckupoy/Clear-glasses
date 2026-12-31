@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
 using SpriteMaster.Types;
@@ -141,6 +141,10 @@ internal static partial class OnDrawImpl {
 		var referenceSource = source.GetValueOrDefault();
 
 		if (__state is null) {
+			if (DrawState.IsFrameBudgetExhausted) {
+				return Continue;
+			}
+
 			GetDrawParameters(
 				texture: texture,
 				source: source,

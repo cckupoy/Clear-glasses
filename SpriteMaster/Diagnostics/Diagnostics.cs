@@ -173,8 +173,9 @@ internal static class ModDiagnostics {
 			Debug.Message(
 				$"[Diag][Init] Platform={Runtime.Platform} Arch={RuntimeInformation.ProcessArchitecture} " +
 				$"Cores={Environment.ProcessorCount} Workers={ThreadedTaskScheduler.Instance.ConcurrencyLevel} " +
-				$"Profile={Config.Performance.Profile} MaxScale={Config.Resample.MaxScale} " +
+				$"Profile={Config.Performance.Profile} Scaler={Config.Resample.Scaler} MaxScale={Config.Resample.MaxScale} " +
 				$"OverScale={Config.Resample.OverScale:0.##} ForceOverScale={Config.Resample.ForceOverScaling} " +
+				$"Text={Config.Resample.EnabledLargeText}/{Config.Resample.EnabledSmallText} DispatchCap={Config.Performance.MaxDispatchesPerFrame} " +
 				$"BlockCompression={Config.Resample.BlockCompression.Enabled} " +
 				$"FileCache={Config.FileCache.Enabled}({Config.FileCache.Compress}, Max={Config.FileCache.MaxSize.AsDataSize()}) " +
 				$"CacheDir='{Config.LocalRoot}' " +

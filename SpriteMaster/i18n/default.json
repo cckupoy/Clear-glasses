@@ -336,7 +336,8 @@
   "filecache.prefersystemcompression.comment": "Should system compression (such as NTFS compression) be preferred?",
 
   "enum.PerformanceProfile.Auto": "Auto (Recommended)",
-  "enum.PerformanceProfile.Performance": "Performance (Fastest)",
+  "enum.PerformanceProfile.Lite": "Lite (Ultra-Light / 60 FPS)",
+  "enum.PerformanceProfile.Performance": "Performance (Fast xBRZ)",
   "enum.PerformanceProfile.Balanced": "Balanced",
   "enum.PerformanceProfile.Quality": "Quality (Ultra)",
   "enum.PerformanceProfile.Custom": "Custom",

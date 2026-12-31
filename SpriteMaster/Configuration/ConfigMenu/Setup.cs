@@ -1,4 +1,4 @@
-﻿using GenericModConfigMenu;
+using GenericModConfigMenu;
 using LinqFasterer;
 using SpriteMaster.Configuration.Preview;
 using SpriteMaster.Extensions;
@@ -104,6 +104,9 @@ internal static class Setup {
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static void Save() {
+		if (Config.Performance.Profile != Config.PerformanceProfile.Custom) {
+			Config.Performance.ApplyProfile(Config.Performance.Profile);
+		}
 		Serialize.Save(Config.Path);
 		Serialize.RefreshHash();
 	}

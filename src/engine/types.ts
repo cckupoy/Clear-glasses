@@ -1,6 +1,6 @@
 export type ScalerType = 'xBRZ' | 'EPX' | 'xBREPX' | 'SuperXBR' | 'Nearest';
 export type PlatformTarget = 'Android' | 'PC';
-export type PerformanceProfile = 'Auto' | 'Performance' | 'Balanced' | 'Quality' | 'Custom';
+export type PerformanceProfile = 'Auto' | 'Lite' | 'Performance' | 'Balanced' | 'Quality' | 'Custom';
 
 export interface ClearGlassesConfig {
   enabled: boolean;
@@ -54,7 +54,7 @@ export interface ClearGlassesConfig {
 }
 
 /**
- * Defaults ported directly from CrystalGlass v2.0.1 (SpriteMaster/Configuration/Config.cs).
+ * Defaults ported directly from CrystalGlass v2.1.0 (SpriteMaster/Configuration/Config.cs).
  */
 export const DEFAULT_CONFIG: ClearGlassesConfig = {
   enabled: true,
@@ -67,10 +67,10 @@ export const DEFAULT_CONFIG: ClearGlassesConfig = {
     maxSizeMiB: 256,
   },
   scaler: 'xBRZ',
-  scale: 4,
+  scale: 3,
   overScale: 0.0,
   forceOverScaling: false,
-  useColorEnhancement: true,
+  useColorEnhancement: false,
   setLinear: true,
   assumeGammaCorrected: true,
   premultiplyAlpha: true,
@@ -134,7 +134,7 @@ export function resolveEffectiveProfile(
   platform: PlatformTarget
 ): Exclude<PerformanceProfile, 'Auto'> {
   if (profile === 'Auto') {
-    return platform === 'Android' ? 'Balanced' : 'Quality';
+    return platform === 'Android' ? 'Performance' : 'Quality';
   }
   return profile;
 }
@@ -165,9 +165,23 @@ export function applyPerformanceProfile(
     allowed.includes(desired) ? desired : allowed[allowed.length - 1];
 
   switch (effective) {
+    case 'Lite':
+      return {
+        ...base,
+        scaler: 'EPX',
+        scale: 2,
+        overScale: 0.0,
+        forceOverScaling: false,
+        useColorEnhancement: false,
+        filters: {
+          ...base.filters,
+          enabled: false,
+        },
+      };
     case 'Performance':
       return {
         ...base,
+        scaler: base.scaler === 'Nearest' ? 'xBRZ' : base.scaler,
         scale: clampScale(3),
         overScale: 0.0,
         forceOverScaling: false,
@@ -193,16 +207,37 @@ export function applyPerformanceProfile(
 }
 
 /**
- * Generate CrystalGlass v2.0.1 config.toml matching SpriteMaster/Configuration/Config.cs.
+ * Generate CrystalGlass v2.1.0 config.toml matching SpriteMaster/Configuration/Config.cs.
  */
 export function toCrystalGlassToml(config: ClearGlassesConfig): string {
+  const effective = resolveEffectiveProfile(config.performanceProfile, config.platform);
   const maxBytes = config.diskCache.maxSizeMiB * 1024 * 1024;
-  const residentMax = config.platform === 'Android' ? 64 * 1024 * 1024 : 512 * 1024 * 1024;
-  const suspendedMax = config.platform === 'Android' ? 128 * 1024 * 1024 : 1024 * 1024 * 1024;
+  const residentMax =
+    effective === 'Lite'
+      ? 32 * 1024 * 1024
+      : effective === 'Performance' && config.platform === 'Android'
+        ? 48 * 1024 * 1024
+        : config.platform === 'Android'
+          ? 64 * 1024 * 1024
+          : 512 * 1024 * 1024;
+  const suspendedMax =
+    effective === 'Lite'
+      ? 64 * 1024 * 1024
+      : effective === 'Performance' && config.platform === 'Android'
+        ? 96 * 1024 * 1024
+        : config.platform === 'Android'
+          ? 128 * 1024 * 1024
+          : 1024 * 1024 * 1024;
   const scalerName = config.scaler === 'Nearest' ? 'xBRZ' : config.scaler;
+  const compressMode =
+    config.platform === 'Android' && (effective === 'Lite' || effective === 'Performance' || effective === 'Balanced')
+      ? 'None'
+      : 'Deflate';
+  const enabledLargeText = effective === 'Balanced' || effective === 'Quality';
+  const enabledSmallText = effective === 'Quality';
 
   return [
-    '# CrystalGlass v2.0.1 by AetherWorks — SMAPI Configuration',
+    '# CrystalGlass v2.1.0 by AetherWorks — SMAPI Configuration',
     `# Target platform profile: ${config.platform}`,
     `Enabled = ${config.enabled}`,
     '',
@@ -220,6 +255,7 @@ export function toCrystalGlassToml(config: ClearGlassesConfig): string {
     '[FileCache]',
     `Enabled = ${config.diskCache.enabled}`,
     `MaxSize = ${maxBytes}`,
+    `Compress = "${compressMode}"`,
     '',
     '[ResidentCache]',
     `MaxSize = ${residentMax}`,
@@ -229,6 +265,8 @@ export function toCrystalGlassToml(config: ClearGlassesConfig): string {
     '',
     '[Resample]',
     `Enabled = ${config.enabled}`,
+    `EnabledLargeText = ${enabledLargeText}`,
+    `EnabledSmallText = ${enabledSmallText}`,
     `Scaler = "${scalerName}"`,
     `MaxScale = ${config.scale}`,
     `OverScale = ${config.overScale.toFixed(1)}`,

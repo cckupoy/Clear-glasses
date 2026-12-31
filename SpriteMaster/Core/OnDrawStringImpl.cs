@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Extensions;
 using SpriteMaster.Extensions.Reflection;
 using SpriteMaster.Metadata;
@@ -56,6 +56,10 @@ internal static class OnDrawStringImpl {
 			return Continue;
 		}
 
+		if (Configuration.Preview.Override.Instance is null && !Configuration.Config.Resample.EnabledLargeText && !Configuration.Config.Resample.EnabledSmallText) {
+			return Continue;
+		}
+
 		if (TryGetGlyphIndexFunc is null) {
 			return Continue;
 		}
@@ -76,6 +80,10 @@ internal static class OnDrawStringImpl {
 		float layerDepth
 	) {
 		if (!Configuration.Config.IsEnabled || !Configuration.Config.Resample.IsEnabled) {
+			return Continue;
+		}
+
+		if (Configuration.Preview.Override.Instance is null && !Configuration.Config.Resample.EnabledLargeText && !Configuration.Config.Resample.EnabledSmallText) {
 			return Continue;
 		}
 

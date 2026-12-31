@@ -54,8 +54,8 @@ internal sealed class ThreadedTaskScheduler : TaskScheduler, IDisposable {
 					concurrencyLevel = Math.Clamp(configured, 1, Environment.ProcessorCount);
 				}
 				else if (Runtime.IsAndroid) {
-					// Leave headroom on mobile big.LITTLE SoCs for MonoGame render/UI thread and thermal stability.
-					concurrencyLevel = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
+					// Keep big/prime cores free on mobile big.LITTLE SoCs for MonoGame render, audio, and thermal headroom.
+					concurrencyLevel = Math.Clamp(Environment.ProcessorCount / 4, 1, 2);
 				}
 				else {
 					// Leave at least one core free on desktop for Stardew Valley's main thread and OS.

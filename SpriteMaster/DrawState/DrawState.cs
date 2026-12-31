@@ -77,6 +77,31 @@ internal static partial class DrawState {
 	private static readonly System.Diagnostics.Stopwatch FrameStopwatch = System.Diagnostics.Stopwatch.StartNew();
 	private static readonly System.Diagnostics.Stopwatch RealFrameStopwatch = System.Diagnostics.Stopwatch.StartNew();
 	private static volatile bool HasBeginDraw = false;
+	private static volatile bool FrameBudgetExhausted = false;
+	private static int DispatchesThisFrame = 0;
+
+	internal static bool IsFrameBudgetExhausted => FrameBudgetExhausted;
+
+	internal static bool HasDispatchBudget {
+		get {
+			int max = Config.Performance.MaxDispatchesPerFrame;
+			return max <= 0 || Volatile.Read(ref DispatchesThisFrame) < max;
+		}
+	}
+
+	internal static void MarkFrameBudgetExhausted() => FrameBudgetExhausted = true;
+
+	internal static void ConsumeFrameDispatch() {
+		int max = Config.Performance.MaxDispatchesPerFrame;
+		if (max > 0 && Interlocked.Increment(ref DispatchesThisFrame) >= max) {
+			FrameBudgetExhausted = true;
+		}
+	}
+
+	private static void ResetFrameBudget() {
+		FrameBudgetExhausted = false;
+		Volatile.Write(ref DispatchesThisFrame, 0);
+	}
 
 	private const int BaselineFrameTimeRunningCount = 20;
 	private static TimeSpan BaselineFrameTime = TimeSpan.Zero;
@@ -129,6 +154,7 @@ internal static partial class DrawState {
 
 	internal static void OnBeginDraw() {
 		HasBeginDraw = true;
+		ResetFrameBudget();
 		RealFrameStopwatch.Restart();
 	}
 
@@ -247,6 +273,7 @@ internal static partial class DrawState {
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	internal static void OnPresentPost() {
 		FrameStopwatch.Restart();
+		ResetFrameBudget();
 
 		using var watchdogScoped = WatchDog.WatchDog.ScopedWorkingState;
 

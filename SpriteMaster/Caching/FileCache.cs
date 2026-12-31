@@ -21,8 +21,8 @@ namespace SpriteMaster.Caching;
 internal static class FileCache {
 	private const string TextureCacheName = "TextureCache";
 	private const string JunctionCacheName = $"{TextureCacheName}_Current";
-	private static readonly Version AssemblyVersion = typeof(Resampler).Assembly.GetName().Version ?? new Version(2, 0, 1, 0);
-	private static readonly Version RuntimeVersion = typeof(Runtime).Assembly.GetName().Version ?? new Version(2, 0, 1, 0);
+	private static readonly Version AssemblyVersion = typeof(Resampler).Assembly.GetName().Version ?? new Version(2, 1, 0, 0);
+	private static readonly Version RuntimeVersion = typeof(Runtime).Assembly.GetName().Version ?? new Version(2, 1, 0, 0);
 	private static ulong HashVersionDeterministic(Version version) => HashUtility.Combine(
 		unchecked((ulong)(uint)version.Major),
 		unchecked((ulong)(uint)version.Minor),

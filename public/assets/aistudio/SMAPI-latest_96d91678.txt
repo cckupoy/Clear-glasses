@@ -1,0 +1,717 @@
+[22:55:25 INFO  SMAPI] SMAPI v4.5.2.6 - e1efc3e - 1798196775 with Stardew Valley 1.6.15.3 build 26177 on Android Unix 31.0.0.0
+[22:55:25 INFO  SMAPI] Launcher v2.4.0 - 904f5c0 - 1798202851
+[22:55:25 INFO  SMAPI] Mods go here: /storage/emulated/0/Android/data/abc.smapi.gameloader/files/Mods
+[22:55:25 TRACE SMAPI] Log started at 2026-12-31T15:55:25 UTC
+[22:55:25 TRACE SMAPI] Starting saves backup...
+[22:55:25 TRACE SMAPI] No saves found.
+[22:55:25 TRACE SMAPI] On ApplyHarmonyPatchAll()..
+[22:55:26 TRACE SMAPI] Done harmony.PatchAll()
+[22:55:26 TRACE SMAPI] FarmChooserPatcher patched
+[22:55:26 INFO  SMAPI] You enabled developer mode, so the console will be much more verbose. You can disable it by installing the non-developer version of SMAPI.
+[22:55:26 DEBUG SMAPI] Waiting for game to launch...
+[22:55:26 INFO  SMAPI] Android game thread bound: 19.
+[22:55:27 TRACE game] Instance_Initialize() finished, elapsed = '00:00:00.4346595'
+[22:55:27 TRACE SMAPI] Scanning for malicious files...
+[22:55:27 TRACE game] Instance_LoadContent() finished, elapsed = '00:00:00.4474329'
+[22:55:27 DEBUG SMAPI] Loading mod metadata...
+[22:55:28 DEBUG SMAPI] Loading mods...
+[22:55:28 TRACE SMAPI]    Generic Mod Config Menu (from Mods/GenericModConfigMenu/GenericModConfigMenu.dll, ID: spacechase0.GenericModConfigMenu, assembly version: 1.16.0)...
+[22:55:29 TRACE SMAPI]       Rewrote GenericModConfigMenu.dll to fix Game1.get_locations method, IClickableMenu.drawToolTip method, OptionsPage.options field...
+[22:55:29 TRACE SMAPI]       Rewrote GenericModConfigMenu.dll to fix GameMenu.optionsTab (field => const)...
+[22:55:29 TRACE SMAPI]       Rewrote GenericModConfigMenu.dll to fix Game1.parseText (added missing optional parameters), IClickableMenu.drawTextureBox (added missing optional parameters), OptionsButton..ctor (added missing optional parameters)...
+[22:55:29 TRACE SMAPI]       Rewrote GenericModConfigMenu.dll to fix Replace Method: System.Void Microsoft.Xna.Framework.Graphics.Texture2D::GetData<Microsoft.Xna.Framework.Color>(!!0[])...
+[22:55:29 TRACE SMAPI]       Detected direct console access (System.Console type) in assembly GenericModConfigMenu.dll.
+[22:55:29 TRACE SMAPI] Start GenericModConfigFix
+[22:55:29 TRACE SMAPI] Patch ModEntry.OnRendered()
+[22:55:29 TRACE SMAPI] Done GenericModConfigFix
+[22:55:29 TRACE SMAPI]    Valley Command Suite (VCS) (from Mods/ValleyCommandSuite/UIInfoSuite2Alt.dll, ID: DazUki.UIInfoSuite2Alt, assembly version: 3.0.12)...
+[22:55:32 TRACE SMAPI]       Rewrote UIInfoSuite2Alt.dll to fix Game1.get_locations method, Game1.onScreenMenus field, GameMenu..ctor constructor, InventoryPage.hoveredItem field, MenuWithInventory.get_heldItem method, Toolbar.hoverItem field...
+[22:55:32 TRACE SMAPI]       Rewrote UIInfoSuite2Alt.dll to fix GameMenu.exitTab (field => const), GameMenu.inventoryTab (field => const), GameMenu.mapTab (field => const), GameMenu.optionsTab (field => const)...
+[22:55:32 TRACE SMAPI]       Rewrote UIInfoSuite2Alt.dll to fix Game1.parseText (added missing optional parameters), GameMenu..ctor (added missing optional parameters), IClickableMenu.drawHoverText (added missing optional parameters), IClickableMenu.drawTextureBox (added missing optional parameters), OptionsButton..ctor (added missing optional parameters), TextBox..ctor (added missing optional parameters)...
+[22:55:32 TRACE SMAPI]       Rewrote UIInfoSuite2Alt.dll to fix Replace Method: System.Int32 StardewValley.Audio.IAudioEngine::GetCategoryIndex(System.String), Replace Method: System.Void Microsoft.Xna.Framework.Graphics.Texture2D::GetData<Microsoft.Xna.Framework.Color>(!!0[]), Replace Method: System.Void StardewValley.ISoundBank::AddCue(Microsoft.Xna.Framework.Audio.CueDefinition)...
+[22:55:32 TRACE SMAPI]       Detected game patcher in assembly UIInfoSuite2Alt.dll.
+[22:55:33 TRACE SMAPI]    CrystalGlass (from Mods/CrystalGlass/CrystalGlass.dll, ID: AetherWorks.CrystalGlass, assembly version: 0.0.0)...
+[22:55:33 TRACE SMAPI]       Loading assembly 'CommunityToolkit.HighPerformance.dll'...
+[22:55:34 TRACE SMAPI]       Loading assembly 'FastExpressionCompiler.LightExpression.dll'...
+[22:55:34 TRACE SMAPI]       Loading assembly 'PriorityQueue.dll'...
+[22:55:34 TRACE SMAPI]       Loading assembly 'Tomlyn.dll'...
+[22:55:34 TRACE SMAPI]       Loading assembly 'LinqFasterer.dll'...
+[22:55:34 TRACE SMAPI]       Loading assembly 'Pastel.dll'...
+[22:55:34 TRACE SMAPI]       Rewrote CrystalGlass.dll for OS...
+[22:55:36 TRACE SMAPI]       Rewrote CrystalGlass.dll to fix Replace Method: System.Void Microsoft.Xna.Framework.Graphics.Texture2D::GetData<Microsoft.Xna.Framework.Color>(!!0[])...
+[22:55:36 TRACE SMAPI]       Detected game patcher in assembly CrystalGlass.dll.
+[22:55:36 TRACE SMAPI]       Loading assembly 'CrystalGlass.dll' (rewritten)...
+[22:55:41 TRACE SMAPI]    GMCM Top Button (Android) (from Mods/GmcmTopButton/GmcmTopButton.dll, ID: cckupoy.GmcmTopButton, assembly version: 1.19.0)...
+[22:55:41 TRACE SMAPI]       Rewrote GmcmTopButton.dll to fix OptionsPage.options field...
+[22:55:41 TRACE SMAPI]       Detected game patcher in assembly GmcmTopButton.dll.
+[22:55:41 TRACE SMAPI] [SMAPI] Rewrite cache: 0/10 assemblies loaded from cache (saved ~0ms), 10 written to cache.
+[22:55:41 INFO  SMAPI] Loaded 4 mods:
+[22:55:41 INFO  SMAPI]    CrystalGlass 2.0.0 by AetherWorks | Next-generation cross-platform HD pixel upscaling and anti-stutter rendering engine for Stardew Valley (Android & PC).
+[22:55:41 INFO  SMAPI]    Generic Mod Config Menu 1.16.0 by kittycatcasey | Adds an in-game UI to edit other mods' config options (for mods which support it).
+[22:55:41 INFO  SMAPI]    GMCM Top Button (Android) 1.19.0 by cckupoy | Moves Generic Mod Config Menu's Mod Options button to the top of OptionsPage.options, right below (or above) UI Info Suite 2 Alternative, keeping Android touch and SnappyMenus support.
+[22:55:41 INFO  SMAPI]    Valley Command Suite (VCS) 3.0.12 by DazUki | Gen 3 Stardew Valley HUD, Gamepad Command Wheel, Virtual Keybind Engine, World Inspector, and Android Eco Mode. Evolved from UI Info Suite 2 Alternative.
+
+[22:55:41 INFO  SMAPI]    Patched game code
+[22:55:41 INFO  SMAPI]    --------------------------------------------------
+[22:55:41 INFO  SMAPI]       These mods directly change the game code. They're more likely to cause errors or bugs in-game; if
+[22:55:41 INFO  SMAPI]       your game has issues, try removing these first. Otherwise you can ignore this warning.
+
+[22:55:41 INFO  SMAPI]       - CrystalGlass
+[22:55:41 INFO  SMAPI]       - GMCM Top Button (Android)
+[22:55:41 INFO  SMAPI]       - Valley Command Suite (VCS)
+
+[22:55:41 TRACE SMAPI]    Direct console access
+[22:55:41 TRACE SMAPI]    --------------------------------------------------
+[22:55:41 TRACE SMAPI]       These mods access the SMAPI console window directly. This is more fragile, and their output may not
+[22:55:41 TRACE SMAPI]       be logged by SMAPI.
+
+[22:55:41 TRACE SMAPI]       - Generic Mod Config Menu
+
+[22:55:41 DEBUG SMAPI]    No update keys
+[22:55:41 DEBUG SMAPI]    --------------------------------------------------
+[22:55:41 DEBUG SMAPI]       These mods have no update keys in their manifest. SMAPI may not notify you about updates for these
+[22:55:41 DEBUG SMAPI]       mods. Consider notifying the mod authors about this problem.
+
+[22:55:41 DEBUG SMAPI]       - CrystalGlass
+[22:55:41 DEBUG SMAPI]       - GMCM Top Button (Android)
+
+[22:55:41 DEBUG SMAPI] Launching mods...
+[22:55:41 TRACE game] Registered trigger action handler 'spacechase0.GenericModConfigMenu_OpenModConfig'.
+[22:55:41 INFO  Valley Command Suite (VCS)] ModEntry: loaded v3.0.12
+[22:55:42 DEBUG SMAPI] Mods loaded and ready!
+[22:55:42 TRACE SMAPI] Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+[22:55:45 TRACE SMAPI] Starting load cueModificationData...
+[22:55:45 TRACE game] setGameMode( 'titleScreenGameMode (0)' )
+[22:55:46 INFO  SMAPI] Type 'help' for help, or 'help <cmd>' for a command's usage
+[22:55:46 TRACE Valley Command Suite (VCS)] Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+[22:55:46 TRACE CrystalGlass] Accessed mod-provided API (GenericModConfigMenu.Framework.Api) for Generic Mod Config Menu.
+[22:55:47 TRACE GMCM Top Button (Android)] Attached pixel-art icon overlay to OptionsButton.draw.
+[22:55:47 INFO  CrystalGlass] [Initialize] CrystalGlass 2.0.0 (Android, Release, by AetherWorks)
+[22:55:47 INFO  CrystalGlass] [Dump] System Information:
+	Architecture: Arm64
+	Number of Cores: 8
+	OS Version: Unix 31.0.0.0
+	CPU Information
+		Brand             : Unknown
+		Microarchitecture : Unknown
+		Family            : 0
+		Model             : 0
+		Stepping          : 0
+		Type              : OriginalOem
+		Instruction Sets:
+			SSSE3  : false
+			SSE4.1 : false
+			BMI2   : false
+			AVX2   : false
+	Total Committed Memory: 250.68 MiB
+	Total Available Memory: 108.69 MiB
+	Graphics Adapter
+		Description    : 
+		Vendor         : Qualcomm
+		Dedicated      : False
+
+[22:55:47 INFO  CrystalGlass] [Dump] GLExt Dump:
+  Context Version: 3.2
+  CreateTextures              : False
+  TexStorage2D                : False
+  TextureStorage2D            : False
+  TextureStorage2DExt         : False
+  CopyImageSubData            : True
+  GetInteger64v               : True
+  GetTexImage                 : False
+  GetTextureSubImage          : False
+  GetCompressedTexImage       : False
+  GetCompressedTextureSubImage: False
+  DrawElements                : False
+  DrawRangeElements           : False
+  VertexAttribPointer         : False
+  BindBuffer                  : False
+  BufferData                  : False
+  VertexAttribDivisor         : False
+  GetTexParameteriv           : False
+  _bindTexture                : False
+  _pixelStorei                : False
+
+[22:55:47 TRACE SMAPI] Generic Mod Config Menu loaded asset 'Mods/GenericModConfigMenu/ConfigButton'.
+[22:55:48 TRACE SMAPI] Title intro started: hiding the mod loading overlay.
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/c09c2bf84550fb0.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/afb0c0a67f045688.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/c23be54078b12279.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/4b12fd1b253d928f.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/6fc3844059b96528.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/13ffc9788fc01419.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/3e5bd2d05d305aab.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/aa063622cfb6b1a5.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/ccc8444f199c6577.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/ba1612f578c2875d.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/7874cd267e7ab3a0.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/1b9b14b7a6a2a9f.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/e7a96f3eb6636dd5.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/cc0aadfe19b164f5.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/5184dca2b8f6ec62.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/98f944f3148e7ee7.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/3de544abe8b4ed5.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/a24500538225e95c.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/313446e66f986a3a.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/f31f2ad7c30e6a19.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/735e5735d5961cf6.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/509c228b00099822.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/73ca46c2ba51af89.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/3834b013afadef3.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/9cfa917ad3c43438.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/a3cb671506418c50.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/52907681f3832c0.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/3a558217f65d39f9.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/e1af7519167b7d66.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/9dfed1d3a385088.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/b20129be7f50740f.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/46adb702fc6a9a53.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/8c8cc236a4bcd73d.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/46d2b6276e670984.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/3bd6e8e65d00781e.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/86a9356a770f73f2.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:52 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/9e3ee67bf266c65d.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:55:58 INFO  SMAPI] Title menu ready: Load/New Game buttons are available.
+[22:56:03 TRACE SMAPI] Try StartTask name: 'Farm_SpaceCheck' on Android SModHook
+[22:56:03 TRACE SMAPI] Starting Task On Background id: 'Farm_SpaceCheck'
+[22:56:03 TRACE SMAPI] Completed Task On Background id: Farm_SpaceCheck in 0.9644ms
+[22:56:08 TRACE game] Loading manifest...
+[22:56:08 TRACE game] EnsureManifestInitialized() finished, elapsed = '00:00:00.0606664'
+[22:56:08 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/adcf806d101658bc.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:56:08 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/3109b77e7eb9c018.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:56:08 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/76d1b6216ee89795.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:56:08 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/678b7e93a310cef8.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:56:08 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/567b69caff4ef3bd.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:56:12 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/62177966cf25871b.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:57:25 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/9bf806c27205b437.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:57:27 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/d8b4a6451fb71b0e.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:58:24 TRACE game] setGameMode( 'playingGameMode (3)' )
+[22:58:26 TRACE SMAPI] Try StartTask name: 'NewDay' on Android SModHook
+[22:58:26 TRACE SMAPI] Starting Task On Background id: 'NewDay'
+[22:58:29 TRACE SMAPI] Completed Task On Background id: NewDay in 2969.8543ms
+[22:58:29 TRACE SMAPI] Context: before save creation.
+[22:58:29 TRACE SMAPI] Try StartTask name: 'Save' on Android SModHook
+[22:58:29 TRACE SMAPI] Starting Task On Background id: 'Save'
+[22:58:36 TRACE SMAPI] Completed Task On Background id: Save in 6823.1495ms
+[22:58:38 TRACE SMAPI] Context: after save creation, starting spring 1 Y1.
+[22:58:39 TRACE SMAPI] Context: loaded save '2_458409360', starting spring 1 Y1, locale set to . Single-player.
+[22:58:39 TRACE SMAPI] Try OnLoadStageChanged to Ready
+[22:58:39 TRACE SMAPI] Try raise SaveLoaded
+[22:58:39 TRACE SMAPI] Try raise DayStarted
+[22:58:40 TRACE SMAPI] Valley Command Suite (VCS) loaded asset 'Mods/DazUki.UIInfoSuite2Alt/CustomIcons'.
+[22:58:40 TRACE SMAPI] Valley Command Suite (VCS) loaded asset 'Mods/DazUki.UIInfoSuite2Alt/ItemEffectRanges'.
+[22:58:41 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/65e17fc97a24820.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:58:47 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/2094ea4db622b865.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:58:47 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/785ffc45fe6146d7.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:58:47 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/cf60a4ba69598562.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:58:47 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/6bfcfd33dd8f32ea.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:58:47 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/4c250aa73b84491f.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:58:47 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/ae323444bd8ae1fc.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:58:47 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/db379f90763db13c.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:58:47 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/f5ffc0c5a6969d74.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:58:47 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/54a04cf0fe9f5e1a.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:58:47 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/ebbdf3b91d2dc947.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:58:47 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/24cc0b759d76d8f8.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:58:47 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/ae56aea7059d326.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:59:04 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/70231de050f15bc1.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:59:04 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/54b060dd40d5fe79.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[22:59:18 INFO  GMCM Top Button (Android)] Moved GMCM button (OptionsButton) from index 35 to index 2 (options.Count=36, placement=below).
+[23:00:20 INFO  GMCM Top Button (Android)] Moved GMCM button (OptionsButton) from index 35 to index 2 (options.Count=36, placement=below).
+[23:00:48 INFO  GMCM Top Button (Android)] Moved GMCM button (OptionsButton) from index 35 to index 2 (options.Count=36, placement=below).
+[23:01:14 INFO  GMCM Top Button (Android)] Moved GMCM button (OptionsButton) from index 35 to index 2 (options.Count=36, placement=below).
+[23:01:25 INFO  GMCM Top Button (Android)] Moved GMCM button (OptionsButton) from index 35 to index 2 (options.Count=36, placement=below).
+[23:01:34 TRACE game] Warping to Farm
+[23:01:35 INFO  Valley Command Suite (VCS)] AutoSaveOnWarp: bound native trigger 'SaveGame.Save(Boolean wholeBackup=False, Boolean emergencyBackup=True)'
+[23:01:35 TRACE SMAPI] Try StartTask name: 'Save' on Android SModHook
+[23:01:35 TRACE SMAPI] Starting Task On Background id: 'Save'
+[23:01:36 TRACE SMAPI] Completed Task On Background id: Save in 550.7498ms
+[23:01:36 INFO  Valley Command Suite (VCS)] AutoSaveOnWarp: verified save written -> 2_458409360_SVEMERG (2294.1 KB), EMERGENCY_SAVE (0.0 KB) at 2 Farm (6:50 am)
+[23:02:45 INFO  GMCM Top Button (Android)] Moved GMCM button (OptionsButton) from index 35 to index 2 (options.Count=36, placement=below).
+[23:02:55 TRACE SMAPI] Generic Mod Config Menu loaded asset 'Mods/GenericModConfigMenu/KeyboardButton'.
+[23:03:00 DEBUG Valley Command Suite (VCS)] GamepadCursor: click ModConfigMenu ui=(466,161) raw=(722,250) mouseInject=True
+[23:03:02 TRACE Generic Mod Config Menu] Changing to mod config page for mod AetherWorks.CrystalGlass
+[23:03:32 DEBUG Valley Command Suite (VCS)] GamepadCursor: click SpecificModConfigMenu ui=(981,406) raw=(1519,629) mouseInject=True
+[23:03:41 DEBUG Valley Command Suite (VCS)] GamepadMenuNav: ControllerB invoked Cancel() on SpecificModConfigMenu
+[23:03:55 INFO  GMCM Top Button (Android)] Moved GMCM button (OptionsButton) from index 35 to index 2 (options.Count=36, placement=below).
+[23:04:12 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/da892dd946fae1db.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[23:04:12 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/7849e3aa1709de79.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[23:05:45 TRACE game] Warping to BusStop
+[23:05:46 TRACE SMAPI] Try StartTask name: 'Save' on Android SModHook
+[23:05:46 TRACE SMAPI] Starting Task On Background id: 'Save'
+[23:05:47 TRACE SMAPI] Completed Task On Background id: Save in 511.3981ms
+[23:05:47 INFO  Valley Command Suite (VCS)] AutoSaveOnWarp: verified save written -> 2_458409360_SVEMERG (2276.8 KB), EMERGENCY_SAVE (0.0 KB) at Bus Stop (9:10 am)
+[23:05:54 TRACE game] Warping to Town
+[23:06:03 TRACE SMAPI] Try StartTask name: 'Save' on Android SModHook
+[23:06:03 TRACE SMAPI] Starting Task On Background id: 'Save'
+[23:06:03 TRACE SMAPI] Completed Task On Background id: Save in 569.8413ms
+[23:06:04 INFO  Valley Command Suite (VCS)] AutoSaveOnWarp: verified save written -> 2_458409360_SVEMERG (2272.5 KB), EMERGENCY_SAVE (0.0 KB) at Pelican Town (9:20 am)
+[23:06:07 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/816b63b858691341.cache'
+   at SpriteMaster.Caching.FileCache.CacheHeader.ThrowOutOfDateException(String path)
+   at SpriteMaster.Caching.FileCache.Fetch(String path, UInt32& scale, Vector2I& size, TextureFormat& format, Vector2B& wrapped, PaddingQuad& padding, Vector2I& blockPadding, IScalerInfo& scalerInfo, Boolean& gradient, ReadOnlySpan`1& data)
+
+[23:06:07 INFO  GMCM Top Button (Android)] Moved GMCM button (OptionsButton) from index 35 to index 2 (options.Count=36, placement=below).
+[23:06:18 TRACE Generic Mod Config Menu] Changing to mod config page for mod AetherWorks.CrystalGlass
+[23:06:45 TRACE Generic Mod Config Menu] saving Enable CrystalGlass Should CrystalGlass be enabled? Unsetting this will disable all mod functionality.
+[23:06:45 TRACE Generic Mod Config Menu] saving Toggle keybind Key to turn on or off the mod.
+[23:06:45 TRACE Generic Mod Config Menu] saving Performance Profile Auto uses Balanced on Android and Quality on PC. Pick Custom to tune individual sliders freely.
+[23:06:45 TRACE Generic Mod Config Menu] saving Debug Mode Log periodic CrystalGlass health & performance reports (frame time, cache hit rate, memory, errors). Keep OFF for silent, zero-overhead gameplay.
+[23:06:45 INFO  CrystalGlass] [Diag] Debug Mode ENABLED via config
+[23:06:45 INFO  CrystalGlass] [Diag][Init] Platform=Android Arch=Arm64 Cores=8 Workers=4 Profile=Auto MaxScale=4 OverScale=0 ForceOverScale=False BlockCompression=False FileCache=True(Deflate, Max=256.00 MiB) CacheDir='/storage/emulated/0/Android/data/abc.smapi.gameloader/files/Mods/CrystalGlass/Cache' ResidentMax=64.00 MiB SuspendedMax=128.00 MiB EphemeralGC=0ms AvailMem=108.69 MiB
+[23:06:45 TRACE Generic Mod Config Menu] saving Enable resampling Should resampling be enabled?
+[23:06:45 TRACE Generic Mod Config Menu] saving Sprites Should resampling be enabled for normal sprites?
+[23:06:45 TRACE Generic Mod Config Menu] saving Portraits Should resampling be enabled for portraits?
+[23:06:45 TRACE Generic Mod Config Menu] saving Large text Should resampling be enabled for large text?
+[23:06:45 TRACE Generic Mod Config Menu] saving Small text Should resampling be enabled for small text?
+[23:06:45 TRACE Generic Mod Config Menu] saving Scaling algorithm (general) What scaling algorithm should be used by default?
+[23:06:45 TRACE Generic Mod Config Menu] saving Scaling algorithm (portrait) What scaling algorithm should be used for portraits?
+[23:06:45 TRACE Generic Mod Config Menu] saving Scaling algorithm (text) What scaling algorithm should be used for text?
+[23:06:45 TRACE Generic Mod Config Menu] saving Scaling algorithm (gradients) What scaling algorithm should be used for gradient sprites?
+[23:06:45 TRACE Generic Mod Config Menu] saving Minimum Scale Minimum scale factor of sprites
+[23:06:45 TRACE Generic Mod Config Menu] saving Maximum Scale Maximum scale factor of sprites
+[23:06:45 TRACE Generic Mod Config Menu] saving Enable Apply colour filters before resampling takes place.
+[23:06:45 TRACE Generic Mod Config Menu] saving Saturation Amount to adjust colour saturation. A value of -100% would be grey, while +100% would be two times as vibrant.
+[23:06:45 TRACE Generic Mod Config Menu] saving Brightness Amount to adjust colour brightness. -100 would be black, while 100 is two times brighter.
+[23:06:45 TRACE Generic Mod Config Menu] saving Colour Temperature Amount to adjust colour temperature. A negative value would look more blue while a positive value looks more red.
+[23:06:45 TRACE Generic Mod Config Menu] saving Maximum texture dimension The preferred maximum texture edge length, if allowed by the hardware
+[23:06:45 TRACE Generic Mod Config Menu] saving Max worker threads (0 = Auto) Maximum background upscaling threads (0 = Auto optimal per platform). Restart required after change.
+[23:06:45 TRACE Generic Mod Config Menu] saving Track unowned textures Account for unowned textures in garbage collection statistics
+[23:06:45 TRACE Generic Mod Config Menu] saving Should clean up owned textures 
+[23:06:45 TRACE Generic Mod Config Menu] saving Required free memory (hard) Free memory required after a hard recovery operation
+[23:06:45 TRACE Generic Mod Config Menu] saving Required free memory (soft) Free memory required after a soft recovery operation
+[23:06:45 TRACE Generic Mod Config Menu] saving Free memory multiplier Multiplier (hysteresis) applied to required free memory
+[23:06:45 TRACE Generic Mod Config Menu] saving Purge seasonal sprites Purge sprites that contain season names after a season ends
+[23:06:45 TRACE Generic Mod Config Menu] saving Latency mode What latency mode to use for garbage collection
+[23:06:45 TRACE Generic Mod Config Menu] saving Show frame time Display a frame time counter
+[23:06:45 TRACE Generic Mod Config Menu] saving Log level 
+[23:06:45 TRACE Generic Mod Config Menu] saving Linear for sampled sprites Use linear sampling for sprites
+[23:06:45 TRACE Generic Mod Config Menu] saving Linear for unresampled sprites Use linear sampling for unresampled sprites
+[23:06:45 TRACE Generic Mod Config Menu] saving MSAA Number of samples to use for MSAA anti-aliasing
+[23:06:45 TRACE Generic Mod Config Menu] saving Disable depth buffer Depth buffer is unused
+[23:06:45 TRACE Generic Mod Config Menu] saving Backbuffer format The default backbuffer format to request
+[23:06:45 TRACE Generic Mod Config Menu] saving Backbuffer HDR format The default backbuffer HDR format to request
+[23:06:45 TRACE Generic Mod Config Menu] saving Use system HDR setting Should the system HDR setting be honoured?
+[23:06:45 TRACE Generic Mod Config Menu] saving Scale adjustment Scale a texture if its scaled dimensions exceed preferred dimensions
+[23:06:45 TRACE Generic Mod Config Menu] saving Enable dynamic scale Scale sprite based on drawn size and not texture size
+[23:06:45 TRACE Generic Mod Config Menu] saving Remove excess transparency Trim excess transparent rows and columns?
+[23:06:45 TRACE Generic Mod Config Menu] saving Assume gamma corrected Assume that sprite textures are already gamma corrected
+[23:06:45 TRACE Generic Mod Config Menu] saving Overscale Additional scale factor added to calculated scale
+[23:06:45 TRACE Generic Mod Config Menu] saving Force overscale Always rescale sprites that are already at their render size.
+[23:06:45 TRACE Generic Mod Config Menu] saving Min texture size Minimum edge length of a sprite to be considered for resampling
+[23:06:45 TRACE Generic Mod Config Menu] saving Enable wrapped addressing Should wrapped addressing be enabled for sprite resampling when analysis suggests it?
+[23:06:45 TRACE Generic Mod Config Menu] saving Use frame time stalling Should resampling be stalled if it is determined that it will cause hitches?
+[23:06:45 TRACE Generic Mod Config Menu] saving Use colour enhancement Should color enhancement/rebalancing be performed?
+[23:06:45 TRACE Generic Mod Config Menu] saving Premultiply transparent Mask transparent pixels to prevent halo effect
+[23:06:45 TRACE Generic Mod Config Menu] saving Low pass filter threshold Low pass value that should be filtered when reversing premultiplied alpha.
+[23:06:45 TRACE Generic Mod Config Menu] saving Redmean colour distance Use redmean algorithm for perceptual colour comparisons instead of YCbCr
+[23:06:45 TRACE Generic Mod Config Menu] saving Enable Should sprites be analyzed to see if they are block multiples?
+[23:06:45 TRACE Generic Mod Config Menu] saving Equality threshold Equality threshold
+[23:06:45 TRACE Generic Mod Config Menu] saving Maximum inequality How many blocks can be different for the test to still pass?
+[23:06:45 TRACE Generic Mod Config Menu] saving Max gradient colour difference Max colour difference to not consider a sprite to be a gradient.
+[23:06:45 TRACE Generic Mod Config Menu] saving Min gradient shades Minimum different shades required (per channel) for a sprite to be a gradient?
+[23:06:45 TRACE Generic Mod Config Menu] saving Max gradient opaque proportion Max proportion of opaque pixels for a sprite to be a gradient
+[23:06:46 TRACE Generic Mod Config Menu] saving Min premultiplied opaque proportion Minimum proportion of opaque texels for a sprite to be premultiplied?
+[23:06:46 TRACE Generic Mod Config Menu] saving Enable Should (experimental) resample-based recoloring be enabled?
+[23:06:46 TRACE Generic Mod Config Menu] saving Red 
+[23:06:46 TRACE Generic Mod Config Menu] saving Green 
+[23:06:46 TRACE Generic Mod Config Menu] saving Blue 
+[23:06:46 TRACE Generic Mod Config Menu] saving Enable Should block compression of sprites be enabled?
+[23:06:46 TRACE Generic Mod Config Menu] saving Quality What quality level should be used?
+[23:06:46 TRACE Generic Mod Config Menu] saving Alpha deviation threshold What alpha deviation threshold should be applied to determine if a sprite's transparency is smooth or mask-like (determines between bc2 and bc3)?
+[23:06:46 TRACE Generic Mod Config Menu] saving Enable Add padding to sprites to allow resampling to extend beyond the natural sprite boundaries.
+[23:06:46 TRACE Generic Mod Config Menu] saving Min size Minimum edge size of a sprite for padding to be enabled.
+[23:06:46 TRACE Generic Mod Config Menu] saving Skip unknown Do not add padding to sprites that are unnamed.
+[23:06:46 TRACE Generic Mod Config Menu] saving Pad solid edges 
+[23:06:46 TRACE Generic Mod Config Menu] saving Colour difference threshold Colours below this threshold are considered to be equal. Values between 0 to 255
+[23:06:46 TRACE Generic Mod Config Menu] saving Luminance weight The weight (importance) provided to luminance as opposed to chrominance when performing color comparisons
+[23:06:46 TRACE Generic Mod Config Menu] saving Dominant direction threshold The threshold for a corner-direction to be considered 'dominant'
+[23:06:46 TRACE Generic Mod Config Menu] saving Steep direction threshold The threshold for a corner-direction to be considered 'steep'
+[23:06:46 TRACE Generic Mod Config Menu] saving Center bias Bias towards kernel center applied to corner-direction calculations
+[23:06:46 TRACE Generic Mod Config Menu] saving Use gradient block copy Should gradient block copies be used? Note that this is very broken.
+[23:06:46 TRACE Generic Mod Config Menu] saving Edge threshold What is the threshold percentage of alpha values to be used to determine if it is a wrapping edge?
+[23:06:46 TRACE Generic Mod Config Menu] saving Alpha threshold Minimum alpha value assumed to be opaque.
+[23:06:46 TRACE Generic Mod Config Menu] saving Enabled for unknown textures Should asynchronous scaling be enabled for unknown textures?
+[23:06:46 TRACE Generic Mod Config Menu] saving Force synchronous stores Always use synchronous stores
+[23:06:46 TRACE Generic Mod Config Menu] saving Throttle synchronous loads Should synchronous stores be throttled?
+[23:06:46 TRACE Generic Mod Config Menu] saving Fetch and load in same frame Should we fetch and load texture data within the same frame?
+[23:06:46 TRACE Generic Mod Config Menu] saving Minimum size What is the minimum number of pixels in a sprite to be considered for asynchronous scaling?
+[23:06:46 TRACE Generic Mod Config Menu] saving Flush tasks on warp Should the Synchronized Task Scheduler be flushed during warps?
+[23:06:46 TRACE Generic Mod Config Menu] saving Enable Should the resident cache be enabled?
+[23:06:46 TRACE Generic Mod Config Menu] saving Always flush Should memory cache elements always be flushed upon update?
+[23:06:46 TRACE Generic Mod Config Menu] saving Maximum size What is the maximum size of the resident cache?
+[23:06:46 TRACE Generic Mod Config Menu] saving Compression algorithm The preferred compression algorithm for the resident cache
+[23:06:46 TRACE Generic Mod Config Menu] saving Enable Should the texture memory cache be enabled?
+[23:06:46 TRACE Generic Mod Config Menu] saving Maximum size What is the maximum size of the texture file cache?
+[23:06:46 TRACE Generic Mod Config Menu] saving Pre-cache Should all texture files in the 'Mods' directory attempt to be pre-cached?
+[23:06:46 TRACE Generic Mod Config Menu] saving Enable Should the suspended sprite cache be enabled?
+[23:06:46 TRACE Generic Mod Config Menu] saving Maximum cache size What is the maximum size (in bytes) to store in suspended sprite cache?
+[23:06:46 TRACE Generic Mod Config Menu] saving Enable `ApplyPatch` patch Should the ApplyPatch method be patched?
+[23:06:46 TRACE Generic Mod Config Menu] saving Enable `GetData` patch Should 'GetData' be patched to use caches?
+[23:06:46 TRACE Generic Mod Config Menu] saving Fast quit Should the game have 'fast quitting' enabled?
+[23:06:46 TRACE Generic Mod Config Menu] saving Smooth lines Should line drawing be smoothed?
+[23:06:46 TRACE Generic Mod Config Menu] saving Stroke text shadows Should shadowed text be stroked instead?
+[23:06:46 TRACE Generic Mod Config Menu] saving Stable sort Should the default batch sort be replaced with a stable sort? Stable sort keeps the original order of items that are considered equal.
+[23:06:46 TRACE Generic Mod Config Menu] saving Prevent unresponsive Should the game be prevented from going 'unresponsive' during loads?
+[23:06:46 TRACE Generic Mod Config Menu] saving Optimize engine task runner Should the engine's deferred thread task runner be optimized?
+[23:06:46 TRACE Generic Mod Config Menu] saving Enable dirt draw optimizations Should dirt drawing optimizations be enabled?
+[23:06:46 TRACE Generic Mod Config Menu] saving Optimize warp points Should NPC Warp Points code be optimized?
+[23:06:46 TRACE Generic Mod Config Menu] saving Enable cross-thread optimizations Should cross-thread optimizations be enabled?
+[23:06:46 TRACE Generic Mod Config Menu] saving Honour gender locking Should gender-locked locations be honored?
+[23:06:46 TRACE Generic Mod Config Menu] saving Enable Should low-level OpenGL optimizations be performed?
+[23:06:46 TRACE Generic Mod Config Menu] saving Optimize `Texture2D.SetData` Should Texture2D.SetData be optimized?
+[23:06:46 TRACE Generic Mod Config Menu] saving Optimize `Texture2D.GetData` Should Texture2D.GetData be optimized?
+[23:06:46 TRACE Generic Mod Config Menu] saving Use `glCopyTexture` Should glCopyTexture be used?
+[23:06:46 TRACE Generic Mod Config Menu] saving Use `glTexStorage` Should glTexStorage be used?
+[23:06:46 TRACE Generic Mod Config Menu] saving Optimize Should the call be optimized?
+[23:06:46 TRACE Generic Mod Config Menu] saving Advanced optimizations Should advanced optimizations be enabled?
+[23:06:46 TRACE Generic Mod Config Menu] saving Use index buffer objects Should Index Buffer Objects be used?
+[23:06:46 TRACE Generic Mod Config Menu] saving Enable Should custom snowfall be used during snowstorms?
+[23:06:46 TRACE Generic Mod Config Menu] saving Minimum density Minimum snow density
+[23:06:46 TRACE Generic Mod Config Menu] saving Maximum density Maximum snow density
+[23:06:46 TRACE Generic Mod Config Menu] saving Maximum rotate speed Maximum snow rotation speed
+[23:06:46 TRACE Generic Mod Config Menu] saving Maximum scale Maximum snow scale
+[23:06:46 TRACE Generic Mod Config Menu] saving Puffer snow chance 
+[23:06:46 TRACE Generic Mod Config Menu] saving Patch CustomNPCFixes Patch CustomNPCFixes in order to improve load times?
+[23:06:46 TRACE Generic Mod Config Menu] saving Disable PyTK mitigation Disable unnecessary PyTK mitigation for CrystalGlass?
+[23:06:46 TRACE Generic Mod Config Menu] saving Enable Cache compressed upscaled sprites to disk for near-instant repeat loads on Android & PC.
+[23:06:46 TRACE Generic Mod Config Menu] saving Maximum cache size Maximum disk space for cached sprites before oldest files are automatically pruned.
+[23:06:46 TRACE Generic Mod Config Menu] saving Compression algorithm What compression algorithm should be used?
+[23:06:46 TRACE Generic Mod Config Menu] saving Force compression Should files be compressed regardless of if it would be beneficial?
+[23:06:46 TRACE Generic Mod Config Menu] saving Prefer system compression Should system compression (such as NTFS compression) be preferred?
+[23:06:46 INFO  CrystalGlass] [Diag][Health] Frames=1 DrawAvg=217.29ms RemAvg=-199.99ms Stalls=3155 | Resampled=1 Uploads=1(avg=0.57ms max=0.57ms) Susp=0 Resur=0 | DiskCache=Hit:0/Miss:10(0.0%) Save:10 Err:0 | Mem=Heap:454.61 MiB VRAM:16.00 KiB Res:29.10 MiB Susp:0.00 B Purges=0 NonPOT=0 Errors=0
+[23:06:51 TRACE Generic Mod Config Menu] Changing to mod config page for mod AetherWorks.CrystalGlass
+[23:06:57 DEBUG Valley Command Suite (VCS)] GamepadCursor: click SpecificModConfigMenu ui=(1110,535) raw=(1718,829) mouseInject=True
+[23:07:01 INFO  CrystalGlass] [Diag][Health] Frames=118 DrawAvg=100.49ms RemAvg=-83.37ms Stalls=384328 | Resampled=119 Uploads=118(avg=0.36ms max=0.73ms) Susp=0 Resur=0 | DiskCache=Hit:0/Miss:185(0.0%) Save:185 Err:0 | Mem=Heap:522.20 MiB VRAM:1.85 MiB Res:29.71 MiB Susp:0.00 B Purges=0 NonPOT=0 Errors=0
+[23:07:16 INFO  CrystalGlass] [Diag][Health] Frames=110 DrawAvg=109.00ms RemAvg=-91.95ms Stalls=388446 | Resampled=215 Uploads=96(avg=0.35ms max=1.03ms) Susp=0 Resur=0 | DiskCache=Hit:0/Miss:215(0.0%) Save:215 Err:0 | Mem=Heap:508.69 MiB VRAM:3.42 MiB Res:29.71 MiB Susp:0.00 B Purges=0 NonPOT=0 Errors=0
+[23:07:29 DEBUG Valley Command Suite (VCS)] GamepadCursor: click SpecificModConfigMenu ui=(837,469) raw=(1296,727) mouseInject=True
+[23:07:31 INFO  CrystalGlass] [Diag][Health] Frames=115 DrawAvg=104.42ms RemAvg=-87.55ms Stalls=365297 | Resampled=272 Uploads=57(avg=0.33ms max=1.35ms) Susp=0 Resur=0 | DiskCache=Hit:0/Miss:272(0.0%) Save:272 Err:0 | Mem=Heap:403.90 MiB VRAM:4.28 MiB Res:29.71 MiB Susp:0.00 B Purges=0 NonPOT=0 Errors=0
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable CrystalGlass Should CrystalGlass be enabled? Unsetting this will disable all mod functionality.
+[23:07:37 TRACE Generic Mod Config Menu] saving Toggle keybind Key to turn on or off the mod.
+[23:07:37 TRACE Generic Mod Config Menu] saving Performance Profile Auto uses Balanced on Android and Quality on PC. Pick Custom to tune individual sliders freely.
+[23:07:37 INFO  CrystalGlass] [Diag] Performance Profile changed to Quality (MaxScale=6, OverScale=0.5, ForceOverScaling=True)
+[23:07:37 TRACE Generic Mod Config Menu] saving Debug Mode Log periodic CrystalGlass health & performance reports (frame time, cache hit rate, memory, errors). Keep OFF for silent, zero-overhead gameplay.
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable resampling Should resampling be enabled?
+[23:07:37 TRACE Generic Mod Config Menu] saving Sprites Should resampling be enabled for normal sprites?
+[23:07:37 TRACE Generic Mod Config Menu] saving Portraits Should resampling be enabled for portraits?
+[23:07:37 TRACE Generic Mod Config Menu] saving Large text Should resampling be enabled for large text?
+[23:07:37 TRACE Generic Mod Config Menu] saving Small text Should resampling be enabled for small text?
+[23:07:37 TRACE Generic Mod Config Menu] saving Scaling algorithm (general) What scaling algorithm should be used by default?
+[23:07:37 TRACE Generic Mod Config Menu] saving Scaling algorithm (portrait) What scaling algorithm should be used for portraits?
+[23:07:37 TRACE Generic Mod Config Menu] saving Scaling algorithm (text) What scaling algorithm should be used for text?
+[23:07:37 TRACE Generic Mod Config Menu] saving Scaling algorithm (gradients) What scaling algorithm should be used for gradient sprites?
+[23:07:37 TRACE Generic Mod Config Menu] saving Minimum Scale Minimum scale factor of sprites
+[23:07:37 TRACE Generic Mod Config Menu] saving Maximum Scale Maximum scale factor of sprites
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable Apply colour filters before resampling takes place.
+[23:07:37 TRACE Generic Mod Config Menu] saving Saturation Amount to adjust colour saturation. A value of -100% would be grey, while +100% would be two times as vibrant.
+[23:07:37 TRACE Generic Mod Config Menu] saving Brightness Amount to adjust colour brightness. -100 would be black, while 100 is two times brighter.
+[23:07:37 TRACE Generic Mod Config Menu] saving Colour Temperature Amount to adjust colour temperature. A negative value would look more blue while a positive value looks more red.
+[23:07:37 TRACE Generic Mod Config Menu] saving Maximum texture dimension The preferred maximum texture edge length, if allowed by the hardware
+[23:07:37 TRACE Generic Mod Config Menu] saving Max worker threads (0 = Auto) Maximum background upscaling threads (0 = Auto optimal per platform). Restart required after change.
+[23:07:37 TRACE Generic Mod Config Menu] saving Track unowned textures Account for unowned textures in garbage collection statistics
+[23:07:37 TRACE Generic Mod Config Menu] saving Should clean up owned textures 
+[23:07:37 TRACE Generic Mod Config Menu] saving Required free memory (hard) Free memory required after a hard recovery operation
+[23:07:37 TRACE Generic Mod Config Menu] saving Required free memory (soft) Free memory required after a soft recovery operation
+[23:07:37 TRACE Generic Mod Config Menu] saving Free memory multiplier Multiplier (hysteresis) applied to required free memory
+[23:07:37 TRACE Generic Mod Config Menu] saving Purge seasonal sprites Purge sprites that contain season names after a season ends
+[23:07:37 TRACE Generic Mod Config Menu] saving Latency mode What latency mode to use for garbage collection
+[23:07:37 TRACE Generic Mod Config Menu] saving Show frame time Display a frame time counter
+[23:07:37 TRACE Generic Mod Config Menu] saving Log level 
+[23:07:37 TRACE Generic Mod Config Menu] saving Linear for sampled sprites Use linear sampling for sprites
+[23:07:37 TRACE Generic Mod Config Menu] saving Linear for unresampled sprites Use linear sampling for unresampled sprites
+[23:07:37 TRACE Generic Mod Config Menu] saving MSAA Number of samples to use for MSAA anti-aliasing
+[23:07:37 TRACE Generic Mod Config Menu] saving Disable depth buffer Depth buffer is unused
+[23:07:37 TRACE Generic Mod Config Menu] saving Backbuffer format The default backbuffer format to request
+[23:07:37 TRACE Generic Mod Config Menu] saving Backbuffer HDR format The default backbuffer HDR format to request
+[23:07:37 TRACE Generic Mod Config Menu] saving Use system HDR setting Should the system HDR setting be honoured?
+[23:07:37 TRACE Generic Mod Config Menu] saving Scale adjustment Scale a texture if its scaled dimensions exceed preferred dimensions
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable dynamic scale Scale sprite based on drawn size and not texture size
+[23:07:37 TRACE Generic Mod Config Menu] saving Remove excess transparency Trim excess transparent rows and columns?
+[23:07:37 TRACE Generic Mod Config Menu] saving Assume gamma corrected Assume that sprite textures are already gamma corrected
+[23:07:37 TRACE Generic Mod Config Menu] saving Overscale Additional scale factor added to calculated scale
+[23:07:37 TRACE Generic Mod Config Menu] saving Force overscale Always rescale sprites that are already at their render size.
+[23:07:37 TRACE Generic Mod Config Menu] saving Min texture size Minimum edge length of a sprite to be considered for resampling
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable wrapped addressing Should wrapped addressing be enabled for sprite resampling when analysis suggests it?
+[23:07:37 TRACE Generic Mod Config Menu] saving Use frame time stalling Should resampling be stalled if it is determined that it will cause hitches?
+[23:07:37 TRACE Generic Mod Config Menu] saving Use colour enhancement Should color enhancement/rebalancing be performed?
+[23:07:37 TRACE Generic Mod Config Menu] saving Premultiply transparent Mask transparent pixels to prevent halo effect
+[23:07:37 TRACE Generic Mod Config Menu] saving Low pass filter threshold Low pass value that should be filtered when reversing premultiplied alpha.
+[23:07:37 TRACE Generic Mod Config Menu] saving Redmean colour distance Use redmean algorithm for perceptual colour comparisons instead of YCbCr
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable Should sprites be analyzed to see if they are block multiples?
+[23:07:37 TRACE Generic Mod Config Menu] saving Equality threshold Equality threshold
+[23:07:37 TRACE Generic Mod Config Menu] saving Maximum inequality How many blocks can be different for the test to still pass?
+[23:07:37 TRACE Generic Mod Config Menu] saving Max gradient colour difference Max colour difference to not consider a sprite to be a gradient.
+[23:07:37 TRACE Generic Mod Config Menu] saving Min gradient shades Minimum different shades required (per channel) for a sprite to be a gradient?
+[23:07:37 TRACE Generic Mod Config Menu] saving Max gradient opaque proportion Max proportion of opaque pixels for a sprite to be a gradient
+[23:07:37 TRACE Generic Mod Config Menu] saving Min premultiplied opaque proportion Minimum proportion of opaque texels for a sprite to be premultiplied?
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable Should (experimental) resample-based recoloring be enabled?
+[23:07:37 TRACE Generic Mod Config Menu] saving Red 
+[23:07:37 TRACE Generic Mod Config Menu] saving Green 
+[23:07:37 TRACE Generic Mod Config Menu] saving Blue 
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable Should block compression of sprites be enabled?
+[23:07:37 TRACE Generic Mod Config Menu] saving Quality What quality level should be used?
+[23:07:37 TRACE Generic Mod Config Menu] saving Alpha deviation threshold What alpha deviation threshold should be applied to determine if a sprite's transparency is smooth or mask-like (determines between bc2 and bc3)?
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable Add padding to sprites to allow resampling to extend beyond the natural sprite boundaries.
+[23:07:37 TRACE Generic Mod Config Menu] saving Min size Minimum edge size of a sprite for padding to be enabled.
+[23:07:37 TRACE Generic Mod Config Menu] saving Skip unknown Do not add padding to sprites that are unnamed.
+[23:07:37 TRACE Generic Mod Config Menu] saving Pad solid edges 
+[23:07:37 TRACE Generic Mod Config Menu] saving Colour difference threshold Colours below this threshold are considered to be equal. Values between 0 to 255
+[23:07:37 TRACE Generic Mod Config Menu] saving Luminance weight The weight (importance) provided to luminance as opposed to chrominance when performing color comparisons
+[23:07:37 TRACE Generic Mod Config Menu] saving Dominant direction threshold The threshold for a corner-direction to be considered 'dominant'
+[23:07:37 TRACE Generic Mod Config Menu] saving Steep direction threshold The threshold for a corner-direction to be considered 'steep'
+[23:07:37 TRACE Generic Mod Config Menu] saving Center bias Bias towards kernel center applied to corner-direction calculations
+[23:07:37 TRACE Generic Mod Config Menu] saving Use gradient block copy Should gradient block copies be used? Note that this is very broken.
+[23:07:37 TRACE Generic Mod Config Menu] saving Edge threshold What is the threshold percentage of alpha values to be used to determine if it is a wrapping edge?
+[23:07:37 TRACE Generic Mod Config Menu] saving Alpha threshold Minimum alpha value assumed to be opaque.
+[23:07:37 TRACE Generic Mod Config Menu] saving Enabled for unknown textures Should asynchronous scaling be enabled for unknown textures?
+[23:07:37 TRACE Generic Mod Config Menu] saving Force synchronous stores Always use synchronous stores
+[23:07:37 TRACE Generic Mod Config Menu] saving Throttle synchronous loads Should synchronous stores be throttled?
+[23:07:37 TRACE Generic Mod Config Menu] saving Fetch and load in same frame Should we fetch and load texture data within the same frame?
+[23:07:37 TRACE Generic Mod Config Menu] saving Minimum size What is the minimum number of pixels in a sprite to be considered for asynchronous scaling?
+[23:07:37 TRACE Generic Mod Config Menu] saving Flush tasks on warp Should the Synchronized Task Scheduler be flushed during warps?
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable Should the resident cache be enabled?
+[23:07:37 TRACE Generic Mod Config Menu] saving Always flush Should memory cache elements always be flushed upon update?
+[23:07:37 TRACE Generic Mod Config Menu] saving Maximum size What is the maximum size of the resident cache?
+[23:07:37 TRACE Generic Mod Config Menu] saving Compression algorithm The preferred compression algorithm for the resident cache
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable Should the texture memory cache be enabled?
+[23:07:37 TRACE Generic Mod Config Menu] saving Maximum size What is the maximum size of the texture file cache?
+[23:07:37 TRACE Generic Mod Config Menu] saving Pre-cache Should all texture files in the 'Mods' directory attempt to be pre-cached?
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable Should the suspended sprite cache be enabled?
+[23:07:37 TRACE Generic Mod Config Menu] saving Maximum cache size What is the maximum size (in bytes) to store in suspended sprite cache?
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable `ApplyPatch` patch Should the ApplyPatch method be patched?
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable `GetData` patch Should 'GetData' be patched to use caches?
+[23:07:37 TRACE Generic Mod Config Menu] saving Fast quit Should the game have 'fast quitting' enabled?
+[23:07:37 TRACE Generic Mod Config Menu] saving Smooth lines Should line drawing be smoothed?
+[23:07:37 TRACE Generic Mod Config Menu] saving Stroke text shadows Should shadowed text be stroked instead?
+[23:07:37 TRACE Generic Mod Config Menu] saving Stable sort Should the default batch sort be replaced with a stable sort? Stable sort keeps the original order of items that are considered equal.
+[23:07:37 TRACE Generic Mod Config Menu] saving Prevent unresponsive Should the game be prevented from going 'unresponsive' during loads?
+[23:07:37 TRACE Generic Mod Config Menu] saving Optimize engine task runner Should the engine's deferred thread task runner be optimized?
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable dirt draw optimizations Should dirt drawing optimizations be enabled?
+[23:07:37 TRACE Generic Mod Config Menu] saving Optimize warp points Should NPC Warp Points code be optimized?
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable cross-thread optimizations Should cross-thread optimizations be enabled?
+[23:07:37 TRACE Generic Mod Config Menu] saving Honour gender locking Should gender-locked locations be honored?
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable Should low-level OpenGL optimizations be performed?
+[23:07:37 TRACE Generic Mod Config Menu] saving Optimize `Texture2D.SetData` Should Texture2D.SetData be optimized?
+[23:07:37 TRACE Generic Mod Config Menu] saving Optimize `Texture2D.GetData` Should Texture2D.GetData be optimized?
+[23:07:37 TRACE Generic Mod Config Menu] saving Use `glCopyTexture` Should glCopyTexture be used?
+[23:07:37 TRACE Generic Mod Config Menu] saving Use `glTexStorage` Should glTexStorage be used?
+[23:07:37 TRACE Generic Mod Config Menu] saving Optimize Should the call be optimized?
+[23:07:37 TRACE Generic Mod Config Menu] saving Advanced optimizations Should advanced optimizations be enabled?
+[23:07:37 TRACE Generic Mod Config Menu] saving Use index buffer objects Should Index Buffer Objects be used?
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable Should custom snowfall be used during snowstorms?
+[23:07:37 TRACE Generic Mod Config Menu] saving Minimum density Minimum snow density
+[23:07:37 TRACE Generic Mod Config Menu] saving Maximum density Maximum snow density
+[23:07:37 TRACE Generic Mod Config Menu] saving Maximum rotate speed Maximum snow rotation speed
+[23:07:37 TRACE Generic Mod Config Menu] saving Maximum scale Maximum snow scale
+[23:07:37 TRACE Generic Mod Config Menu] saving Puffer snow chance 
+[23:07:37 TRACE Generic Mod Config Menu] saving Patch CustomNPCFixes Patch CustomNPCFixes in order to improve load times?
+[23:07:37 TRACE Generic Mod Config Menu] saving Disable PyTK mitigation Disable unnecessary PyTK mitigation for CrystalGlass?
+[23:07:37 TRACE Generic Mod Config Menu] saving Enable Cache compressed upscaled sprites to disk for near-instant repeat loads on Android & PC.
+[23:07:37 TRACE Generic Mod Config Menu] saving Maximum cache size Maximum disk space for cached sprites before oldest files are automatically pruned.
+[23:07:37 TRACE Generic Mod Config Menu] saving Compression algorithm What compression algorithm should be used?
+[23:07:37 TRACE Generic Mod Config Menu] saving Force compression Should files be compressed regardless of if it would be beneficial?
+[23:07:37 TRACE Generic Mod Config Menu] saving Prefer system compression Should system compression (such as NTFS compression) be preferred?
+[23:07:46 INFO  CrystalGlass] [Diag][Health] Frames=126 DrawAvg=94.55ms RemAvg=-77.54ms Stalls=343492 | Resampled=378 Uploads=106(avg=0.32ms max=1.21ms) Susp=0 Resur=0 | DiskCache=Hit:0/Miss:465(0.0%) Save:464 Err:0 | Mem=Heap:426.65 MiB VRAM:1.36 MiB Res:29.10 MiB Susp:0.00 B Purges=0 NonPOT=0 Errors=0
+[23:08:01 INFO  CrystalGlass] [Diag][Health] Frames=214 DrawAvg=53.72ms RemAvg=-36.66ms Stalls=235999 | Resampled=583 Uploads=205(avg=0.33ms max=9.18ms) Susp=1 Resur=0 | DiskCache=Hit:0/Miss:621(0.0%) Save:620 Err:0 | Mem=Heap:485.70 MiB VRAM:4.44 MiB Res:29.73 MiB Susp:5.25 KiB Purges=0 NonPOT=0 Errors=0
+[23:08:07 TRACE game] Warping to SeedShop
+[23:08:08 TRACE SMAPI] Try StartTask name: 'Save' on Android SModHook
+[23:08:08 TRACE SMAPI] Starting Task On Background id: 'Save'
+[23:08:08 TRACE SMAPI] Completed Task On Background id: Save in 580.7303ms
+[23:08:09 INFO  Valley Command Suite (VCS)] AutoSaveOnWarp: verified save written -> 2_458409360_SVEMERG (2266.6 KB), EMERGENCY_SAVE (0.0 KB) at Pierre's General Store (9:40 am)
+[23:08:16 INFO  CrystalGlass] [Diag][Health] Frames=290 DrawAvg=39.91ms RemAvg=-22.28ms Stalls=99206 | Resampled=868 Uploads=284(avg=0.88ms max=44.16ms) Susp=1 Resur=0 | DiskCache=Hit:2/Miss:947(0.2%) Save:945 Err:0 | Mem=Heap:494.19 MiB VRAM:8.67 MiB Res:35.10 MiB Susp:5.25 KiB Purges=0 NonPOT=0 Errors=0
+[23:08:31 INFO  CrystalGlass] [Diag][Health] Frames=263 DrawAvg=44.03ms RemAvg=-26.38ms Stalls=85482 | Resampled=1081 Uploads=213(avg=1.14ms max=126.13ms) Susp=1 Resur=0 | DiskCache=Hit:6/Miss:1108(0.5%) Save:1103 Err:0 | Mem=Heap:420.86 MiB VRAM:11.71 MiB Res:35.36 MiB Susp:5.25 KiB Purges=0 NonPOT=0 Errors=0
+[23:08:46 INFO  CrystalGlass] [Diag][Health] Frames=306 DrawAvg=40.02ms RemAvg=-22.95ms Stalls=73795 | Resampled=1255 Uploads=174(avg=0.59ms max=13.48ms) Susp=1 Resur=0 | DiskCache=Hit:6/Miss:1250(0.5%) Save:1245 Err:0 | Mem=Heap:471.88 MiB VRAM:13.69 MiB Res:35.52 MiB Susp:5.25 KiB Purges=0 NonPOT=0 Errors=0
+[23:08:55 TRACE game] Warping to Town
+[23:08:56 TRACE SMAPI] Try StartTask name: 'Save' on Android SModHook
+[23:08:56 TRACE SMAPI] Starting Task On Background id: 'Save'
+[23:08:57 TRACE SMAPI] Completed Task On Background id: Save in 533.1377ms
+[23:08:57 INFO  Valley Command Suite (VCS)] AutoSaveOnWarp: verified save written -> 2_458409360_SVEMERG (2269.9 KB), EMERGENCY_SAVE (0.0 KB) at Pelican Town (10:30 am)
+[23:09:01 INFO  CrystalGlass] [Diag][Health] Frames=263 DrawAvg=44.12ms RemAvg=-26.91ms Stalls=80440 | Resampled=1388 Uploads=132(avg=0.90ms max=13.35ms) Susp=3 Resur=0 | DiskCache=Hit:7/Miss:1383(0.5%) Save:1377 Err:0 | Mem=Heap:431.44 MiB VRAM:15.46 MiB Res:39.20 MiB Susp:15.02 KiB Purges=0 NonPOT=0 Errors=0
+[23:09:06 INFO  GMCM Top Button (Android)] Moved GMCM button (OptionsButton) from index 35 to index 2 (options.Count=36, placement=below).
+[23:09:07 TRACE game] setGameMode( 'titleScreenGameMode (0)' )
+[23:09:08 TRACE SMAPI] Context: returning to title
+[23:09:09 INFO  SMAPI] Title menu ready: Load/New Game buttons are available.
