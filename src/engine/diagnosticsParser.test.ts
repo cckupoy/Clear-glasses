@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseSmapiDiagnostics, SAMPLE_DIAGNOSTIC_LOG } from './diagnosticsParser';
 
-test('parseSmapiDiagnostics parses sample CrystalGlass v2 log completely', () => {
+test('parseSmapiDiagnostics parses sample CrystalGlass v2.0.1 bracketed log completely', () => {
   const report = parseSmapiDiagnostics(SAMPLE_DIAGNOSTIC_LOG);
-  assert.ok(report.smapiHeader?.includes('SMAPI v4.3.2.5'));
-  assert.equal(report.modVersionHeader, 'CrystalGlass 2.0.0 (AetherWorks) [Android ARM64]');
+  assert.ok(report.smapiHeader?.includes('SMAPI 4.5.2.6'));
+  assert.equal(report.modVersionHeader, 'CrystalGlass 2.0.1 (Android, Release, by AetherWorks)');
   assert.ok(report.init);
   if (!report.init) throw new Error('Expected init summary');
+  assert.equal(report.init.timestamp, '19:22:06');
   assert.equal(report.init.platform, 'Android');
   assert.equal(report.init.cores, 8);
   assert.equal(report.init.workers, 4);
@@ -15,6 +16,7 @@ test('parseSmapiDiagnostics parses sample CrystalGlass v2 log completely', () =>
   assert.equal(report.init.suspendedMax, '128 MiB');
   assert.equal(report.init.availMem, '7.42 GiB');
   assert.equal(report.snapshots.length, 3);
+  assert.equal(report.snapshots[0].timestamp, '19:22:21');
   assert.equal(report.summary.totalFrames, 884 + 898 + 900);
   assert.equal(report.summary.totalStalls, 1);
   assert.equal(report.summary.totalErrors, 0);
@@ -38,6 +40,22 @@ test('parseSmapiDiagnostics flags frame stalls and captured errors', () => {
   assert.ok(report.findings.some((f) => f.severity === 'warn' && f.title === 'Texture upload spike observed'));
   assert.ok(report.findings.some((f) => f.severity === 'warn' && f.title === 'Memory pressure purges triggered'));
   assert.ok(report.findings.some((f) => f.severity === 'error' && f.title.includes('1 error')));
+});
+
+test('parseSmapiDiagnostics detects non-debug bracketed Android log and stale cache warnings', () => {
+  const realSnippet = [
+    '[16:17:54 INFO  SMAPI] SMAPI 4.5.2.6 - 1796150883 with Stardew Valley 1.6.15.3 build 26177 on Android Unix 36.0.0.0',
+    '[16:17:57 INFO  CrystalGlass] CrystalGlass 2.0.0 (Android, Release, by AetherWorks)',
+    "[16:17:59 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/abc.cache'",
+    "[16:18:00 WARN  CrystalGlass] [Fetch] Exception: IOException : Texture Cache File out of date '/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass/TextureCache_0.15.0.31993/def.cache'",
+  ].join('\n');
+
+  const report = parseSmapiDiagnostics(realSnippet);
+  assert.ok(report.smapiHeader?.includes('SMAPI 4.5.2.6'));
+  assert.equal(report.modVersionHeader, 'CrystalGlass 2.0.0 (Android, Release, by AetherWorks)');
+  assert.equal(report.summary.totalErrors, 0);
+  assert.ok(report.findings.some((f) => f.severity === 'ok' && f.title.includes('Debug Mode OFF')));
+  assert.ok(report.findings.some((f) => f.severity === 'warn' && f.title.includes('2 outdated disk cache warning')));
 });
 
 test('parseSmapiDiagnostics handles empty input gracefully', () => {

@@ -54,7 +54,7 @@ export interface ClearGlassesConfig {
 }
 
 /**
- * Defaults ported directly from CrystalGlass v2.0.0 (SpriteMaster/Configuration/Config.cs).
+ * Defaults ported directly from CrystalGlass v2.0.1 (SpriteMaster/Configuration/Config.cs).
  */
 export const DEFAULT_CONFIG: ClearGlassesConfig = {
   enabled: true,
@@ -193,7 +193,7 @@ export function applyPerformanceProfile(
 }
 
 /**
- * Generate CrystalGlass v2.0.0 config.toml matching SpriteMaster/Configuration/Config.cs.
+ * Generate CrystalGlass v2.0.1 config.toml matching SpriteMaster/Configuration/Config.cs.
  */
 export function toCrystalGlassToml(config: ClearGlassesConfig): string {
   const maxBytes = config.diskCache.maxSizeMiB * 1024 * 1024;
@@ -202,7 +202,7 @@ export function toCrystalGlassToml(config: ClearGlassesConfig): string {
   const scalerName = config.scaler === 'Nearest' ? 'xBRZ' : config.scaler;
 
   return [
-    '# CrystalGlass v2.0.0 by AetherWorks — SMAPI Configuration',
+    '# CrystalGlass v2.0.1 by AetherWorks — SMAPI Configuration',
     `# Target platform profile: ${config.platform}`,
     `Enabled = ${config.enabled}`,
     '',

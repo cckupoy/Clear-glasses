@@ -21,9 +21,18 @@ namespace SpriteMaster.Caching;
 internal static class FileCache {
 	private const string TextureCacheName = "TextureCache";
 	private const string JunctionCacheName = $"{TextureCacheName}_Current";
-	private static readonly Version AssemblyVersion = typeof(Resampler).Assembly.GetName().Version!;
-	private static readonly Version RuntimeVersion = typeof(Runtime).Assembly.GetName().Version!;
-	private static readonly ulong AssemblyHash = AssemblyVersion.GetSafeHash().Fuse(RuntimeVersion.GetSafeHash()).Unsigned();
+	private static readonly Version AssemblyVersion = typeof(Resampler).Assembly.GetName().Version ?? new Version(2, 0, 1, 0);
+	private static readonly Version RuntimeVersion = typeof(Runtime).Assembly.GetName().Version ?? new Version(2, 0, 1, 0);
+	private static ulong HashVersionDeterministic(Version version) => HashUtility.Combine(
+		unchecked((ulong)(uint)version.Major),
+		unchecked((ulong)(uint)version.Minor),
+		unchecked((ulong)(uint)version.Build),
+		unchecked((ulong)(uint)version.Revision)
+	);
+	private static readonly ulong AssemblyHash = HashUtility.Combine(
+		HashVersionDeterministic(AssemblyVersion),
+		HashVersionDeterministic(RuntimeVersion)
+	);
 	private static readonly string CacheName = $"{TextureCacheName}_{AssemblyVersion}";
 	private static string LocalDataPath = Path.Combine(Config.LocalRoot, CacheName);
 	private static string DumpPath = Path.Combine(LocalDataPath, "dump");
@@ -58,7 +67,7 @@ internal static class FileCache {
 	[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Unicode)]
 	private struct CacheHeader {
 		private readonly ulong Assembly = AssemblyHash;
-		private readonly ulong ConfigHash = Serialize.ConfigHash;
+		private readonly ulong ConfigHash = Serialize.ResampleConfigHash;
 		internal ulong DataHash = default;
 		internal Vector2I Size = default;
 		internal PaddingQuad Padding = default;
@@ -94,25 +103,23 @@ internal static class FileCache {
 			writer.Write(headerSpan);
 		}
 
-		[DoesNotReturn]
-		[MethodImpl(MethodImplOptions.NoInlining)]
-		private static void ThrowOutOfDateException(string path) =>
-			throw new IOException($"Texture Cache File out of date '{path}'");
-
-		[DoesNotReturn]
-		[MethodImpl(MethodImplOptions.NoInlining)]
-		private static void ThrowInvalidFormatException(string path) =>
-			throw new InvalidDataException($"Illegal compression format in cached texture '{path}'");
+		internal enum ValidationResult {
+			Valid = 0,
+			OutOfDate = 1,
+			InvalidFormat = 2
+		}
 
 		[MethodImpl(Runtime.MethodImpl.Inline)]
-		internal void Validate(string path) {
-			if (Assembly != AssemblyHash || ConfigHash != Serialize.ConfigHash) {
-				ThrowOutOfDateException(path);
+		internal ValidationResult Validate() {
+			if (Assembly != AssemblyHash || ConfigHash != Serialize.ResampleConfigHash) {
+				return ValidationResult.OutOfDate;
 			}
 
 			if (Format == TextureFormat.None) {
-				ThrowInvalidFormatException(path);
+				return ValidationResult.InvalidFormat;
 			}
+
+			return ValidationResult.Valid;
 		}
 	}
 
@@ -210,44 +217,58 @@ internal static class FileCache {
 				try {
 					long startTime = Config.FileCache.Profile ? DateTime.Now.Ticks : 0L;
 
-					Scaler scaler;
+					Scaler scaler = Scaler.None;
+					bool staleEntry = false;
 					using (var reader = new BinaryReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))) {
 						var header = CacheHeader.Read(path, reader);
-						header.Validate(path);
-
-						scale = header.Scale;
-						size = header.Size;
-						format = header.Format;
-						wrapped = header.Wrapped;
-						padding = header.Padding;
-						blockPadding = header.BlockPadding;
-						scaler = header.Scaler;
-						gradient = header.Gradient;
-						var uncompressedDataLength = header.UncompressedDataLength;
-						var dataLength = header.DataLength;
-
-						if (uncompressedDataLength != format.SizeBytes(size)) {
-							return ThrowCorruptCacheFileException<bool>(path, "size mismatch");
+						var validation = header.Validate();
+						if (validation == CacheHeader.ValidationResult.OutOfDate) {
+							staleEntry = true;
 						}
-
-						var dataHash = header.DataHash;
-
-						var rawData = reader.ReadBytes((int)dataLength);
-
-						if (rawData.Hash() != dataHash) {
-							return ThrowCorruptCacheFileException<bool>(path, "hash mismatch");
+						else if (validation == CacheHeader.ValidationResult.InvalidFormat) {
+							return ThrowCorruptCacheFileException<bool>(path, "illegal texture format");
 						}
+						else {
+							scale = header.Scale;
+							size = header.Size;
+							format = header.Format;
+							wrapped = header.Wrapped;
+							padding = header.Padding;
+							blockPadding = header.BlockPadding;
+							scaler = header.Scaler;
+							gradient = header.Gradient;
+							var uncompressedDataLength = header.UncompressedDataLength;
+							var dataLength = header.DataLength;
 
-						try {
-							data = rawData.Decompress((int)uncompressedDataLength, header.Algorithm);
-						}
-						catch (Exception) {
-							return ThrowCorruptCacheFileException<bool>(path, "decompression error");
-						}
+							if (uncompressedDataLength != format.SizeBytes(size)) {
+								return ThrowCorruptCacheFileException<bool>(path, "size mismatch");
+							}
 
-						if (data.Length != uncompressedDataLength) {
-							return ThrowCorruptCacheFileException<bool>(path, "decompressed size mismatch");
+							var dataHash = header.DataHash;
+
+							var rawData = reader.ReadBytes((int)dataLength);
+
+							if (rawData.Hash() != dataHash) {
+								return ThrowCorruptCacheFileException<bool>(path, "hash mismatch");
+							}
+
+							try {
+								data = rawData.Decompress((int)uncompressedDataLength, header.Algorithm);
+							}
+							catch (Exception) {
+								return ThrowCorruptCacheFileException<bool>(path, "decompression error");
+							}
+
+							if (data.Length != uncompressedDataLength) {
+								return ThrowCorruptCacheFileException<bool>(path, "decompressed size mismatch");
+							}
 						}
+					}
+
+					if (staleEntry) {
+						try { File.Delete(path); }
+						catch { /* ignored */ }
+						return false;
 					}
 
 					if (Config.FileCache.Profile) {

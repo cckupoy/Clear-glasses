@@ -252,12 +252,10 @@ public sealed class SpriteMaster : Mod {
 		if (!string.IsNullOrEmpty(help.DirectoryPath)) {
 #if ANDROID
 			DirectoryCleanup.Cleanup(help.DirectoryPath);
-			Config.SetLocalRootDefault(Path.Combine(help.DirectoryPath, "Cache"));
-#else
+#endif
 			if (string.IsNullOrEmpty(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData))) {
 				Config.SetLocalRootDefault(Path.Combine(help.DirectoryPath, "Cache"));
 			}
-#endif
 			Config.SetPath(Path.Combine(help.DirectoryPath, ConfigName));
 			if (!ConfigLoadedFromDisk) {
 				InitializeConfig();

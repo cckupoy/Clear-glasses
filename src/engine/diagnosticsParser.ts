@@ -75,7 +75,7 @@ export interface ParsedDiagnosticsReport {
   findings: DiagFinding[];
 }
 
-const TIMESTAMP_RE = /^(\d{2}:\d{2}:\d{2})\s+/;
+const TIMESTAMP_RE = /^\[?(\d{2}:\d{2}:\d{2})\b/;
 
 function extractTimestamp(line: string): string {
   const m = line.match(TIMESTAMP_RE);
@@ -166,18 +166,25 @@ export function parseSmapiDiagnostics(rawLog: string): ParsedDiagnosticsReport {
   const events: Array<{ timestamp: string; message: string }> = [];
   const errorLines: Array<{ timestamp: string; message: string }> = [];
 
+  let staleCacheWarnings = 0;
+
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) continue;
 
-    if (!smapiHeader && /SMAPI v[\d.]+/.test(line)) {
-      const idx = line.indexOf('SMAPI v');
+    if (!smapiHeader && /SMAPI (?:v|[\d.])[\d.]+/.test(line)) {
+      const idx = line.indexOf('SMAPI ');
       smapiHeader = line.slice(idx);
     }
 
     if (!modVersionHeader) {
       const m = line.match(/CrystalGlass\s+\d+\.\d+\.\d+.*$/);
       if (m) modVersionHeader = m[0];
+    }
+
+    if (line.includes('Texture Cache File out of date')) {
+      staleCacheWarnings += 1;
+      continue;
     }
 
     if (line.includes('[Diag][Init]')) {
@@ -308,6 +315,21 @@ export function parseSmapiDiagnostics(rawLog: string): ParsedDiagnosticsReport {
       title: 'Startup summary captured',
       detail: `CrystalGlass initialized on ${init.platform} (${init.arch}) using ${init.workers}/${init.cores} workers and profile ${init.profile}. Play for 15+ seconds to capture health snapshots.`,
     });
+  } else if (modVersionHeader) {
+    findings.push({
+      severity: 'ok',
+      title: 'CrystalGlass loaded cleanly (Debug Mode OFF)',
+      detail: `Detected ${modVersionHeader}. Enable Debug Mode in GMCM or run "cg debug on" to capture 15s FPS, upload latency, and disk cache telemetry.`,
+    });
+  }
+
+  if (staleCacheWarnings > 0) {
+    findings.push({
+      severity: 'warn',
+      title: `${staleCacheWarnings} outdated disk cache warning(s) detected`,
+      detail:
+        'Stale cache files caused repeated [Fetch] warnings and re-upscaling. Update to CrystalGlass v2.0.1+ for deterministic ResampleConfigHash and silent stale-cache eviction.',
+    });
   }
 
   if (totalErrors > 0) {
@@ -316,7 +338,7 @@ export function parseSmapiDiagnostics(rawLog: string): ParsedDiagnosticsReport {
       title: `${totalErrors} error(s) captured`,
       detail: latest?.lastError ?? errorLines[0]?.message ?? 'Inspect captured error lines below.',
     });
-  } else if (snapshots.length > 0 || init) {
+  } else if (snapshots.length > 0 || init || modVersionHeader) {
     findings.push({
       severity: 'ok',
       title: 'Zero runtime errors',
@@ -350,10 +372,10 @@ export function parseSmapiDiagnostics(rawLog: string): ParsedDiagnosticsReport {
   };
 }
 
-export const SAMPLE_DIAGNOSTIC_LOG = `19:22:01 INFO SMAPI SMAPI v4.3.2.5 with Stardew Valley 1.6.15.3 on Android Unix 36.0.0.0
-19:22:04 INFO CrystalGlass CrystalGlass 2.0.0 (AetherWorks) [Android ARM64]
-19:22:06 INFO CrystalGlass [Diag][Init] Platform=Android Arch=Arm64 Cores=8 Workers=4 Profile=Auto MaxScale=4 OverScale=0 ForceOverScale=False BlockCompression=False FileCache=True(LZ4, Max=256 MiB) CacheDir='/storage/emulated/0/Android/data/abc.smapi.gameloader/files/Mods/CrystalGlass/Cache' ResidentMax=64 MiB SuspendedMax=128 MiB EphemeralGC=0ms AvailMem=7.42 GiB
-19:22:09 INFO CrystalGlass [Diag] MemoryFailPoint not supported on this runtime; switched to GCMemoryInfo pressure monitor.
-19:22:21 INFO CrystalGlass [Diag][Health] Frames=884 DrawAvg=5.12ms RemAvg=11.48ms Stalls=1 | Resampled=48 Uploads=48(avg=1.84ms max=6.40ms) Susp=4 Resur=1 | DiskCache=Hit:31/Miss:17(64.6%) Save:17 Err:0 | Mem=Heap:88.4 MiB VRAM:24.6 MiB Res:18.2 MiB Susp:3.4 MiB Purges=0 NonPOT=2 Errors=0
-19:22:36 INFO CrystalGlass [Diag][Health] Frames=898 DrawAvg=4.68ms RemAvg=11.95ms Stalls=0 | Resampled=76 Uploads=28(avg=1.22ms max=4.15ms) Susp=9 Resur=3 | DiskCache=Hit:56/Miss:20(73.7%) Save:20 Err:0 | Mem=Heap:94.1 MiB VRAM:31.8 MiB Res:24.5 MiB Susp:5.9 MiB Purges=0 NonPOT=3 Errors=0
-19:22:51 INFO CrystalGlass [Diag][Health] Frames=900 DrawAvg=4.41ms RemAvg=12.24ms Stalls=0 | Resampled=92 Uploads=16(avg=0.95ms max=3.02ms) Susp=12 Resur=5 | DiskCache=Hit:71/Miss:21(77.2%) Save:21 Err:0 | Mem=Heap:96.8 MiB VRAM:35.2 MiB Res:27.1 MiB Susp:7.1 MiB Purges=0 NonPOT=3 Errors=0`;
+export const SAMPLE_DIAGNOSTIC_LOG = `[19:22:01 INFO  SMAPI] SMAPI 4.5.2.6 with Stardew Valley 1.6.15.3 on Android Unix 36.0.0.0
+[19:22:04 INFO  CrystalGlass] CrystalGlass 2.0.1 (Android, Release, by AetherWorks)
+[19:22:06 INFO  CrystalGlass] [Diag][Init] Platform=Android Arch=Arm64 Cores=8 Workers=4 Profile=Auto MaxScale=4 OverScale=0 ForceOverScale=False BlockCompression=False FileCache=True(LZ4, Max=256 MiB) CacheDir='/data/user/0/abc.smapi.gameloader/files/StardewValley/Mods/CrystalGlass' ResidentMax=64 MiB SuspendedMax=128 MiB EphemeralGC=0ms AvailMem=7.42 GiB
+[19:22:09 INFO  CrystalGlass] [Diag] MemoryFailPoint not supported on this runtime; switched to GCMemoryInfo pressure monitor.
+[19:22:21 INFO  CrystalGlass] [Diag][Health] Frames=884 DrawAvg=5.12ms RemAvg=11.48ms Stalls=1 | Resampled=48 Uploads=48(avg=1.84ms max=6.40ms) Susp=4 Resur=1 | DiskCache=Hit:31/Miss:17(64.6%) Save:17 Err:0 | Mem=Heap:88.4 MiB VRAM:24.6 MiB Res:18.2 MiB Susp:3.4 MiB Purges=0 NonPOT=2 Errors=0
+[19:22:36 INFO  CrystalGlass] [Diag][Health] Frames=898 DrawAvg=4.68ms RemAvg=11.95ms Stalls=0 | Resampled=76 Uploads=28(avg=1.22ms max=4.15ms) Susp=9 Resur=3 | DiskCache=Hit:56/Miss:20(73.7%) Save:20 Err:0 | Mem=Heap:94.1 MiB VRAM:31.8 MiB Res:24.5 MiB Susp:5.9 MiB Purges=0 NonPOT=3 Errors=0
+[19:22:51 INFO  CrystalGlass] [Diag][Health] Frames=900 DrawAvg=4.41ms RemAvg=12.24ms Stalls=0 | Resampled=92 Uploads=16(avg=0.95ms max=3.02ms) Susp=12 Resur=5 | DiskCache=Hit:71/Miss:21(77.2%) Save:21 Err:0 | Mem=Heap:96.8 MiB VRAM:35.2 MiB Res:27.1 MiB Susp:7.1 MiB Purges=0 NonPOT=3 Errors=0`;

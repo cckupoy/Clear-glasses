@@ -183,7 +183,7 @@ export function App() {
     const payload = toCrystalGlassToml(config);
     const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
     downloadBlob(blob, 'config.toml');
-    showNotice('Downloaded CrystalGlass v2.0.0 config.toml');
+    showNotice('Downloaded CrystalGlass v2.0.1 config.toml');
   };
 
   const allowedScales = SCALER_SCALES[config.scaler];
@@ -307,7 +307,7 @@ export function App() {
           <aside className="order-2 flex w-full shrink-0 flex-col gap-6 border-t border-slate-800/90 bg-[#0d111a] p-5 lg:order-1 lg:w-80 lg:overflow-y-auto lg:border-r lg:border-t-0">
             {/* Release Metadata */}
             <div className="space-y-1">
-              <div className="text-xs font-medium text-slate-200">CrystalGlass v2.0.0</div>
+              <div className="text-xs font-medium text-slate-200">CrystalGlass v2.0.1</div>
               <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
                 <span>AetherWorks</span>
                 <span aria-hidden="true">·</span>
@@ -769,7 +769,7 @@ export function App() {
                   type="button"
                   onClick={() => {
                     setConfig(DEFAULT_CONFIG);
-                    showNotice('Restored CrystalGlass v2.0.0 defaults');
+                    showNotice('Restored CrystalGlass v2.0.1 defaults');
                   }}
                   className="inline-flex items-center gap-1 rounded border border-slate-800 bg-[#111622] px-2 py-1 text-xs font-medium text-slate-300 transition hover:border-slate-700 hover:text-slate-100 whitespace-nowrap"
                 >

@@ -32,9 +32,9 @@ using System.Security;
 [assembly: InternalsVisibleTo("Strings")]
 [assembly: InternalsVisibleTo("Math")]
 [assembly: SecurityRules(SecurityRuleSet.Level2, SkipVerificationInFullTrust = true)]
-[assembly: ChangeList("2.0.0")]
+[assembly: ChangeList("2.0.1")]
 [assembly: BuildComputerName("AetherWorks")]
-[assembly: FullVersion("2.0.0")]
+[assembly: FullVersion("2.0.1")]
 
 [module: CLSCompliant(false)]
 [module: SkipLocalsInit]

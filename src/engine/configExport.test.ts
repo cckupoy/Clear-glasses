@@ -29,7 +29,7 @@ test('applyPerformanceProfile updates scaling and disk cache limits', () => {
 test('toCrystalGlassToml emits valid CrystalGlass v2 sections and Debug Mode flag', () => {
   const cfg = { ...applyPerformanceProfile(DEFAULT_CONFIG, 'Quality', 'PC'), debugMode: true };
   const toml = toCrystalGlassToml(cfg);
-  assert.ok(toml.includes('# CrystalGlass v2.0.0 by AetherWorks'));
+  assert.ok(toml.includes('# CrystalGlass v2.0.1 by AetherWorks'));
   assert.ok(toml.includes('[Performance]\nProfile = "Quality"'));
   assert.ok(toml.includes('[Diagnostics]\n# Toggle ON'));
   assert.ok(toml.includes('Enabled = true'));

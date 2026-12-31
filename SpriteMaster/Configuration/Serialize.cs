@@ -1,4 +1,4 @@
-﻿using SpriteMaster.Extensions;
+using SpriteMaster.Extensions;
 using SpriteMaster.Extensions.Reflection;
 using SpriteMaster.Hashing;
 using SpriteMaster.Types;
@@ -30,23 +30,105 @@ internal static class Serialize {
 		node.LeadingTrivia.Add(new SyntaxTrivia(kind, text));
 	}
 
-	private static ulong HashClass(Type type) {
-		ulong hash = default;
+	private static ulong HashValueDeterministic(object? value) {
+		switch (value) {
+			case null:
+				return HashUtility.Constants.Bits64.Null;
+			case bool b:
+				return b ? 0x9e3779b97f4a7c15UL : 0x517cc1b727220a95UL;
+			case byte v:
+				return v;
+			case sbyte v:
+				return unchecked((ulong)(long)v);
+			case short v:
+				return unchecked((ulong)(long)v);
+			case ushort v:
+				return v;
+			case int v:
+				return unchecked((ulong)(long)v);
+			case uint v:
+				return v;
+			case long v:
+				return unchecked((ulong)v);
+			case ulong v:
+				return v;
+			case float f:
+				return unchecked((ulong)(uint)BitConverter.SingleToInt32Bits(f));
+			case double d:
+				return unchecked((ulong)BitConverter.DoubleToInt64Bits(d));
+			case decimal m: {
+				var bits = decimal.GetBits(m);
+				return HashUtility.Combine((ulong)(uint)bits[0], (ulong)(uint)bits[1], (ulong)(uint)bits[2], (ulong)(uint)bits[3]);
+			}
+			case Enum e:
+				return Convert.ToUInt64(e);
+			case string s:
+				return s.GetSafeHash64();
+			case StringBuilder sb:
+				return sb.GetSafeHash64();
+			case TimeSpan ts:
+				return unchecked((ulong)ts.Ticks);
+			case IEnumerable enumerable: {
+				ulong acc = HashUtility.Constants.Bits64.Default;
+				foreach (var item in enumerable) {
+					acc = HashUtility.Combine(acc, HashValueDeterministic(item));
+				}
+				return acc;
+			}
+			default:
+				return HashUtility.Constants.Bits64.Default;
+		}
+	}
 
-		foreach (var field in type.GetFields(StaticFlags)) {
-			hash = HashUtility.Combine(hash, field.GetValue(null).GetLongHashCode());
+	private static ulong HashClass(Type type, bool resampleOnly = false) {
+		ulong hash = HashUtility.Constants.Bits64.Default;
+
+		var fields = type.GetFields(StaticFlags);
+		Array.Sort(fields, static (a, b) => string.CompareOrdinal(a.Name, b.Name));
+		foreach (var field in fields) {
+			if (field.IsPrivate || field.IsLiteral || IsFieldIgnored(field)) {
+				continue;
+			}
+			if (field.HasAttribute<Attributes.RetainAttribute>()) {
+				continue;
+			}
+			if (resampleOnly && field.Name == nameof(Config.Resample.UseFrametimeStalling)) {
+				continue;
+			}
+			hash = HashUtility.Combine(hash, field.Name.GetSafeHash64());
+			hash = HashUtility.Combine(hash, HashValueDeterministic(field.GetValue(null)));
 		}
 
-		foreach (var child in type.GetNestedTypes(StaticFlags)) {
-			hash = HashUtility.Combine(hash, HashClass(child));
+		var children = type.GetNestedTypes(StaticFlags);
+		Array.Sort(children, static (a, b) => string.CompareOrdinal(a.Name, b.Name));
+		foreach (var child in children) {
+			if (child.IsNestedPrivate || IsClassIgnored(child)) {
+				continue;
+			}
+			hash = HashUtility.Combine(hash, child.Name.GetSafeHash64());
+			hash = HashUtility.Combine(hash, HashClass(child, resampleOnly));
 		}
 
 		return hash;
 	}
 
+	private static ulong ComputeResampleConfigHash() {
+		return HashUtility.Combine(
+			HashClass(typeof(Config.Resample), resampleOnly: true),
+			HashClass(typeof(Config.WrapDetection), resampleOnly: true),
+			unchecked((ulong)(long)Config.PreferredMaxTextureDimension)
+		);
+	}
+
 	internal static ulong ConfigHash { get; private set; } = 0UL;
+	internal static ulong ResampleConfigHash { get; private set; } = ComputeResampleConfigHash();
+
+	static Serialize() {
+		ConfigHash = HashClass(typeof(Config));
+	}
 
 	internal static void RefreshHash() {
+		ResampleConfigHash = ComputeResampleConfigHash();
 		var newHash = HashClass(typeof(Config));
 		if (ConfigHash != newHash) {
 			ConfigHash = newHash;
