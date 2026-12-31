@@ -123,10 +123,6 @@ internal static class Serialize {
 	internal static ulong ConfigHash { get; private set; } = 0UL;
 	internal static ulong ResampleConfigHash { get; private set; } = ComputeResampleConfigHash();
 
-	static Serialize() {
-		ConfigHash = HashClass(typeof(Config));
-	}
-
 	internal static void RefreshHash() {
 		ResampleConfigHash = ComputeResampleConfigHash();
 		var newHash = HashClass(typeof(Config));
@@ -274,6 +270,7 @@ internal static class Serialize {
 		}
 
 		ProcessCategory(Root);
+		ConfigHash = HashClass(typeof(Config));
 	}
 
 	private static bool Parse(DocumentSyntax data, bool retain) {
