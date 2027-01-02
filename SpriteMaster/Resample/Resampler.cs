@@ -11,6 +11,7 @@ using SpriteMaster.Types;
 using SpriteMaster.Types.Fixed;
 using SpriteMaster.Types.Spans;
 using System;
+using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -82,6 +83,8 @@ internal sealed class Resampler {
 	private readonly ref struct NewTextureResult {
 		internal readonly ResampleStatus Status { get; init; } = default;
 		internal readonly ReadOnlyPinnedSpan<byte> Data { get; init; } = default;
+		internal readonly byte[]? DataArray { get; init; } = null;
+		internal readonly int DataLength { get; init; } = 0;
 		internal readonly Vector2B Wrapped { get; init; } = default;
 		internal readonly uint Scale { get; init; } = default;
 		internal readonly Vector2I Size { get; init; } = default;
@@ -329,379 +332,244 @@ internal sealed class Resampler {
 
 		var scaledSize = resamplingAllowed ? spriteRawExtent * scale : spriteRawExtent;
 
-		// Widen data.
-		var spriteRawData = Color16.Convert(spriteRawData8);
-
-		// Apply recolor
-		if (Config.Resample.Recolor.Enabled) {
-			float rScalar = (float)Config.Resample.Recolor.RScalar;
-			float gScalar = (float)Config.Resample.Recolor.GScalar;
-			float bScalar = (float)Config.Resample.Recolor.BScalar;
-
-			for (int i = 0; i < spriteRawData.Length; ++i) {
-				ref Color16 color = ref spriteRawData[i];
-				float r = Math.Clamp(color.R.RealF * rScalar, 0.0f, 1.0f);
-				float g = Math.Clamp(color.G.RealF * gScalar, 0.0f, 1.0f);
-				float b = Math.Clamp(color.B.RealF * bScalar, 0.0f, 1.0f);
-				color.R = Fixed16.FromReal(r);
-				color.G = Fixed16.FromReal(g);
-				color.B = Fixed16.FromReal(b);
-			}
-		}
-
-		if (Config.Resample.Filters.IsEnabled) {
-			ApplyFilters(spriteRawData);
-		}
-
-		Span<Color16> bitmapDataWide = spriteRawData;
-
-		var scalerInfo = Scalers.IScaler.GetScalerInfo(scalerType);
-
+		// Widen data using pooled Color16 buffers to eliminate LOH/GC churn on mobile & desktop.
+		Color16[]? rentedSpriteRaw = ArrayPool<Color16>.Shared.Rent(spriteRawData8.Length);
+		Color16[]? rentedBitmapWide = null;
+		byte[] bitmapBytes;
+		int resultByteLength;
+		bool usePinnedOutput = Config.Extras.OpenGL.Enabled;
 		PaddingQuad padding = default;
+		IScalerInfo? scalerInfo;
 
-		if (scalerInfo is not null) {
-			scale *= (uint)blockSize;
-			scale = Math.Clamp(scale, (uint)scalerInfo.MinScale, (uint)scalerInfo.MaxScale);
+		try {
+			var spriteRawData = rentedSpriteRaw.AsSpan(0, spriteRawData8.Length);
+			Color16.Convert(spriteRawData8, spriteRawData, spriteRawData8.Length);
 
-			// Adjust the scale value so that it is within the preferred dimensional limits
-			if (Config.Resample.Scale) {
-				int preferredMaxDimension = Config.PreferredMaxTextureDimension;
-				var originalScale = scale;
-				scale = 2;
-				for (uint s = originalScale; s > 2U; --s) {
-					var newDimensions = spriteRawExtent * s;
-					if (newDimensions.MaxOf <= preferredMaxDimension) {
-						scale = s;
-						break;
-					}
+			// Apply recolor
+			if (Config.Resample.Recolor.Enabled) {
+				float rScalar = (float)Config.Resample.Recolor.RScalar;
+				float gScalar = (float)Config.Resample.Recolor.GScalar;
+				float bScalar = (float)Config.Resample.Recolor.BScalar;
+
+				for (int i = 0; i < spriteRawData.Length; ++i) {
+					ref Color16 color = ref spriteRawData[i];
+					float r = Math.Clamp(color.R.RealF * rScalar, 0.0f, 1.0f);
+					float g = Math.Clamp(color.G.RealF * gScalar, 0.0f, 1.0f);
+					float b = Math.Clamp(color.B.RealF * bScalar, 0.0f, 1.0f);
+					color.R = Fixed16.FromReal(r);
+					color.G = Fixed16.FromReal(g);
+					color.B = Fixed16.FromReal(b);
 				}
 			}
 
-			premultiplyAlpha = premultiplyAlpha && scalerInfo.PremultiplyAlpha;
-			gammaCorrect = gammaCorrect && scalerInfo.GammaCorrect; // There is no reason to perform this pass with EPX, as EPX does not blend.
-
-			bool handlePadding = !directImage;
-
-			if (handlePadding) {
-				if (Padding.IsBlacklisted(inputBounds, input.Reference)) {
-					handlePadding = false;
-				}
+			if (Config.Resample.Filters.IsEnabled) {
+				ApplyFilters(spriteRawData);
 			}
 
-			// Apply padding to the sprite if necessary
-			if (handlePadding) {
-				spriteRawData = Padding.Apply(
-					data: spriteRawData,
-					spriteSize: spriteRawExtent,
-					scale: scale,
-					input: input,
-					forcePadding: input.IsFont || input.Reference.Format.IsCompressed(),
-					analysis: analysis,
-					padding: out padding,
-					paddedSize: out spriteRawExtent
-				);
-			}
+			Span<Color16> bitmapDataWide = spriteRawData;
 
-			scaledSize = spriteRawExtent * scale;
+			scalerInfo = Scalers.IScaler.GetScalerInfo(scalerType);
 
-			bitmapDataWide = SpanExt.Make<Color16>(scaledSize.Area);
+			if (scalerInfo is not null) {
+				scale *= (uint)blockSize;
+				scale = Math.Clamp(scale, (uint)scalerInfo.MinScale, (uint)scalerInfo.MaxScale);
 
-			try {
-				var doWrap = wrapped | input.IsWater;
-
-				if (gammaCorrect && currentGammaState == GammaState.Gamma) {
-					GammaCorrection.Linearize(spriteRawData, spriteRawExtent);
-					currentGammaState = GammaState.Linear;
-				}
-
-				if (premultiplyAlpha) {
-					PremultipliedAlpha.Reverse(spriteRawData, spriteRawExtent, fullPremultiplyAlpha);
-				}
-
-				if (Config.Resample.Deposterization.PreEnabled) {
-					spriteRawData = Deposterize.Enhance(spriteRawData, spriteRawExtent, doWrap);
-
-					if (Config.Debug.Sprite.DumpReference) {
-						Textures.DumpTexture(
-							source: spriteRawData,
-							sourceSize: spriteRawExtent,
-							adjustGamma: 2.2,
-							path: MakeDumpPath(analysis: analysis, modifiers: new[] { "reference", "deposter" })
-						);
+				// Adjust the scale value so that it is within the preferred dimensional limits
+				if (Config.Resample.Scale) {
+					int preferredMaxDimension = Config.PreferredMaxTextureDimension;
+					var originalScale = scale;
+					scale = 2;
+					for (uint s = originalScale; s > 2U; --s) {
+						var newDimensions = spriteRawExtent * s;
+						if (newDimensions.MaxOf <= preferredMaxDimension) {
+							scale = s;
+							break;
+						}
 					}
 				}
 
-				var scaler = scalerInfo.Interface;
+				premultiplyAlpha = premultiplyAlpha && scalerInfo.PremultiplyAlpha;
+				gammaCorrect = gammaCorrect && scalerInfo.GammaCorrect; // There is no reason to perform this pass with EPX, as EPX does not blend.
 
-				var scalerConfig = scaler.CreateConfig(
-					wrapped: doWrap,
-					hasAlpha: true,
-					gammaCorrected: currentGammaState == GammaState.Gamma
-				);
+				bool handlePadding = !directImage;
 
-				bitmapDataWide = scaler.Apply(
-					configuration: scalerConfig,
-					scaleMultiplier: scale,
-					sourceData: spriteRawData,
-					sourceSize: spriteRawExtent,
-					targetSize: scaledSize,
-					targetData: bitmapDataWide
-				);
-
-				if (Config.Resample.Deposterization.PostEnabled) {
-					bitmapDataWide = Deposterize.Enhance(bitmapDataWide, scaledSize, doWrap);
+				if (handlePadding) {
+					if (Padding.IsBlacklisted(inputBounds, input.Reference)) {
+						handlePadding = false;
+					}
 				}
 
-				if (Config.Resample.UseColorEnhancement) {
-					bitmapDataWide = Recolor.Enhance(bitmapDataWide, scaledSize);
+				// Apply padding to the sprite if necessary
+				if (handlePadding) {
+					spriteRawData = Padding.Apply(
+						data: spriteRawData,
+						spriteSize: spriteRawExtent,
+						scale: scale,
+						input: input,
+						forcePadding: input.IsFont || input.Reference.Format.IsCompressed(),
+						analysis: analysis,
+						padding: out padding,
+						paddedSize: out spriteRawExtent
+					);
 				}
 
-				if (premultiplyAlpha) {
-					PremultipliedAlpha.Apply(bitmapDataWide, scaledSize, fullPremultiplyAlpha);
-				}
+				scaledSize = spriteRawExtent * scale;
 
-				if (gammaCorrect && currentGammaState == GammaState.Linear) {
-					GammaCorrection.Delinearize(bitmapDataWide, scaledSize);
-					currentGammaState = GammaState.Gamma;
+				rentedBitmapWide = ArrayPool<Color16>.Shared.Rent(scaledSize.Area);
+				bitmapDataWide = rentedBitmapWide.AsSpan(0, scaledSize.Area);
+
+				try {
+					var doWrap = wrapped | input.IsWater;
+
+					if (gammaCorrect && currentGammaState == GammaState.Gamma) {
+						GammaCorrection.Linearize(spriteRawData, spriteRawExtent);
+						currentGammaState = GammaState.Linear;
+					}
+
+					if (premultiplyAlpha) {
+						PremultipliedAlpha.Reverse(spriteRawData, spriteRawExtent, fullPremultiplyAlpha);
+					}
+
+					if (Config.Resample.Deposterization.PreEnabled) {
+						spriteRawData = Deposterize.Enhance(spriteRawData, spriteRawExtent, doWrap);
+
+						if (Config.Debug.Sprite.DumpReference) {
+							Textures.DumpTexture(
+								source: spriteRawData,
+								sourceSize: spriteRawExtent,
+								adjustGamma: 2.2,
+								path: MakeDumpPath(analysis: analysis, modifiers: new[] { "reference", "deposter" })
+							);
+						}
+					}
+
+					var scaler = scalerInfo.Interface;
+
+					var scalerConfig = scaler.CreateConfig(
+						wrapped: doWrap,
+						hasAlpha: true,
+						gammaCorrected: currentGammaState == GammaState.Gamma
+					);
+
+					bitmapDataWide = scaler.Apply(
+						configuration: scalerConfig,
+						scaleMultiplier: scale,
+						sourceData: spriteRawData,
+						sourceSize: spriteRawExtent,
+						targetSize: scaledSize,
+						targetData: bitmapDataWide
+					);
+
+					if (Config.Resample.Deposterization.PostEnabled) {
+						bitmapDataWide = Deposterize.Enhance(bitmapDataWide, scaledSize, doWrap);
+					}
+
+					if (Config.Resample.UseColorEnhancement) {
+						bitmapDataWide = Recolor.Enhance(bitmapDataWide, scaledSize);
+					}
+
+					if (premultiplyAlpha) {
+						PremultipliedAlpha.Apply(bitmapDataWide, scaledSize, fullPremultiplyAlpha);
+					}
+
+					if (gammaCorrect && currentGammaState == GammaState.Linear) {
+						GammaCorrection.Delinearize(bitmapDataWide, scaledSize);
+						currentGammaState = GammaState.Gamma;
+					}
+				}
+				catch (Exception ex) {
+					ex.PrintError();
+					throw;
 				}
 			}
-			catch (Exception ex) {
-				ex.PrintError();
-				throw;
+			{
+				scale = 1;
 			}
-			//ColorSpace.ConvertLinearToSRGB(bitmapData, Texel.Ordering.ARGB);
-		}
-		{
-			scale = 1;
-		}
 
-		if (!padding.IsZero) {
-			// Trim excess padding
+			if (Config.Debug.Sprite.DumpResample) {
+				Textures.DumpTexture(
+					source: bitmapDataWide,
+					sourceSize: scaledSize,
+					path: MakeDumpPath(analysis: analysis, padding: padding, modifiers: new[] { "resample", })
+				);
+			}
 
-			// Check initial rows
-			// Check ending rows
+			{
+				var scaledSizeClamped = scaledSize.Min(Config.ClampDimension);
+				if (scaledSize != scaledSizeClamped) {
+					if (scaledSize.Width < scaledSizeClamped.Width || scaledSize.Height < scaledSizeClamped.Height) {
+						throw new Exception($"Resampled texture size {scaledSize} is smaller than expected {scaledSizeClamped}");
+					}
 
-			// Check initial columns
-			// Check ending columns
-		}
-
-		if (Config.Debug.Sprite.DumpResample) {
-			Textures.DumpTexture(
-				source: bitmapDataWide,
-				sourceSize: scaledSize,
-				//swap: (2, 1, 0, 4),
-				path: MakeDumpPath(analysis: analysis, padding: padding, modifiers: new[] { "resample", })
-			);
-		}
-
-		{
-			var scaledSizeClamped = scaledSize.Min(Config.ClampDimension);
-			if (scaledSize != scaledSizeClamped) {
-				if (scaledSize.Width < scaledSizeClamped.Width || scaledSize.Height < scaledSizeClamped.Height) {
-					throw new Exception($"Resampled texture size {scaledSize} is smaller than expected {scaledSizeClamped}");
+					Debug.Trace($"Sprite {texture.NormalizedName()} requires rescaling");
 				}
+			}
 
-				Debug.Trace($"Sprite {texture.NormalizedName()} requires rescaling");
-				// This should be incredibly rare - we very rarely need to scale back down.
-				// I don't actually have a solution for this case.
-				//scaledSizeClamped = scaledSize;
+			if (currentGammaState != initialGammaState) {
+				throw new Exception("Gamma State Mismatch");
+			}
+
+			// Narrow directly into byte[] (pinned only when low-level OpenGL construct is enabled).
+			bitmapBytes = Color8.ConvertToByteArray(bitmapDataWide, pinned: usePinnedOutput);
+		}
+		finally {
+			ArrayPool<Color16>.Shared.Return(rentedSpriteRaw);
+			if (rentedBitmapWide is not null) {
+				ArrayPool<Color16>.Shared.Return(rentedBitmapWide);
 			}
 		}
 
 		TextureFormat format = TextureFormat.Color;
-
-		if (currentGammaState != initialGammaState) {
-			throw new Exception("Gamma State Mismatch");
-		}
-
-		// Narrow
-		var bitmapData = Color8.ConvertPinned(bitmapDataWide);
-
-		/*
-		if (Config.Debug.Sprite.DumpResample) {
-			Textures.DumpTexture(
-				source: bitmapData,
-				sourceSize: scaledSize,
-				//swap: (2, 1, 0, 4),
-				path: MakeDumpPath(analysis: analysis, padding: padding, modifiers: new[] { "resample", "narrowed" })
-			);
-		}
-		*/
-
-		int beforeTexels = scaledSize.Area;
+		Span<Color8> bitmapData = MemoryMarshal.Cast<byte, Color8>(bitmapBytes.AsSpan());
 
 		Vector2I blockPadding = default;
 
-		// TODO : ref optimize
+		// Single cache-friendly row-major pass to find non-transparent bounding box.
 		if (Config.Resample.TrimExcessTransparency) {
-			// Detect transparent rows/columns
-			(Vector2I Start, Vector2I End) counts = (default, default);
+			int minX = scaledSize.X;
+			int minY = scaledSize.Y;
+			int maxX = -1;
+			int maxY = -1;
 
-			// Rows
-
-			// From Start
-			{
-				bool anyTransparent = false;
-				for (int y = 0; y < scaledSize.Y; ++y) {
-					int offset = scaledSize.X * y;
-
-					bool allTransparent = true;
-					for (int x = 0; x < scaledSize.X; ++x) {
-						if (bitmapData[offset + x].A != 0) {
-							allTransparent = false;
-							break;
-						}
-					}
-
-					if (!allTransparent) {
-						counts.Start.Y = y;
-						break;
-					}
-
-					anyTransparent = true;
-				}
-
-				if (anyTransparent && counts.Start.Y == 0) {
-					// the entire texture is somehow transparent?
-					return NewTextureResult.FromFailure(ResampleStatus.DisabledSolid);
-				}
-			}
-
-			// From End
-			{
-				bool anyTransparent = false;
-				for (int y = scaledSize.Y - 1; y >= 0; --y) {
-					int offset = scaledSize.X * y;
-
-					bool allTransparent = true;
-					for (int x = 0; x < scaledSize.X; ++x) {
-						if (bitmapData[offset + x].A != 0) {
-							allTransparent = false;
-							break;
-						}
-					}
-
-					if (!allTransparent) {
-						counts.End.Y = y;
-						break;
-					}
-
-					anyTransparent = true;
-				}
-
-				if (anyTransparent && counts.End.Y == 0) {
-					// the entire texture is somehow transparent?
-					return NewTextureResult.FromFailure(ResampleStatus.DisabledSolid);
-				}
-			}
-
-			// Columns
-
-			// From Start
-			{
-				bool anyTransparent = false;
+			for (int y = 0; y < scaledSize.Y; ++y) {
+				int rowOffset = scaledSize.X * y;
 				for (int x = 0; x < scaledSize.X; ++x) {
-					bool allTransparent = true;
-					for (int y = 0; y < scaledSize.Y; ++y) {
-						if (bitmapData[(y * scaledSize.X) + x].A != 0) {
-							allTransparent = false;
-							break;
-						}
+					if (bitmapData[rowOffset + x].A != 0) {
+						if (y < minY) minY = y;
+						if (y > maxY) maxY = y;
+						if (x < minX) minX = x;
+						if (x > maxX) maxX = x;
 					}
-
-					if (!allTransparent) {
-						counts.Start.X = x;
-						break;
-					}
-
-					anyTransparent = true;
-				}
-
-				if (anyTransparent && counts.Start.X == 0) {
-					// the entire texture is somehow transparent?
-					return NewTextureResult.FromFailure(ResampleStatus.DisabledSolid);
 				}
 			}
 
-			// From End
-			{
-				bool anyTransparent = false;
-				for (int x = scaledSize.X - 1; x >= 0; --x) {
-					bool allTransparent = true;
-					for (int y = 0; y < scaledSize.Y; ++y) {
-						if (bitmapData[(y * scaledSize.X) + x].A != 0) {
-							allTransparent = false;
-							break;
-						}
-					}
-
-					if (!allTransparent) {
-						counts.End.X = x;
-						break;
-					}
-
-					anyTransparent = true;
-				}
-
-				if (anyTransparent && counts.End.X == 0) {
-					// the entire texture is somehow transparent?
-					return NewTextureResult.FromFailure(ResampleStatus.DisabledSolid);
-				}
+			if (maxX < 0) {
+				// Entire texture is transparent.
+				return NewTextureResult.FromFailure(ResampleStatus.DisabledSolid);
 			}
 
-			if (!counts.Start.IsZero || !counts.End.IsZero) {
-				if (counts.End.X == 0) {
-					counts.End.X = scaledSize.X;
-				}
-				else /*if ((scaledSize.X - counts.Start.X - (scaledSize.X - counts.End.X)) % 4 != 0)*/ {
-					counts.End.X++;
-				}
-				if (counts.End.Y == 0) {
-					counts.End.Y = scaledSize.Y;
-				}
-				else /*if ((scaledSize.Y - counts.Start.Y - (scaledSize.Y - counts.End.Y)) % 4 != 0)*/ {
-					counts.End.Y++;
-				}
+			int endX = maxX + 1;
+			int endY = maxY + 1;
 
-				/*
-				if (counts.Start.X != 0) {
-					counts.Start.X--;
-				}
+			if (minX != 0 || minY != 0 || endX != scaledSize.X || endY != scaledSize.Y) {
+				padding.X -= new Vector2F(minX, 0);
+				padding.Y -= new Vector2F(minY, 0);
+				padding.X.Y += -(scaledSize.X - endX);
+				padding.Y.Y += -(scaledSize.Y - endY);
 
-				if (counts.Start.Y != 0) {
-					counts.Start.Y--;
-				}
-				*/
-
-				Vector2F xPadding = (counts.Start.X, 0);
-				Vector2F yPadding = (counts.Start.Y, 0);
-
-				padding.X -= xPadding;
-				padding.Y -= yPadding;
-
-				//blockPadding.X = -(scaledSize.X - counts.End.X);
-				//blockPadding.Y = -(scaledSize.Y - counts.End.Y);
-
-				padding.X.Y += -(scaledSize.X - counts.End.X);
-				padding.Y.Y += -(scaledSize.Y - counts.End.Y);
-
-				if (counts.Start.X == 0 && counts.End.X == scaledSize.X) {
-					// If we're only reducing it in height, that makes this far simpler.
-					int offset = counts.Start.Y * scaledSize.X;
-					int extent = (counts.End.Y - counts.Start.Y) * scaledSize.X;
+				if (minX == 0 && endX == scaledSize.X) {
+					int offset = minY * scaledSize.X;
+					int extent = (endY - minY) * scaledSize.X;
 					bitmapData.Slice(offset, extent).CopyTo(bitmapData.Slice(0, extent));
 					bitmapData = bitmapData.Slice(0, extent);
-					scaledSize -= (0, counts.Start.Y + (scaledSize.Y - counts.End.Y));
+					scaledSize -= (0, minY + (scaledSize.Y - endY));
 				}
 				else {
-					// Source and target technically overlap, but there's no contention because we never read somewhere we wrote to. We are always at the same point or ahead.
-					int targetWidth = counts.End.X - counts.Start.X;
-					int targetHeight = counts.End.Y - counts.Start.Y;
-
+					int targetWidth = endX - minX;
+					int targetHeight = endY - minY;
 					int sourceStride = scaledSize.X;
 					int targetStride = targetWidth;
-
-					int sourceOffset = (counts.Start.Y * sourceStride) + counts.Start.X;
+					int sourceOffset = (minY * sourceStride) + minX;
 					int targetOffset = 0;
 
 					for (int y = 0; y < targetHeight; ++y) {
@@ -713,20 +581,20 @@ internal sealed class Resampler {
 					}
 
 					bitmapData = bitmapData.Slice(0, targetWidth * targetHeight);
-					scaledSize -= (counts.Start.X + (scaledSize.X - counts.End.X), counts.Start.Y + (scaledSize.Y - counts.End.Y));
+					scaledSize -= (minX + (scaledSize.X - endX), minY + (scaledSize.Y - endY));
 				}
 			}
 		}
 
-		int afterTexels = scaledSize.Area;
-
-		var resultData = bitmapData.AsBytes();
+		resultByteLength = bitmapData.Length * sizeof(Color8);
+		ReadOnlyPinnedSpan<byte> resultPinnedData = usePinnedOutput
+			? ReadOnlyPinnedSpan<byte>.FromInternal(bitmapBytes, bitmapBytes.AsSpan(0, resultByteLength))
+			: default;
+		PinnedSpan<byte> encodedData = default;
+		byte[]? resultByteArray = bitmapBytes;
 
 		// TODO : For some reason, block compression gives incorrect results with EPX. I need to investigate this at some point.
 		if (Config.Resample.BlockCompression.Enabled && scaledSize.MinOf >= 4 && (scalerInfo?.BlockCompress ?? true)) {
-			// TODO : We can technically allocate the block padding before the scaling phase, and pass it a stride
-			// so it will just ignore the padding areas. That would be more efficient than this.
-
 			// Check for special cases
 			bool hasAlpha = true;
 			bool isPunchThroughAlpha = false;
@@ -758,7 +626,6 @@ internal sealed class Resampler {
 				hasG = green[0] != bitmapData.Length;
 				hasB = blue[0] != bitmapData.Length;
 
-				//Debug.Warning($"Punch-through Alpha: {intData.Length}");
 				isPunchThroughAlpha = isMasky = alpha[0] + alpha[maxShades - 1] == bitmapData.Length;
 				hasAlpha = alpha[maxShades - 1] != bitmapData.Length;
 
@@ -811,20 +678,9 @@ internal sealed class Resampler {
 				uncompressedBitmapData = spanDst;
 				blockPadding += blockPaddedSize - scaledSize;
 				scaledSize = blockPaddedSize;
-
-				/*
-				if (Config.Debug.Sprite.DumpResample) {
-					Textures.DumpTexture(
-						source: uncompressedBitmapData,
-						sourceSize: blockPaddedSize,
-						// swap: (2, 1, 0, 4),
-						path: MakeDumpPath(analysis: analysis, padding: padding, modifiers: new[] { "resample", "blockpadded" })
-					);
-				}
-				*/
 			}
 
-			if (!TextureEncode.Encode(
+			if (TextureEncode.Encode(
 					data: uncompressedBitmapData,
 #pragma warning disable CS9091
 					format: ref format,
@@ -836,20 +692,23 @@ internal sealed class Resampler {
 					hasR: hasR,
 					hasG: hasG,
 					hasB: hasB,
-					result: out resultData
+					result: out encodedData
 				)) {
-				resultData = bitmapData.AsBytes();
+				resultPinnedData = encodedData;
+				resultByteArray = null;
+				resultByteLength = encodedData.Length;
+			}
+			else {
 				blockPadding = originalBlockPadding;
 				scaledSize = originalScaledSizeClamped;
 			}
 		}
 
-		int afterAfterTexels = scaledSize.Area;
-		int compressedSize = resultData.Length;
-
 		return new() {
 			Status = ResampleStatus.Success,
-			Data = resultData,
+			Data = resultPinnedData,
+			DataArray = resultByteArray,
+			DataLength = resultByteLength,
 			Wrapped = wrapped,
 			Scale = scale,
 			Size = scaledSize,
@@ -926,7 +785,8 @@ internal sealed class Resampler {
 			var cachePath = FileCache.GetPath($"{hashString}.cache");
 
 			ReadOnlyPinnedSpan<byte> pinnedBitmapData = default;
-			ReadOnlySpan<byte> bitmapData;
+			byte[]? bitmapDataArray = null;
+			int bitmapDataLength = 0;
 			try {
 				if (FileCache.Fetch(
 					path: cachePath,
@@ -938,8 +798,8 @@ internal sealed class Resampler {
 					blockPadding: out spriteInstance.BlockPadding,
 					scalerInfo: out spriteInstance.ScalerInfo,
 					gradient: out bool gradient,
-					data: out bitmapData
-				)) {
+					data: out var cachedBytes
+				) && cachedBytes is { Length: > 0 }) {
 					scale = fetchScale;
 
 					var referenceScaler = input.Reference.Meta().Type switch {
@@ -948,25 +808,30 @@ internal sealed class Resampler {
 						_ => gradient ? input.ScalerGradient : input.Scaler
 					};
 					if (spriteInstance.ScalerInfo?.Scaler != referenceScaler) {
-						bitmapData = null;
+						bitmapDataArray = null;
+						bitmapDataLength = 0;
 						ModDiagnostics.RecordDiskCacheMiss();
 					}
 					else {
+						bitmapDataArray = cachedBytes;
+						bitmapDataLength = cachedBytes.Length;
 						ModDiagnostics.RecordDiskCacheHit();
 					}
 				}
 				else {
-					bitmapData = null;
+					bitmapDataArray = null;
+					bitmapDataLength = 0;
 					ModDiagnostics.RecordDiskCacheMiss();
 				}
 			}
 			catch (Exception ex) {
 				ex.PrintWarning();
 				ModDiagnostics.RecordDiskCacheError();
-				bitmapData = null;
+				bitmapDataArray = null;
+				bitmapDataLength = 0;
 			}
 
-			if (bitmapData.IsEmpty) {
+			if (bitmapDataLength == 0) {
 				bool isGradient = false;
 
 				try {
@@ -978,7 +843,9 @@ internal sealed class Resampler {
 						wrapped: wrapped,
 						scale: scale
 					);
-					bitmapData = pinnedBitmapData = newTextureResult.Data;
+					pinnedBitmapData = newTextureResult.Data;
+					bitmapDataArray = newTextureResult.DataArray;
+					bitmapDataLength = newTextureResult.DataLength;
 					wrapped = newTextureResult.Wrapped;
 					scale = newTextureResult.Scale;
 					newSize = newTextureResult.Size;
@@ -999,18 +866,35 @@ internal sealed class Resampler {
 				}
 
 				try {
-					FileCache.Save(
-						path: cachePath,
-						scale: scale,
-						size: newSize,
-						format: spriteFormat,
-						wrapped: wrapped,
-						padding: spriteInstance.Padding,
-						blockPadding: spriteInstance.BlockPadding,
-						scalerInfo: spriteInstance.ScalerInfo,
-						gradient: isGradient,
-						data: pinnedBitmapData
-					);
+					if (bitmapDataArray is not null) {
+						FileCache.Save(
+							path: cachePath,
+							scale: scale,
+							size: newSize,
+							format: spriteFormat,
+							wrapped: wrapped,
+							padding: spriteInstance.Padding,
+							blockPadding: spriteInstance.BlockPadding,
+							scalerInfo: spriteInstance.ScalerInfo,
+							gradient: isGradient,
+							data: bitmapDataArray,
+							dataLength: bitmapDataLength
+						);
+					}
+					else if (!pinnedBitmapData.IsEmpty) {
+						FileCache.Save(
+							path: cachePath,
+							scale: scale,
+							size: newSize,
+							format: spriteFormat,
+							wrapped: wrapped,
+							padding: spriteInstance.Padding,
+							blockPadding: spriteInstance.BlockPadding,
+							scalerInfo: spriteInstance.ScalerInfo,
+							gradient: isGradient,
+							data: pinnedBitmapData
+						);
+					}
 				}
 				catch {
 					// ignored
@@ -1020,30 +904,36 @@ internal sealed class Resampler {
 			spriteInstance.UnpaddedSize = newSize - (spriteInstance.Padding.Sum + spriteInstance.BlockPadding);
 			spriteInstance.InnerRatio = (Vector2F)newSize / (Vector2F)spriteInstance.UnpaddedSize;
 
-			static ManagedTexture2D? CreateTexture(SpriteInfo input, ManagedSpriteInstance spriteInstance, Vector2I newSize, TextureFormat spriteFormat, ReadOnlyPinnedSpan<byte>.FixedSpan data) {
+			static ManagedTexture2D? CreateTextureFixed(SpriteInfo input, ManagedSpriteInstance spriteInstance, Vector2I newSize, TextureFormat spriteFormat, ReadOnlyPinnedSpan<byte>.FixedSpan data) {
 				if (input.Reference.GraphicsDevice.IsDisposed) {
 					return null;
 				}
-				//var newTexture2 = GL.GLTexture.CreateTexture2D(newSize, false, spriteFormat);
-				var newTexture = new ManagedTexture2D(
+				return new ManagedTexture2D(
 					data: data,
 					instance: spriteInstance,
 					reference: input.Reference,
 					dimensions: newSize,
 					format: spriteFormat
 				);
+			}
 
-				return newTexture;
+			static ManagedTexture2D? CreateTextureArray(SpriteInfo input, ManagedSpriteInstance spriteInstance, Vector2I newSize, TextureFormat spriteFormat, byte[] data, int dataLength) {
+				if (input.Reference.GraphicsDevice.IsDisposed) {
+					return null;
+				}
+				return new ManagedTexture2D(
+					data: data,
+					dataLength: dataLength,
+					instance: spriteInstance,
+					reference: input.Reference,
+					dimensions: newSize,
+					format: spriteFormat
+				);
 			}
 
 			var isAsync = Config.AsyncScaling.Enabled && async;
 			if (!isAsync || Config.AsyncScaling.ForceSynchronousStores || DrawState.ForceSynchronous) {
 				var reference = input.Reference;
-
-				byte[]? bitmapDataArray = null;
-				if (pinnedBitmapData.IsEmpty) {
-					bitmapDataArray = bitmapData.ToArray();
-				}
 
 				static void SyncCallFixed(
 					SpriteInfo input,
@@ -1053,15 +943,12 @@ internal sealed class Resampler {
 					ManagedSpriteInstance spriteInstance,
 					ReadOnlyPinnedSpan<byte>.FixedSpan data
 				) {
-					if (reference.IsDisposed) {
-						return;
-					}
-					if (spriteInstance.IsDisposed) {
+					if (reference.IsDisposed || spriteInstance.IsDisposed) {
 						return;
 					}
 					ManagedTexture2D? newTexture = null;
 					try {
-						newTexture = CreateTexture(input, spriteInstance, newSize, spriteFormat, data);
+						newTexture = CreateTextureFixed(input, spriteInstance, newSize, spriteFormat, data);
 						spriteInstance.Texture = newTexture;
 						spriteInstance.Finish();
 					}
@@ -1078,35 +965,40 @@ internal sealed class Resampler {
 					TextureFormat spriteFormat,
 					Texture2D reference,
 					ManagedSpriteInstance spriteInstance,
-					byte[] array
+					byte[] array,
+					int dataLength
 				) {
-					if (reference.IsDisposed) {
+					if (reference.IsDisposed || spriteInstance.IsDisposed) {
 						return;
 					}
-					if (spriteInstance.IsDisposed) {
-						return;
+					ManagedTexture2D? newTexture = null;
+					try {
+						newTexture = CreateTextureArray(input, spriteInstance, newSize, spriteFormat, array, dataLength);
+						spriteInstance.Texture = newTexture;
+						spriteInstance.Finish();
 					}
-
-					unsafe {
-						fixed (byte* ptr = array) {
-							var pinnedSpan = new ReadOnlyPinnedSpan<byte>(array, ptr, array.Length);
-							SyncCallFixed(input, newSize, spriteFormat, reference, spriteInstance, pinnedSpan.Fixed);
-						}
+					catch (Exception ex) {
+						ex.PrintError();
+						newTexture?.Dispose();
+						spriteInstance.Dispose();
 					}
 				}
 
-				if (bitmapDataArray is null) {
+				var actionName = input.Meta.CachedNormalizedName;
+				if (!pinnedBitmapData.IsEmpty) {
 					var fixedData = pinnedBitmapData.Fixed;
 					spriteInstance.DeferredTask.SetTarget(SynchronizedTaskScheduler.Instance.QueueDeferred(
 						() => SyncCallFixed(input, newSize, spriteFormat, reference, spriteInstance, fixedData),
-						new(input.Reference.NormalizedName(), bitmapData.Length, new(reference), input.Bounds),
+						new(actionName, bitmapDataLength, new(reference), input.Bounds),
 						priority: input.IsAnimated ? SynchronizedTaskScheduler.Priority.High : SynchronizedTaskScheduler.Priority.Normal
 					)!);
 				}
-				else {
+				else if (bitmapDataArray is not null) {
+					var arrayCopyRef = bitmapDataArray;
+					var lengthCopy = bitmapDataLength;
 					spriteInstance.DeferredTask.SetTarget(SynchronizedTaskScheduler.Instance.QueueDeferred(
-						() => SyncCallArray(input, newSize, spriteFormat, reference, spriteInstance, bitmapDataArray),
-						new(input.Reference.NormalizedName(), bitmapData.Length, new(reference), input.Bounds),
+						() => SyncCallArray(input, newSize, spriteFormat, reference, spriteInstance, arrayCopyRef, lengthCopy),
+						new(actionName, lengthCopy, new(reference), input.Bounds),
 						priority: input.IsAnimated ? SynchronizedTaskScheduler.Priority.High : SynchronizedTaskScheduler.Priority.Normal
 					)!);
 				}
@@ -1115,18 +1007,11 @@ internal sealed class Resampler {
 			else {
 				ManagedTexture2D? newTexture = null;
 				try {
-					// TODO : this is very inefficient
-					if (pinnedBitmapData.IsEmpty) {
-						var asArray = bitmapData.ToArray();
-						unsafe {
-							fixed (byte* ptr = asArray) {
-								var pinnedSpan = new ReadOnlyPinnedSpan<byte>(asArray, ptr, asArray.Length);
-								newTexture = CreateTexture(input, spriteInstance, newSize, spriteFormat, pinnedSpan.Fixed);
-							}
-						}
+					if (!pinnedBitmapData.IsEmpty) {
+						newTexture = CreateTextureFixed(input, spriteInstance, newSize, spriteFormat, pinnedBitmapData.Fixed);
 					}
-					else {
-						newTexture = CreateTexture(input, spriteInstance, newSize, spriteFormat, pinnedBitmapData.Fixed);
+					else if (bitmapDataArray is not null) {
+						newTexture = CreateTextureArray(input, spriteInstance, newSize, spriteFormat, bitmapDataArray, bitmapDataLength);
 					}
 
 					if (!isAsync) {

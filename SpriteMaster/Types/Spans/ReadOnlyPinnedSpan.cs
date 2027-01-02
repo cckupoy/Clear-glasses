@@ -1,4 +1,4 @@
-﻿using SpriteMaster.Extensions;
+using SpriteMaster.Extensions;
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -288,7 +288,22 @@ internal readonly ref struct ReadOnlyPinnedSpan<T> where T : unmanaged {
 
 		internal ReadOnlyPinnedSpan<T> AsSpan => new(ReferenceObject, Pointer, Length);
 
-		internal T[] Array => (ReferenceObject as T[]) ?? AsSpan.ToArray();
+		internal bool TryGetBackingArray([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out T[]? array) {
+			if (
+				ReferenceObject is T[] typed &&
+				typed.Length >= Length &&
+				Length > 0 &&
+				Pointer is not null &&
+				Unsafe.AreSame(ref MemoryMarshal.GetArrayDataReference(typed), ref Unsafe.AsRef<T>(Pointer))
+			) {
+				array = typed;
+				return true;
+			}
+			array = null;
+			return false;
+		}
+
+		internal T[] Array => (TryGetBackingArray(out var exact) && exact.Length == Length) ? exact : AsSpan.ToArray();
 	}
 
 	internal FixedSpan Fixed => new(this);

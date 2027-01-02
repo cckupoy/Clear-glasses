@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using System;
 using System.Diagnostics.CodeAnalysis;
 
@@ -105,6 +105,11 @@ internal interface IObjectCache<TKey, TValue> :
 	/// Removes all elements from the cache.
 	/// </summary>
 	void Clear();
+
+	/// <summary>
+	/// Updates the maximum byte capacity of the cache and triggers trimming if exceeded.
+	/// </summary>
+	void SetMaxSize(long maxSize);
 
 	/// <summary>
 	/// Removes all elements from the cache, and returns the number and size removed.

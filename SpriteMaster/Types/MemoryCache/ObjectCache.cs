@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using CommunityToolkit.HighPerformance;
 using SpriteMaster.Extensions;
 using System;
@@ -568,9 +568,16 @@ internal class ObjectCache<TKey, TValue> : AbstractObjectCache<TKey, TValue>
 			}
 			else {
 				TrimToSize(purgeTo);
-				long purged = Math.Max(0L, TotalSize - startSize);
+				long purged = Math.Max(0L, startSize - TotalSize);
 				return (ulong)purged;
 			}
+		}
+	}
+
+	public override void SetMaxSize(long maxSize) {
+		base.SetMaxSize(maxSize);
+		if (!Disposed && Interlocked.Read(ref CurrentSize) > Interlocked.Read(ref MaxSize)) {
+			TrimEvent.Set();
 		}
 	}
 }

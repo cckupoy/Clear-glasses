@@ -143,9 +143,9 @@
 		<InternalsAssemblyUseEmptyMethodBodies>false</InternalsAssemblyUseEmptyMethodBodies>
 		<TargetFramework Condition="'$(BuildAndroid)' != 'true'">net6.0</TargetFramework>
 		<TargetFramework Condition="'$(BuildAndroid)' == 'true'">net9.0</TargetFramework>
-		<Version>2.1.0</Version>
-		<AssemblyVersion>2.1.0.0</AssemblyVersion>
-		<FileVersion>2.1.0.0</FileVersion>
+		<Version>2.2.0</Version>
+		<AssemblyVersion>2.2.0.0</AssemblyVersion>
+		<FileVersion>2.2.0.0</FileVersion>
 		<Product>CrystalGlass</Product>
 		<Authors>AetherWorks</Authors>
 		<Company>AetherWorks</Company>

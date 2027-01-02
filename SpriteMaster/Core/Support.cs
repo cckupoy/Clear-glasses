@@ -1,4 +1,4 @@
-﻿using SpriteMaster.Configuration;
+using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
 using SpriteMaster.Metadata;
 using SpriteMaster.Types;
@@ -24,40 +24,38 @@ internal static partial class OnDrawImpl {
 		return !sourceBounds.Degenerate;
 	}
 
-	// Odds are high that we will run into the same textures/sprites being drawn one after another.
-	// Thus, if we cache the last one, we will more-often-than-not likely be able to avoid a lot of work.
-	private static readonly CachedDrawParams LastDrawParams = new();
+	// Odds are high that we will run into a small working set of textures/sprites being drawn repeatedly
+	// (interleaved tiles, crops, shadows, UI). A small thread-local MRU cache eliminates per-draw lock contention
+	// and avoids repeated SpriteMap lookups for interleaved draw calls.
+	private const int DrawCacheCapacity = 8;
+	private static long DrawCacheGeneration = 0;
 
-	private sealed class CachedDrawParams {
-		private readonly ComparableWeakReference<XTexture2D?> WeakReference = new(null!);
-		private readonly WeakReference<ManagedSpriteInstance?> WeakInstance = new(null!);
+	[ThreadStatic]
+	private static DrawCacheState? ThreadDrawCache;
 
-		internal ManagedSpriteInstance? Instance {
-			get => WeakInstance.TryGetTarget(out var target) ? target : null;
-			set => WeakInstance.SetTarget(value);
-		}
+	private struct CachedDrawEntry {
+		internal XTexture2D? Reference;
+		internal ManagedSpriteInstance? Instance;
+		internal uint ExpectedScale;
+		internal Bounds Source;
+		internal Bounds UpdatedSource;
+		internal bool Valid;
+	}
 
-		internal XTexture2D? Reference {
-			get => WeakReference.Target;
-			set => WeakReference.Target = value;
-		}
-		internal uint ExpectedScale = 0;
-		internal Bounds? Source = null;
-		internal Bounds UpdatedSource = default;
+	private sealed class DrawCacheState {
+		internal readonly CachedDrawEntry[] Entries = new CachedDrawEntry[DrawCacheCapacity];
+		internal long Generation = -1;
+		internal int NextSlot = 0;
 
-		internal void Reset() {
-			WeakReference.SetTarget(null);
-			ExpectedScale = 0;
-			Source = null;
-			UpdatedSource = default;
+		internal void Reset(long generation) {
+			Array.Clear(Entries, 0, Entries.Length);
+			NextSlot = 0;
+			Generation = generation;
 		}
 	}
 
 	internal static void ResetLastDrawCache() {
-		var lastDrawParams = LastDrawParams;
-		lock (lastDrawParams) {
-			lastDrawParams.Reset();
-		}
+		System.Threading.Interlocked.Increment(ref DrawCacheGeneration);
 	}
 
 	private static bool FetchScaledTexture(
@@ -72,42 +70,59 @@ internal static partial class OnDrawImpl {
 			return false;
 		}
 
-		var lastDrawParams = LastDrawParams;
+		var cache = ThreadDrawCache ??= new DrawCacheState();
+		long currentGen = System.Threading.Volatile.Read(ref DrawCacheGeneration);
+		if (cache.Generation != currentGen) {
+			cache.Reset(currentGen);
+		}
 
-		lock (lastDrawParams) {
+		var entries = cache.Entries;
+		for (int i = 0; i < DrawCacheCapacity; ++i) {
+			ref var entry = ref entries[i];
 			if (
-				lastDrawParams.Instance is { } lastDrawInstance &&
-				lastDrawInstance.IsReady && !lastDrawInstance.IsDisposed && !lastDrawInstance.Suspended &&
-				lastDrawParams.Reference == reference &&
-				lastDrawParams.ExpectedScale == expectedScale &&
-				lastDrawParams.Source == source
+				entry.Valid &&
+				ReferenceEquals(entry.Reference, reference) &&
+				entry.ExpectedScale == expectedScale &&
+				entry.Source == source
 			) {
-				source = lastDrawParams.UpdatedSource;
-				spriteInstance = lastDrawInstance;
-				return true;
-			}
-
-			var originalSource = source;
-			var invert = source.Invert;
-			spriteInstance = reference.FetchScaledTexture(
-				expectedScale: expectedScale,
-				source: ref source,
-				allowCache: out bool allowCache,
-				create: create
-			);
-			source.Invert = invert;
-
-			if (spriteInstance is not null) {
-				if (allowCache) {
-					lastDrawParams.Reference = reference;
-					lastDrawParams.ExpectedScale = expectedScale;
-					lastDrawParams.Source = originalSource;
-					lastDrawParams.UpdatedSource = source;
-					lastDrawParams.Instance = spriteInstance;
+				var cachedInstance = entry.Instance;
+				if (cachedInstance is not null && cachedInstance.IsReady && !cachedInstance.IsDisposed && !cachedInstance.Suspended) {
+					source = entry.UpdatedSource;
+					spriteInstance = cachedInstance;
+					return true;
 				}
-
-				return true;
+				entry.Valid = false;
+				entry.Reference = null;
+				entry.Instance = null;
+				break;
 			}
+		}
+
+		var originalSource = source;
+		var invert = source.Invert;
+		spriteInstance = reference.FetchScaledTexture(
+			expectedScale: expectedScale,
+			source: ref source,
+			allowCache: out bool allowCache,
+			create: create
+		);
+		source.Invert = invert;
+
+		if (spriteInstance is not null) {
+			if (allowCache) {
+				int slot = cache.NextSlot;
+				cache.NextSlot = (slot + 1) & (DrawCacheCapacity - 1);
+				entries[slot] = new CachedDrawEntry {
+					Reference = reference,
+					Instance = spriteInstance,
+					ExpectedScale = expectedScale,
+					Source = originalSource,
+					UpdatedSource = source,
+					Valid = true
+				};
+			}
+
+			return true;
 		}
 
 		return false;

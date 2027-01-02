@@ -1,4 +1,4 @@
-﻿#define WITH_SPRITE_REFERENCE_SET
+#define WITH_SPRITE_REFERENCE_SET
 
 using LinqFasterer;
 using SpriteMaster.Configuration;
@@ -115,53 +115,67 @@ internal static class SpriteMap {
 		var meta = texture.Meta();
 		var spriteTable = meta.GetSpriteInstanceTable();
 
-		DefaultPooledObject<List<ManagedSpriteInstance>>? instanceDisposeList = null;
+		bool needsMismatchRemoval = false;
+		bool needsDisposedCleanup = false;
+		ManagedSpriteInstance? mismatchedInstance = null;
 
-		try {
-			using (meta.Lock.ReadWrite) {
-				if (spriteTable.TryGetValue(rectangleHash, out var spriteInstance)) {
-					if (!texture.NormalizedName().Equals(spriteInstance.NormalizedName())) {
-						Debug.Message($"Applying fix for detected cache mismatch: Expected \"{texture.Name}\" but got \"{spriteInstance.Name}\"");
-						meta.RemoveFromSpriteInstanceTable(rectangleHash, true, out _);
-						result = null;
-						return false;
-					}
-					if (spriteInstance.Texture?.IsDisposed == true) {
-						instanceDisposeList = ObjectPoolExt.Take<List<ManagedSpriteInstance>>(list => list.Clear());
-						using var removeListValue = ObjectPoolExt.Take<List<ulong>>(list => list.Clear());
-						var removeList = removeListValue.Value;
-
-						using (meta.Lock.Write) {
-							foreach (var skv in spriteTable) {
-								if (skv.Value.Texture?.IsDisposed ?? false) {
-									removeList.Add(skv.Key);
-								}
-							}
-
-							foreach (var key in removeList) {
-								meta.RemoveFromSpriteInstanceTable(key, dispose: false, out var instance);
-								if (instance is not null) {
-									instanceDisposeList.Value.Value.Add(instance);
-								}
-							}
-						}
-					}
-					else {
-						result = spriteInstance;
-						return true;
-					}
+		using (meta.Lock.Read) {
+			if (spriteTable.TryGetValue(rectangleHash, out var spriteInstance)) {
+				if (!string.Equals(meta.CachedNormalizedName, spriteInstance.Name, System.StringComparison.Ordinal)) {
+					needsMismatchRemoval = true;
+					mismatchedInstance = spriteInstance;
+				}
+				else if (spriteInstance.Texture?.IsDisposed == true) {
+					needsDisposedCleanup = true;
+				}
+				else {
+					result = spriteInstance;
+					return true;
 				}
 			}
+			else {
+				result = null;
+				return false;
+			}
+		}
 
-			if (instanceDisposeList is {} disposeList) {
-				foreach (var instance in disposeList.Value) {
+		if (needsMismatchRemoval) {
+			Debug.Message($"Applying fix for detected cache mismatch: Expected \"{texture.Name}\" but got \"{mismatchedInstance?.Name}\"");
+			meta.RemoveFromSpriteInstanceTable(rectangleHash, true, out _);
+			result = null;
+			return false;
+		}
+
+		if (needsDisposedCleanup) {
+			DefaultPooledObject<List<ManagedSpriteInstance>>? instanceDisposeList = null;
+			try {
+				instanceDisposeList = ObjectPoolExt.Take<List<ManagedSpriteInstance>>(list => list.Clear());
+				using var removeListValue = ObjectPoolExt.Take<List<ulong>>(list => list.Clear());
+				var removeList = removeListValue.Value;
+
+				using (meta.Lock.Write) {
+					foreach (var skv in spriteTable) {
+						if (skv.Value.Texture?.IsDisposed ?? false) {
+							removeList.Add(skv.Key);
+						}
+					}
+
+					foreach (var key in removeList) {
+						meta.RemoveFromSpriteInstanceTable(key, dispose: false, out var instance);
+						if (instance is not null) {
+							instanceDisposeList.Value.Value.Add(instance);
+						}
+					}
+				}
+
+				foreach (var instance in instanceDisposeList.Value.Value) {
 					instance.Dispose();
 				}
 			}
-		}
-		finally {
-			if (instanceDisposeList is {} disposeList) {
-				using var disposeListDispose = disposeList;
+			finally {
+				if (instanceDisposeList is { } disposeList) {
+					using var disposeListDispose = disposeList;
+				}
 			}
 		}
 

@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using SpriteMaster.Extensions;
 using SpriteMaster.Extensions.Reflection;
 using SpriteMaster.Types.Interlocking;
@@ -18,8 +18,8 @@ internal abstract class AbstractObjectCache<TKey, TValue> :
 	protected readonly RemovalCallbackDelegate<TKey, TValue>? RemovalCallback = null;
 
 	public string Name { get; }
-	protected readonly long MaxSize;
-	protected readonly long MaxSizeHysteresis;
+	protected long MaxSize;
+	protected long MaxSizeHysteresis;
 	protected long CurrentSize = 0L;
 
 	protected readonly object PurgingLock = new();
@@ -58,6 +58,12 @@ internal abstract class AbstractObjectCache<TKey, TValue> :
 		RemovalCallback = removalAction;
 		MaxSize = maxSize;
 		MaxSizeHysteresis = (maxSize >> 2) + (maxSize >> 1);
+	}
+
+	public virtual void SetMaxSize(long maxSize) {
+		maxSize = Math.Max(0L, maxSize);
+		Interlocked.Exchange(ref MaxSize, maxSize);
+		Interlocked.Exchange(ref MaxSizeHysteresis, (maxSize >> 2) + (maxSize >> 1));
 	}
 
 	[Pure]

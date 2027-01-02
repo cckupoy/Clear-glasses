@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Extensions;
 using SpriteMaster.Harmonize.Patches;
 using SpriteMaster.Metadata;
@@ -31,13 +31,12 @@ internal sealed class ManagedTexture2D : InternalTexture2D {
 			});
 	}
 
-	internal ManagedTexture2D(
-		ReadOnlyPinnedSpan<byte>.FixedSpan data,
+	private ManagedTexture2D(
 		ManagedSpriteInstance instance,
 		XTexture2D reference,
 		Vector2I dimensions,
 		SurfaceFormat format,
-		string? name = null
+		string? name
 	) : base(
 		graphicsDevice: reference.GraphicsDevice.IsDisposed ? DrawState.Device : reference.GraphicsDevice,
 		width: dimensions.Width,
@@ -48,11 +47,6 @@ internal sealed class ManagedTexture2D : InternalTexture2D {
 		shared: UseShared,
 		arraySize: 1
 	) {
-		if (PTexture2D.PlatformConstruct is not null && !GL.Texture2DExt.Construct(this, data, dimensions, UseMips, format, SurfaceType.Texture, UseShared)) {
-			PTexture2D.PlatformConstruct(this, dimensions.X, dimensions.Y, UseMips, format, SurfaceType.Texture, UseShared);
-			SetData(data.Array);
-		}
-
 		Name = name ?? $"{reference.NormalizedName()} [internal managed <{format}>]";
 
 		Reference = reference.MakeWeak();
@@ -67,6 +61,75 @@ internal sealed class ManagedTexture2D : InternalTexture2D {
 		if (Configuration.Config.Garbage.ShouldCollectAccountOwnedTextures) {
 			Garbage.MarkOwned(format, dimensions.Area);
 			Marked = true;
+		}
+	}
+
+	internal ManagedTexture2D(
+		ReadOnlyPinnedSpan<byte>.FixedSpan data,
+		ManagedSpriteInstance instance,
+		XTexture2D reference,
+		Vector2I dimensions,
+		SurfaceFormat format,
+		string? name = null
+	) : this(instance, reference, dimensions, format, name) {
+		if (PTexture2D.PlatformConstruct is not null) {
+			if (!GL.Texture2DExt.Construct(this, data, dimensions, UseMips, format, SurfaceType.Texture, UseShared)) {
+				PTexture2D.PlatformConstruct(this, dimensions.X, dimensions.Y, UseMips, format, SurfaceType.Texture, UseShared);
+				UploadData(data);
+			}
+		}
+		else {
+			UploadData(data);
+		}
+	}
+
+	internal ManagedTexture2D(
+		byte[] data,
+		int dataLength,
+		ManagedSpriteInstance instance,
+		XTexture2D reference,
+		Vector2I dimensions,
+		SurfaceFormat format,
+		string? name = null
+	) : this(instance, reference, dimensions, format, name) {
+		bool constructed = false;
+		if (PTexture2D.PlatformConstruct is not null) {
+			if (Configuration.Config.Extras.OpenGL.Enabled) {
+				unsafe {
+					fixed (byte* ptr = data) {
+						var pinnedSpan = new ReadOnlyPinnedSpan<byte>(data, ptr, dataLength);
+						constructed = GL.Texture2DExt.Construct(this, pinnedSpan.Fixed, dimensions, UseMips, format, SurfaceType.Texture, UseShared);
+					}
+				}
+			}
+
+			if (!constructed) {
+				PTexture2D.PlatformConstruct(this, dimensions.X, dimensions.Y, UseMips, format, SurfaceType.Texture, UseShared);
+				UploadArray(data, dataLength);
+			}
+		}
+		else {
+			UploadArray(data, dataLength);
+		}
+	}
+
+	[MethodImpl(Runtime.MethodImpl.Inline)]
+	private void UploadData(ReadOnlyPinnedSpan<byte>.FixedSpan data) {
+		if (data.TryGetBackingArray(out var backingArray)) {
+			UploadArray(backingArray, data.Length);
+		}
+		else {
+			SetData(data.Array);
+		}
+	}
+
+	[MethodImpl(Runtime.MethodImpl.Inline)]
+	private void UploadArray(byte[] data, int dataLength) {
+		if (dataLength == data.Length) {
+			SetData(data);
+		}
+		else {
+			SetData(0, null, data, 0, dataLength);
 		}
 	}
 

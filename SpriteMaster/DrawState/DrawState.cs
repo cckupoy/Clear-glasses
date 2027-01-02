@@ -312,12 +312,13 @@ internal static partial class DrawState {
 		CheckStates();
 
 		var device = @this.GraphicsDevice;
+		if (device.RenderTargetCount == 0) {
+			ForceSynchronous = false;
+			return;
+		}
+
 		var renderTargets = device.GetRenderTargets();
 		var renderTarget = renderTargets.Length != 0 ? renderTargets[0].RenderTarget : null;
-
-		//if (renderTarget is RenderTarget2D target && target.RenderTargetUsage != RenderTargetUsage.DiscardContents) {
-		//	Debug.Warning("Non-Discarding RTT");
-		//}
 
 		// If we're drawing to the system target or to the game's front buffer or ui buffer, we do not want to be in synchronized mode.
 		// Otherwise, we _do_ want to be, because it might be a mod drawing to a render target, and we need to make sure that said draw

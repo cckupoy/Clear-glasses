@@ -34,9 +34,11 @@ internal sealed class Monitor {
 		if (MemoryPressureThread.ThreadState == ThreadState.Unstarted) {
 			MemoryPressureThread.Start();
 		}
+#if !ANDROID
 		if (GarbageCollectThread.ThreadState == ThreadState.Unstarted) {
 			GarbageCollectThread.Start();
 		}
+#endif
 	}
 
 	internal void TriggerGarbageCollection() {
@@ -161,7 +163,7 @@ internal sealed class Monitor {
 	private readonly struct HardPurgeMethod : IPurgeMethod {
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly ulong Invoke(ulong current, ulong target) {
-			return Manager.SoftPurge(current, target);
+			return Manager.HardPurge(current, target);
 		}
 	}
 
@@ -173,11 +175,32 @@ internal sealed class Monitor {
 	}
 
 	private void GarbageCheckLoop() {
+#if ANDROID
+		return;
+#else
 		try {
+			bool registered = false;
 			while (true) {
 				try {
-					GC.RegisterForFullGCNotification(10, 10);
-					GC.WaitForFullGCApproach();
+					if (!registered) {
+						// RegisterForFullGCNotification throws InvalidOperationException when concurrent GC / SustainedLowLatency is active.
+						if (GCSettings.LatencyMode is GCLatencyMode.LowLatency or GCLatencyMode.SustainedLowLatency) {
+							Thread.Sleep(5000);
+							continue;
+						}
+						GC.RegisterForFullGCNotification(10, 10);
+						registered = true;
+					}
+
+					var status = GC.WaitForFullGCApproach(2000);
+					if (status != GCNotificationStatus.Succeeded) {
+						if (status == GCNotificationStatus.NotApplicable) {
+							registered = false;
+							Thread.Sleep(5000);
+						}
+						continue;
+					}
+
 					if (Garbage.ManualCollection) {
 						Thread.Sleep(128);
 						continue;
@@ -191,16 +214,25 @@ internal sealed class Monitor {
 						ResidentCache.Purge();
 					}
 				}
+				catch (PlatformNotSupportedException) {
+					return;
+				}
+				catch (InvalidOperationException) {
+					registered = false;
+					Thread.Sleep(5000);
+				}
 				catch (ThreadInterruptedException) {
 					break;
 				}
 				catch {
-					// Ignore Exceptions
+					registered = false;
+					Thread.Sleep(2000);
 				}
 			}
 		}
 		catch {
 			// Ignore Exceptions
 		}
+#endif
 	}
 }

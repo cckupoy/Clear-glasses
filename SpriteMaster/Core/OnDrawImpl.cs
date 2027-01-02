@@ -13,6 +13,13 @@ internal static partial class OnDrawImpl {
 	private const bool Continue = true;
 	private const bool Stop = false;
 
+	[ThreadStatic]
+	private static XTexture2D? LastFirstMissedTexture;
+	[ThreadStatic]
+	private static XRectangle? LastFirstMissedSource;
+	[ThreadStatic]
+	private static bool HasFirstMissed;
+
 	// Takes the arguments, and checks to see if the texture is padded. If it is, it is forwarded to the correct draw call, avoiding
 	// intervening mods altering the arguments first.
 	internal static bool OnDrawFirst(
@@ -27,20 +34,12 @@ internal static partial class OnDrawImpl {
 		float layerDepth,
 		ref ManagedTexture2D? __state
 	) {
+		HasFirstMissed = false;
 		if (texture is null) {
 			return false;
 		}
 
 		using var watchdogScoped = WatchDog.WatchDog.ScopedWorkingState;
-
-		/*
-		if (destination.Width < 0 || destination.Height < 0) {
-			Debug.Trace("destination invert");
-		}
-		if (source is XRectangle sourceRect && (sourceRect.Width < 0 || sourceRect.Height < 0)) {
-			Debug.Trace("source invert");
-		}
-		*/
 
 		GetDrawParameters(
 			texture: texture,
@@ -62,6 +61,9 @@ internal static partial class OnDrawImpl {
 			spriteInstance: out var spriteInstance,
 			create: true
 		)) {
+			LastFirstMissedTexture = texture;
+			LastFirstMissedSource = source;
+			HasFirstMissed = true;
 			return Continue;
 		}
 		spriteInstance.UpdateReferenceFrame();
@@ -128,6 +130,9 @@ internal static partial class OnDrawImpl {
 		ref float layerDepth,
 		ref ManagedTexture2D? __state
 	) {
+		bool wasFirstMissed = HasFirstMissed;
+		HasFirstMissed = false;
+
 		if (texture is null) {
 			return false;
 		}
@@ -141,6 +146,12 @@ internal static partial class OnDrawImpl {
 		var referenceSource = source.GetValueOrDefault();
 
 		if (__state is null) {
+			if (wasFirstMissed && ReferenceEquals(texture, LastFirstMissedTexture) && source == LastFirstMissedSource) {
+				LastFirstMissedTexture = null;
+				return Continue;
+			}
+			LastFirstMissedTexture = null;
+
 			if (DrawState.IsFrameBudgetExhausted) {
 				return Continue;
 			}
@@ -177,6 +188,7 @@ internal static partial class OnDrawImpl {
 			resampledTexture = spriteInstance.Texture!;
 		}
 		else {
+			LastFirstMissedTexture = null;
 			resampledTexture = __state;
 			spriteInstance = resampledTexture.SpriteInstance;
 

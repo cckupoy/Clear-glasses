@@ -290,6 +290,9 @@ internal static class Config {
 					MaxDispatchesPerFrame = Runtime.IsAndroid ? 4 : 0;
 					break;
 			}
+
+			Caching.ResidentCache.OnSettingsChanged();
+			Caching.SuspendedSpriteCache.OnSettingsChanged();
 		}
 	}
 

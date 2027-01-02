@@ -1,4 +1,4 @@
-﻿using SpriteMaster.Extensions;
+using SpriteMaster.Extensions;
 using SpriteMaster.Hashing;
 using SpriteMaster.Types.Fixed;
 using SpriteMaster.Types.Spans;
@@ -196,12 +196,18 @@ internal readonly partial struct Color8 : IEquatable<Color8>, IEquatable<uint>, 
 		return destination;
 	}
 
-	internal static PinnedSpan<Color8> ConvertPinned(ReadOnlySpan<Color16> source) {
-		var destination = SpanExt.MakePinned<Color8>(source.Length);
+	internal static unsafe byte[] ConvertToByteArray(ReadOnlySpan<Color16> source, bool pinned = false) {
+		var bytes = GC.AllocateUninitializedArray<byte>(source.Length * sizeof(Color8), pinned: pinned);
+		var destination = MemoryMarshal.Cast<byte, Color8>(bytes.AsSpan());
 		for (int i = 0; i < source.Length; ++i) {
 			destination[i] = From(source[i]);
 		}
-		return destination;
+		return bytes;
+	}
+
+	internal static unsafe PinnedSpan<Color8> ConvertPinned(ReadOnlySpan<Color16> source) {
+		var bytes = ConvertToByteArray(source, pinned: true);
+		return PinnedSpan<Color8>.FromInternal(bytes, MemoryMarshal.Cast<byte, Color8>(bytes.AsSpan()));
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -1,49 +1,67 @@
-﻿using SpriteMaster.Extensions;
 using System;
 using System.Runtime.CompilerServices;
+using System.Threading;
 
 namespace SpriteMaster;
 
 internal sealed class TexelTimer {
-	private long TotalDuration = 0;
-	private long TotalTexels = 0;
-
-	//private double DurationPerTexel => (TotalTexels == 0) ? 0.0 : (double)TotalDuration / TotalTexels;
+	// Exponential Moving Average smoothing factor: adapts quickly to Android thermal/CPU frequency changes
+	// without suffering from long-session integer overflow.
+	private const double Alpha = 0.15;
+	private long TicksPerUnitBits = 0; // IEEE-754 double stored as Int64 bits for lock-free atomic reads
 
 	internal void Reset() {
-		TotalDuration = 0;
-		TotalTexels = 0;
+		Volatile.Write(ref TicksPerUnitBits, 0);
 	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
-	internal void Add(int texels, TimeSpan duration) {
-		if (texels < 0) {
-			texels = 0;
+	internal void Add(int units, TimeSpan duration) {
+		if (units <= 0 || duration <= TimeSpan.Zero) {
+			return;
 		}
 
-		if (duration < TimeSpan.Zero) {
-			duration = TimeSpan.Zero;
+		double sample = (double)duration.Ticks / units;
+		if (!double.IsFinite(sample) || sample <= 0.0) {
+			return;
 		}
 
-		TotalDuration += duration.Ticks;
-		TotalTexels += texels;
+		while (true) {
+			long prevBits = Volatile.Read(ref TicksPerUnitBits);
+			double prev = BitConverter.Int64BitsToDouble(prevBits);
+			double next = prevBits == 0 ? sample : (prev * (1.0 - Alpha)) + (sample * Alpha);
+			long nextBits = BitConverter.DoubleToInt64Bits(next);
+			if (Interlocked.CompareExchange(ref TicksPerUnitBits, nextBits, prevBits) == prevBits) {
+				break;
+			}
+		}
 	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	internal void Add(TextureAction action, TimeSpan duration) => Add(action.Size, duration);
 
-	/*
-	 * TotalDuration         TestDuration
-	 * --               =    --
-	 * TotalTexels           TestTexels
-	 *
-	 * TotalDuration * TestTexels = TestDuration * TotalTexels
-	 * TestDuration = (TotalDuration * TestTexels) / TotalTexels
-	 */
-
 	[MethodImpl(Runtime.MethodImpl.Inline)]
-	//internal TimeSpan Estimate(int texels) => TimeSpan.FromTicks((DurationPerTexel * texels).NextLong());
-	internal TimeSpan Estimate(int texels) => TimeSpan.FromTicks(TotalTexels == 0L ? 0L : ((TotalDuration * texels) / TotalTexels));
+	internal TimeSpan Estimate(int units) {
+		if (units <= 0) {
+			return TimeSpan.Zero;
+		}
+
+		long bits = Volatile.Read(ref TicksPerUnitBits);
+		if (bits == 0) {
+			return TimeSpan.Zero;
+		}
+
+		double ticksPerUnit = BitConverter.Int64BitsToDouble(bits);
+		double estimatedTicks = ticksPerUnit * units;
+		if (!double.IsFinite(estimatedTicks) || estimatedTicks <= 0.0) {
+			return TimeSpan.Zero;
+		}
+
+		if (estimatedTicks >= TimeSpan.TicksPerSecond * 10.0) {
+			return TimeSpan.FromSeconds(10.0);
+		}
+
+		return TimeSpan.FromTicks((long)estimatedTicks);
+	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	internal TimeSpan Estimate(TextureAction action) => Estimate(action.Size);

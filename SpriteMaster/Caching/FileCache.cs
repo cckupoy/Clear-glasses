@@ -170,6 +170,8 @@ internal static class FileCache {
 	private static readonly Profiler CacheProfiler = Config.FileCache.Profile && Config.FileCache.Enabled ? new() : null!;
 
 	private static readonly ConcurrentDictionary<string, SaveState> SavingMap = new();
+	private static long ApproximateCacheBytes = 0L;
+	private static int SavesSincePruneCheck = 0;
 
 	internal static bool Fetch(
 		string path,
@@ -181,7 +183,7 @@ internal static class FileCache {
 		out Vector2I blockPadding,
 		out IScalerInfo? scalerInfo,
 		out bool gradient,
-		out ReadOnlySpan<byte> data
+		out byte[]? data
 	) {
 		scale = 0;
 		size = Vector2I.Zero;
@@ -305,6 +307,107 @@ internal static class FileCache {
 		}
 	}
 
+	private static void WriteCacheFile(
+		string path,
+		uint scale,
+		Vector2I size,
+		TextureFormat format,
+		Vector2B wrapped,
+		PaddingQuad padding,
+		Vector2I blockPadding,
+		IScalerInfo? scalerInfo,
+		bool gradient,
+		ReadOnlySpan<byte> data
+	) {
+		bool failure = false;
+		var tempPath = $"{path}.tmp";
+		long writtenBytes = 0;
+		try {
+			long startTime = Config.FileCache.Profile ? DateTime.Now.Ticks : 0L;
+
+			using (var writer = new BinaryWriter(new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))) {
+				if (!writer.BaseStream.CanWrite) {
+					failure = true;
+					return;
+				}
+
+				var algorithm = SystemCompression && !Config.FileCache.ForceCompress ? Compression.Algorithm.None : Config.FileCache.Compress;
+
+				ReadOnlySpan<byte> payload;
+				if (algorithm == Compression.Algorithm.None) {
+					payload = data;
+				}
+				else {
+					var compressed = data.Compress<byte>(algorithm);
+					if (compressed.Length >= data.Length) {
+						payload = data;
+						algorithm = Compression.Algorithm.None;
+					}
+					else {
+						payload = compressed;
+					}
+				}
+
+				new CacheHeader() {
+					Algorithm = algorithm,
+					Scale = scale,
+					Size = size,
+					Format = format,
+					Wrapped = wrapped,
+					Padding = padding,
+					BlockPadding = blockPadding,
+					UncompressedDataLength = (uint)data.Length,
+					DataLength = (uint)payload.Length,
+					DataHash = payload.Hash(),
+					Scaler = scalerInfo?.Scaler ?? Scaler.None,
+					Gradient = gradient
+				}.Write(writer);
+
+				writer.Write(payload);
+				writtenBytes = writer.BaseStream.Length;
+
+				if (Config.FileCache.Profile) {
+					writer.Flush();
+				}
+			}
+
+			File.Move(tempPath, path, overwrite: true);
+			ModDiagnostics.RecordDiskCacheSave();
+
+			if (writtenBytes > 0) {
+				long total = Interlocked.Add(ref ApproximateCacheBytes, writtenBytes);
+				long maxBytes = Config.FileCache.MaxSize;
+				if (maxBytes > 0 && total > maxBytes && Interlocked.Increment(ref SavesSincePruneCheck) >= 32) {
+					Interlocked.Exchange(ref SavesSincePruneCheck, 0);
+					PruneOversizedCache();
+				}
+			}
+
+			if (Config.FileCache.Profile) {
+				var meanTicks = CacheProfiler?.AddStoreTime((ulong)(DateTime.Now.Ticks - startTime));
+				Debug.Info($"Mean Time Per Store: {(double)meanTicks / TimeSpan.TicksPerMillisecond} ms");
+			}
+		}
+		catch (IOException ex) {
+			Debug.Trace($"Failed to write texture cache file '{path}': {ex.Message}");
+			ModDiagnostics.RecordDiskCacheError();
+			failure = true;
+		}
+		catch (Exception ex) {
+			Debug.Warning($"Internal Error writing texture cache file '{path}': {ex} - {ex.Message}");
+			ModDiagnostics.RecordDiskCacheError();
+			failure = true;
+		}
+		finally {
+			if (failure) {
+				try { File.Delete(tempPath); } catch { /* ignored */ }
+				try { File.Delete(path); } catch { /* ignored */ }
+			}
+			// Always remove path from SavingMap once complete so entries don't accumulate unboundedly in memory.
+			SavingMap.TryRemove(path, out _);
+		}
+	}
+
 	internal static bool Save(
 		string path,
 		uint scale,
@@ -329,76 +432,51 @@ internal static class FileCache {
 			TaskFactory.StartNew(obj => {
 				CurrentTaskLock.EnterReadLock();
 				try {
-					var data = ((ReadOnlyPinnedSpan<byte>.FixedSpan)obj!).AsSpan;
-					bool failure = false;
-					var tempPath = $"{path}.tmp";
-					try {
-						long startTime = Config.FileCache.Profile ? DateTime.Now.Ticks : 0L;
-
-						using (var writer = new BinaryWriter(new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))) {
-							if (!writer.BaseStream.CanWrite) {
-								return;
-							}
-							var algorithm = SystemCompression && !Config.FileCache.ForceCompress ? Compression.Algorithm.None : Config.FileCache.Compress;
-
-							ReadOnlySpan<byte> compressedData = data.Compress<byte>(algorithm);
-
-							if (compressedData.Length >= data.Length) {
-								compressedData = data;
-								algorithm = Compression.Algorithm.None;
-							}
-
-							new CacheHeader() {
-								Algorithm = algorithm,
-								Scale = scale,
-								Size = size,
-								Format = format,
-								Wrapped = wrapped,
-								Padding = padding,
-								BlockPadding = blockPadding,
-								UncompressedDataLength = (uint)data.Length,
-								DataLength = (uint)compressedData.Length,
-								DataHash = compressedData.Hash(),
-								Scaler = scalerInfo?.Scaler ?? Scaler.None,
-								Gradient = gradient
-							}.Write(writer);
-
-							writer.Write(compressedData);
-
-							if (Config.FileCache.Profile) {
-								writer.Flush();
-							}
-						}
-						File.Move(tempPath, path, overwrite: true);
-						SavingMap.TryUpdate(path, SaveState.Saved, SaveState.Saving);
-						ModDiagnostics.RecordDiskCacheSave();
-
-						if (Config.FileCache.Profile) {
-							var meanTicks = CacheProfiler?.AddStoreTime((ulong)(DateTime.Now.Ticks - startTime));
-							Debug.Info($"Mean Time Per Store: {(double)meanTicks / TimeSpan.TicksPerMillisecond} ms");
-						}
-					}
-					catch (IOException ex) {
-						Debug.Trace($"Failed to write texture cache file '{path}': {ex.Message}");
-						ModDiagnostics.RecordDiskCacheError();
-						failure = true;
-					}
-					catch (Exception ex) {
-						Debug.Warning($"Internal Error writing texture cache file '{path}': {ex} - {ex.Message}");
-						ModDiagnostics.RecordDiskCacheError();
-						failure = true;
-					}
-					if (failure) {
-						try { File.Delete(tempPath); } catch { /* ignored */ }
-						try { File.Delete(path); } catch { /* ignored */ }
-
-						SavingMap.TryRemove(path, out _);
-					}
+					var span = ((ReadOnlyPinnedSpan<byte>.FixedSpan)obj!).AsSpan;
+					WriteCacheFile(path, scale, size, format, wrapped, padding, blockPadding, scalerInfo, gradient, span);
 				}
 				finally {
 					CurrentTaskLock.ExitReadLock();
 				}
 			}, data.Fixed);
+			return true;
+		}
+		finally {
+			CurrentTaskLock.ExitReadLock();
+		}
+	}
+
+	internal static bool Save(
+		string path,
+		uint scale,
+		Vector2I size,
+		TextureFormat format,
+		Vector2B wrapped,
+		PaddingQuad padding,
+		Vector2I blockPadding,
+		IScalerInfo? scalerInfo,
+		bool gradient,
+		byte[] data,
+		int dataLength
+	) {
+		if (!Config.FileCache.Enabled) {
+			return true;
+		}
+		CurrentTaskLock.EnterReadLock();
+		try {
+			if (!SavingMap.TryAdd(path, SaveState.Saving)) {
+				return false;
+			}
+
+			TaskFactory.StartNew(() => {
+				CurrentTaskLock.EnterReadLock();
+				try {
+					WriteCacheFile(path, scale, size, format, wrapped, padding, blockPadding, scalerInfo, gradient, data.AsSpan(0, dataLength));
+				}
+				finally {
+					CurrentTaskLock.ExitReadLock();
+				}
+			});
 			return true;
 		}
 		finally {
@@ -511,12 +589,18 @@ internal static class FileCache {
 			catch { /* Ignore failure */ }
 		}
 
-		PruneOversizedCache();
+		PruneOversizedCache(cleanTempFiles: true);
 	}
 
-	private static void PruneOversizedCache() {
+	private static int IsPruning = 0;
+
+	private static void PruneOversizedCache(bool cleanTempFiles = false) {
 		var maxBytes = Config.FileCache.MaxSize;
 		if (!Config.FileCache.Enabled || maxBytes <= 0 || !Directory.Exists(LocalDataPath)) {
+			return;
+		}
+
+		if (Interlocked.CompareExchange(ref IsPruning, 1, 0) != 0) {
 			return;
 		}
 
@@ -527,7 +611,9 @@ internal static class FileCache {
 			foreach (var filePath in Directory.EnumerateFiles(LocalDataPath)) {
 				try {
 					if (filePath.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)) {
-						File.Delete(filePath);
+						if (cleanTempFiles) {
+							File.Delete(filePath);
+						}
 						continue;
 					}
 					var info = new FileInfo(filePath);
@@ -538,6 +624,7 @@ internal static class FileCache {
 			}
 
 			if (totalBytes <= maxBytes) {
+				Interlocked.Exchange(ref ApproximateCacheBytes, totalBytes);
 				return;
 			}
 
@@ -548,6 +635,9 @@ internal static class FileCache {
 				if (totalBytes <= targetBytes) {
 					break;
 				}
+				if (SavingMap.ContainsKey(entry.Path)) {
+					continue;
+				}
 				try {
 					File.Delete(entry.Path);
 					totalBytes -= entry.Length;
@@ -556,11 +646,16 @@ internal static class FileCache {
 				catch { /* ignore */ }
 			}
 
+			Interlocked.Exchange(ref ApproximateCacheBytes, Math.Max(0L, totalBytes));
+
 			if (prunedCount > 0) {
 				ModDiagnostics.LogEvent($"Pruned {prunedCount} old disk cache files (remaining: {totalBytes.AsDataSize()})");
 			}
 		}
 		catch { /* ignore */ }
+		finally {
+			Interlocked.Exchange(ref IsPruning, 0);
+		}
 	}
 
 	static FileCache() {

@@ -199,6 +199,19 @@ internal sealed class Texture2DMeta : IDisposable {
 		}
 	}
 
+	private string? CachedNormalizedNameInternal = null;
+	internal string CachedNormalizedName {
+		[MethodImpl(Runtime.MethodImpl.Inline)]
+		get {
+			if (CachedNormalizedNameInternal is { } cached) {
+				return cached;
+			}
+			var normalized = NormalizedName ?? "[Unknown]";
+			CachedNormalizedNameInternal = normalized;
+			return normalized;
+		}
+	}
+
 	/// <summary>The current (static) ID, incremented every time a new <see cref="Texture2DMeta"/> is created.</summary>
 	private static ulong CurrentId = 0U;
 
@@ -266,6 +279,9 @@ internal sealed class Texture2DMeta : IDisposable {
 
 				return false;
 			}
+
+			NormalizedNameInternal = null;
+			CachedNormalizedNameInternal = null;
 
 			if (!IsCursors) {
 				IsCursors = CheckIsCursors(texture);

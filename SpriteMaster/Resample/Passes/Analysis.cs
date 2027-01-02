@@ -1,4 +1,4 @@
-﻿using SpriteMaster.Colors;
+using SpriteMaster.Colors;
 using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
 using SpriteMaster.Types;
@@ -63,18 +63,6 @@ internal static class Analysis {
 		QuadB repeat = QuadB.False;
 
 		if (Config.WrapDetection.Enabled) {
-			long numSamples = 0;
-			if (!wrappedXY.All) {
-				for (int y = 0; y < bounds.Height; ++y) {
-					int offset = (y + bounds.Top) * bounds.Width + bounds.Left;
-					for (int x = 0; x < bounds.Width; ++x) {
-						int address = offset + x;
-						var sample = data[address];
-						++numSamples;
-					}
-				}
-			}
-
 			byte alphaThreshold = Config.WrapDetection.AlphaThreshold;
 
 			// Count the fragments that are not alphad out completely on the edges.

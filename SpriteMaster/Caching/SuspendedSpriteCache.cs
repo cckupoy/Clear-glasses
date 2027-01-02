@@ -1,4 +1,4 @@
-﻿using SpriteMaster.Configuration;
+using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
 using SpriteMaster.Types.MemoryCache;
 using System.Collections.Generic;
@@ -89,6 +89,13 @@ internal static class SuspendedSpriteCache {
 
 	internal static void Purge() {
 		Cache.Clear();
+	}
+
+	internal static void OnSettingsChanged() {
+		if (!Config.SuspendedCache.Enabled) {
+			Purge();
+		}
+		Cache.SetMaxSize(Config.SuspendedCache.MaxCacheSize);
 	}
 
 	[SMAPIConsole.StatsMethod]

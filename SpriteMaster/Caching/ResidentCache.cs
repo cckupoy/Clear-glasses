@@ -1,4 +1,4 @@
-﻿using SpriteMaster.Configuration;
+using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
 using SpriteMaster.Types.MemoryCache;
 using System.Diagnostics.CodeAnalysis;
@@ -76,6 +76,9 @@ internal static class ResidentCache {
 			var newCache = CreateCache();
 			var oldCache = Interlocked.Exchange(ref Cache, newCache);
 			oldCache.Dispose();
+		}
+		else {
+			Cache.SetMaxSize(Config.ResidentCache.MaxSize);
 		}
 	}
 }

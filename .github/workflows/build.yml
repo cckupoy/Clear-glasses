@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - master
+      - dev-1.6
     tags:
       - "v*"
   workflow_dispatch:
@@ -134,15 +135,16 @@ jobs:
           body: |
             **CrystalGlass v${{ steps.meta.outputs.mod_version }}** by **AetherWorks** — Cross-platform HD pixel upscaling & anti-stutter engine untuk Stardew Valley (**Android & PC**, minimal **SMAPI v${{ steps.meta.outputs.min_smapi }}**).
 
-            ### Fitur Utama v2.0.0
-            - **Anti-Stutter Frame Engine**: Kalkulasi frame budget aktif (`RealFrameStopwatch`), adaptive worker threads (Android & PC), serta penghapusan paksaan GC berkala di render thread.
-            - **Compressed Disk Cache**: Cache sprite terkompresi otomatis (batas aman 256 MiB Android / 1 GiB PC) untuk loading berikutnya yang jauh lebih cepat.
-            - **Performance Profile (GMCM)**: Pilih cepat *Auto / Performance / Balanced / Quality / Custom* + perbaikan GMCM Save agar tidak me-reload tekstur jika tidak ada perubahan.
-            - **Silent Trace & Debug Mode On/Off**: Nol beban log `TRACE` di build rilis; aktifkan **Debug Mode** di GMCM atau `cg debug on` kapan saja untuk melihat laporan FPS, cache hit rate, memori, dan error.
+            ### Changelog v2.2.0 (Performa & Anti-Stutter)
+            - **Perbaikan Spin-Loop CPU 100% (`Monitor.cs`)**: Nonaktifkan `GC.RegisterForFullGCNotification` pada Android/Mono & tangani mode `SustainedLowLatency` dengan bersih di PC, serta perbaiki `HardPurgeMethod` agar memanggil `Manager.HardPurge`.
+            - **Optimasi Hot-Path per `SpriteBatch.Draw` & `Begin`**: Cache `CachedNormalizedName` di `Texture2DMeta`, fast-path `Read` lock di `SpriteMap.TryGet`, cache MRU 8-slot lock-free per thread di `Support`, hapus lookup ganda `OnDrawFirst → OnDraw`, early-return per frame di `UpdateReferenceFrame`, dan hindari alokasi `GetRenderTargets()` di backbuffer.
+            - **Perbaikan `TexelTimer` & Anti-Spike Upload Scheduler**: Perbaiki bug 4× unit mismatch (`SizeBytes` vs `source.Area`), ubah ke EMA lock-free berbasis `double` (bebas overflow & adaptif thermal), ubah dedup `QueueTask` menjadi O(1), serta tambahkan guard/cap upload per frame (maks 4 upload / 4 MiB / 5 ms di Android dengan starvation guard).
+            - **Zero-Copy Upload & Bebas Fragmentasi POH Android**: Output `Color8` langsung memakai backing `byte[]` (unpinned di Android), `FileCache.Fetch` zero-copy, dan `ManagedTexture2D` langsung memanggil `SetData` tanpa salinan ekstra di main thread.
+            - **RAM Cache Dinamis, Disk Cache & Resampler**: Batas `ResidentCache` & `SuspendedSpriteCache` kini langsung mengikuti Performance Profile (`Lite`/`Performance`/`Balanced`/`Quality`), perbaikan memory leak `SavingMap` & runtime pruning di `FileCache`, penghapusan dead loop `Analysis.cs`, single-pass `TrimExcessTransparency`, dan `ArrayPool<Color16>` di `Resampler`.
 
             ### Cara Pasang (Android)
             1. Unduh `${{ steps.meta.outputs.zip_name }}` di bawah.
-            2. Hapus folder `ClearGlasses` lama jika ada, lalu ekstrak folder `CrystalGlass` ke `StardewValley/Mods/`.
+            2. Hapus folder `ClearGlasses` atau `CrystalGlass` lama jika ada, lalu ekstrak folder `CrystalGlass` ke `StardewValley/Mods/`.
             3. Jalankan game melalui SMAPI Android.
 
             ### Build PC (Windows / Linux / macOS)

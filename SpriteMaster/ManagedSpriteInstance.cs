@@ -503,7 +503,7 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 					return currentInstance;
 				}
 
-				var estimatedDuration = GetTimer(texture: texture, async: useAsync, out bool cached).Estimate(texture.Format.SizeBytes(source.Area));
+				var estimatedDuration = GetTimer(texture: texture, async: useAsync, out bool cached).Estimate(source.Area);
 				isCached = cached;
 				if (estimatedDuration > TimeSpan.Zero && estimatedDuration > remainingTime) {
 					ModDiagnostics.RecordFrameStall();
@@ -887,13 +887,24 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 			return;
 		}
 
-		LastReferencedFrame = DrawState.CurrentFrame;
-
-		if (RecentAccessNode is { IsValid: true} recentAccessNode) {
-			RecentAccessList.MoveToFront(recentAccessNode);
+		var currentFrame = (ulong)DrawState.CurrentFrame;
+		if (LastReferencedFrame == currentFrame && RecentAccessNode.IsValid) {
+			return;
 		}
-		else {
-			RecentAccessNode = RecentAccessList.AddFront(this.MakeWeak());
+
+		LastReferencedFrame = currentFrame;
+
+		lock (RecentAccessList) {
+			if (IsDisposed || Suspended) {
+				return;
+			}
+
+			if (RecentAccessNode is { IsValid: true } recentAccessNode) {
+				RecentAccessList.MoveToFront(recentAccessNode);
+			}
+			else {
+				RecentAccessNode = RecentAccessList.AddFront(this.MakeWeak());
+			}
 		}
 	}
 
@@ -969,9 +980,11 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 				reference.Disposing -= OnParentDispose;
 			}
 
-			if (RecentAccessNode is { IsValid: true } recentAccessNode) {
-				RecentAccessNode = default;
-				RecentAccessList.Release(ref recentAccessNode);
+			lock (RecentAccessList) {
+				if (RecentAccessNode is { IsValid: true } recentAccessNode) {
+					RecentAccessNode = default;
+					RecentAccessList.Release(ref recentAccessNode);
+				}
 			}
 
 			if (Suspended.CompareExchange(false, true) == true) {
@@ -1002,8 +1015,10 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 				SpriteMap.Remove(data, reference);
 			}
 
-			if (data.RecentAccessNode is { IsValid: true} recentAccessNode) {
-				RecentAccessList.Release(ref Unsafe.AsRef(in recentAccessNode));
+			lock (RecentAccessList) {
+				if (data.RecentAccessNode is { IsValid: true } recentAccessNode) {
+					RecentAccessList.Release(ref Unsafe.AsRef(in recentAccessNode));
+				}
 			}
 		}
 	}
@@ -1047,9 +1062,11 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 			// TODO : Handle clearing any reference to _this_
 			PreviousSpriteInstance = null;
 
-			if (RecentAccessNode is { IsValid: true } recentAccessNode) {
-				RecentAccessNode = default;
-				RecentAccessList.Release(ref recentAccessNode);
+			lock (RecentAccessList) {
+				if (RecentAccessNode is { IsValid: true } recentAccessNode) {
+					RecentAccessNode = default;
+					RecentAccessList.Release(ref recentAccessNode);
+				}
 			}
 
 			Invalidated = false;

@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using CommunityToolkit.HighPerformance;
 using SpriteMaster.Extensions;
 using System;
@@ -288,6 +288,11 @@ internal class CompressedMemoryCache<TKey, TValue> :
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	public override void Clear() {
 		UnderlyingCache.Clear();
+	}
+
+	[MethodImpl(Runtime.MethodImpl.Inline)]
+	public override void SetMaxSize(long maxSize) {
+		UnderlyingCache.SetMaxSize(maxSize);
 	}
 
 	[MustUseReturnValue, MethodImpl(Runtime.MethodImpl.Inline)]

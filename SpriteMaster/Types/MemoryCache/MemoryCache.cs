@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Contracts;
@@ -127,6 +127,11 @@ internal class MemoryCache<TKey, TValue> :
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	public override void Clear() {
 		UnderlyingCache.Clear();
+	}
+
+	[MethodImpl(Runtime.MethodImpl.Inline)]
+	public override void SetMaxSize(long maxSize) {
+		UnderlyingCache.SetMaxSize(maxSize);
 	}
 
 	[MustUseReturnValue, MethodImpl(Runtime.MethodImpl.Inline)]

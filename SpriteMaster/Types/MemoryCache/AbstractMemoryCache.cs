@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -77,5 +77,6 @@ internal abstract class AbstractMemoryCache<TKey, TValue> :
 	public abstract void Trim(int count);
 	public abstract void TrimTo(int count);
 	public abstract void Clear();
+	public abstract void SetMaxSize(long maxSize);
 	public abstract (ulong Count, ulong Size) ClearWithCount();
 }
