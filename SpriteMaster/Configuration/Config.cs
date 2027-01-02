@@ -201,7 +201,7 @@ internal static class Config {
 		[Attributes.Ignore]
 		internal static int MaxDispatchesPerFrame =
 #if ANDROID
-			3;
+			2;
 #else
 			0;
 #endif
@@ -229,7 +229,7 @@ internal static class Config {
 					ResidentCache.MaxSize = SizesExt.AsMiB(32);
 					SuspendedCache.MaxCacheSize = SizesExt.AsMiB(64);
 					FileCache.Compress = Compression.Algorithm.None;
-					MaxDispatchesPerFrame = 2;
+					MaxDispatchesPerFrame = Runtime.IsAndroid ? 1 : 2;
 					break;
 				case PerformanceProfile.Performance:
 					Resample.Scaler = Root.Resample.Scaler.xBRZ;
@@ -240,14 +240,14 @@ internal static class Config {
 					Resample.OverScale = 0.0f;
 					Resample.ForceOverScaling = false;
 					Resample.UseColorEnhancement = false;
-					Resample.Padding.Enabled = true;
+					Resample.Padding.Enabled = !Runtime.IsAndroid;
 #pragma warning disable CS0618
 					Resample.Filters.Enabled = true;
 #pragma warning restore CS0618
-					ResidentCache.MaxSize = Runtime.IsAndroid ? SizesExt.AsMiB(48) : SizesExt.AsMiB(256);
+					ResidentCache.MaxSize = Runtime.IsAndroid ? SizesExt.AsMiB(64) : SizesExt.AsMiB(256);
 					SuspendedCache.MaxCacheSize = Runtime.IsAndroid ? SizesExt.AsMiB(96) : SizesExt.AsMiB(512);
 					FileCache.Compress = Runtime.IsAndroid ? Compression.Algorithm.None : Compression.BestAlgorithm;
-					MaxDispatchesPerFrame = Runtime.IsAndroid ? 3 : 0;
+					MaxDispatchesPerFrame = Runtime.IsAndroid ? 2 : 0;
 					break;
 				case PerformanceProfile.Balanced:
 					Resample.Scaler = Root.Resample.Scaler.xBRZ;
@@ -941,7 +941,12 @@ internal static class Config {
 		[Attributes.LimitsInt(0, AbsoluteMaxTextureDimension * AbsoluteMaxTextureDimension)]
 		internal static long MinimumSizeTexels = 0;
 		[Attributes.Comment("Should the Synchronized Task Scheduler be flushed during warps?")]
-		internal static bool FlushSynchronizedTasksOnWarp = true;
+		internal static bool FlushSynchronizedTasksOnWarp =
+#if ANDROID
+			false;
+#else
+			true;
+#endif
 	}
 
 	[Attributes.Advanced]

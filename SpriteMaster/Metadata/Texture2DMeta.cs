@@ -244,6 +244,12 @@ internal sealed class Texture2DMeta : IDisposable {
 	internal readonly bool IsManagedTexture;
 
 	internal bool IsCursors { get; private set; }
+	internal bool IsLighting { get; private set; }
+
+	private static bool CheckIsLighting(XTexture2D texture, string? cachedName) {
+		var name = cachedName ?? texture.NormalizedNameOrNull();
+		return name is not null && name.StartsWith(@"LooseSprites\Lighting\", StringComparison.Ordinal);
+	}
 
 	private bool CheckIsCursors(XTexture2D texture) {
 		if (texture.NormalizedName() == CursorsPath) {
@@ -286,6 +292,7 @@ internal sealed class Texture2DMeta : IDisposable {
 			if (!IsCursors) {
 				IsCursors = CheckIsCursors(texture);
 			}
+			IsLighting = CheckIsLighting(texture, null);
 
 			PreviousName = currentName;
 			return true;
@@ -301,7 +308,11 @@ internal sealed class Texture2DMeta : IDisposable {
 		Size = texture.Extent();
 		SpriteInstanceTable = SpriteDictionaries.GetOrAdd(MetaId, _ => new());
 		if (!texture.Anonymous()) {
-			SpriteDataMap = GlobalSpriteDataMaps.GetOrAdd(texture.NormalizedName(), _ => new());
+			var normalized = texture.NormalizedName();
+			NormalizedNameInternal = normalized;
+			CachedNormalizedNameInternal = normalized;
+			SpriteDataMap = GlobalSpriteDataMaps.GetOrAdd(normalized, _ => new());
+			IsLighting = normalized.StartsWith(@"LooseSprites\Lighting\", StringComparison.Ordinal);
 		}
 
 		ExpectedByteSizeRaw = (uint)texture.Format.SizeBytes(Size);
@@ -667,7 +678,10 @@ internal sealed class Texture2DMeta : IDisposable {
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	internal void UpdateLastAccess() {
-		LastAccessFrame = DrawState.CurrentFrame;
+		ulong frame = DrawState.CurrentFrame;
+		if ((ulong)LastAccessFrame != frame) {
+			LastAccessFrame = frame;
+		}
 	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]

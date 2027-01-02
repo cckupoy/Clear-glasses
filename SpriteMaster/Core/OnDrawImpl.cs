@@ -277,33 +277,38 @@ internal static partial class OnDrawImpl {
 			return false;
 		}
 
-		GetDrawParameters(
-			texture: texture,
-			source: source,
-			bounds: out var sourceRectangle,
-			scaleFactor: out var scaleFactor
-		);
-
-		var originalSourceRect = sourceRectangle;
-
+		Bounds sourceRectangle;
+		Bounds originalSourceRect;
 		ManagedSpriteInstance? spriteInstance;
 		ManagedTexture2D? resampledTexture;
 		if (texture is ManagedTexture2D texture2D) {
 			resampledTexture = texture2D;
 			spriteInstance = resampledTexture.SpriteInstance;
 			sourceRectangle = resampledTexture.Dimensions;
-		}
-		else if (texture.FetchScaledTexture(
-			expectedScale: EstimateScale(scale, scaleFactor),
-			source: ref sourceRectangle,
-			spriteInstance: out spriteInstance,
-			create: true
-		)) {
-			spriteInstance.UpdateReferenceFrame();
-			resampledTexture = spriteInstance.Texture!;
+			originalSourceRect = (Bounds)source.GetValueOrDefault(new(0, 0, texture2D.Width, texture2D.Height));
 		}
 		else {
-			resampledTexture = null;
+			GetDrawParameters(
+				texture: texture,
+				source: source,
+				bounds: out sourceRectangle,
+				scaleFactor: out var scaleFactor
+			);
+
+			originalSourceRect = sourceRectangle;
+
+			if (texture.FetchScaledTexture(
+				expectedScale: EstimateScale(scale, scaleFactor),
+				source: ref sourceRectangle,
+				spriteInstance: out spriteInstance,
+				create: true
+			)) {
+				spriteInstance.UpdateReferenceFrame();
+				resampledTexture = spriteInstance.Texture!;
+			}
+			else {
+				resampledTexture = null;
+			}
 		}
 
 		if (spriteInstance is null || resampledTexture is null) {

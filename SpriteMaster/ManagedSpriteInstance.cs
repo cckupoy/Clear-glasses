@@ -382,7 +382,9 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 		return false;
 	}
 
-	private static readonly ThreadLocal<Stopwatch> FetchStopwatch = new(() => new());
+	[ThreadStatic]
+	private static Stopwatch? FetchStopwatch;
+	private static ulong LastDispatchedFrame = 0UL;
 
 	internal static ManagedSpriteInstance? FetchOrCreate(XTexture2D texture, Bounds source, uint expectedScale, bool sliced, out bool allowCache) {
 		allowCache = true;
@@ -494,7 +496,9 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 				return currentInstance;
 			}
 
-			if (DrawState.PushedUpdateWithin(0)) {
+			bool pushedThisFrame = DrawState.PushedUpdateWithin(0);
+			bool checkBudget = pushedThisFrame || (Runtime.IsAndroid && ((ulong)DrawState.CurrentFrame - LastDispatchedFrame) < 2UL);
+			if (checkBudget) {
 				remainingTime = DrawState.RemainingFrameTime();
 				if (remainingTime <= TimeSpan.Zero) {
 					DrawState.MarkFrameBudgetExhausted();
@@ -503,12 +507,14 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 					return currentInstance;
 				}
 
-				var estimatedDuration = GetTimer(texture: texture, async: useAsync, out bool cached).Estimate(source.Area);
-				isCached = cached;
-				if (estimatedDuration > TimeSpan.Zero && estimatedDuration > remainingTime) {
-					ModDiagnostics.RecordFrameStall();
-					allowCache = false;
-					return currentInstance;
+				if (pushedThisFrame) {
+					var estimatedDuration = GetTimer(texture: texture, async: useAsync, out bool cached).Estimate(source.Area);
+					isCached = cached;
+					if (estimatedDuration > TimeSpan.Zero && estimatedDuration > remainingTime) {
+						ModDiagnostics.RecordFrameStall();
+						allowCache = false;
+						return currentInstance;
+					}
 				}
 			}
 		}
@@ -524,7 +530,7 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 		}
 
 		// TODO : We should really only populate the average when we are performing an expensive operation like GetData.
-		var watch = FetchStopwatch.Value!;
+		var watch = FetchStopwatch ??= new Stopwatch();
 		watch.Restart();
 
 		var textureType = (sliced, source != texture.Bounds()) switch {
@@ -559,6 +565,13 @@ internal sealed class ManagedSpriteInstance : IByteSize, IDisposable {
 			allowCache = false;
 			return currentInstance;
 		}
+
+		// On Android, an uncached SpriteInfo initialization triggers a synchronous glReadPixels FBO readback
+		// that flushes the tiled GPU pipeline; cap to at most one uncached readback per frame.
+		if (Runtime.IsAndroid && useStalling && !spriteInfoInitializer.WasCached) {
+			DrawState.MarkFrameBudgetExhausted();
+		}
+		LastDispatchedFrame = DrawState.CurrentFrame;
 
 		void RestorePriority(ManagedSpriteInstance? instance) {
 			if (instance is not null && !instance.IsReady && instance.DeferredTask.TryGetTarget(out var task)) {

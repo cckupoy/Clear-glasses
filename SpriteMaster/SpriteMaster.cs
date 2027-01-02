@@ -332,7 +332,9 @@ public sealed class SpriteMaster : Mod {
 			SynchronizedTaskScheduler.Instance.FlushPendingTasks();
 		}
 
+#if !ANDROID
 		ForceGarbageCollectConcurrent();
+#endif
 	}
 
 	private void OnMenuChanged(object? _, MenuChangedEventArgs args) {
@@ -462,8 +464,8 @@ public sealed class SpriteMaster : Mod {
 
 		SynchronizedTaskScheduler.Instance.FlushPendingTasks();
 
-		// Do a full GC at the start of each day
-		Garbage.Collect(compact: true, blocking: true, background: false);
+		// Do a GC pass at the start of each day
+		ForceGarbageCollect();
 
 		var season = Game1.currentSeason;
 		if (!season.EqualsInvariantInsensitive(GameState.CurrentSeason)) {
@@ -471,12 +473,16 @@ public sealed class SpriteMaster : Mod {
 			SpriteMap.SeasonPurge(season.ToLowerInvariant());
 
 			// And again after purge
-			Garbage.Collect(compact: true, blocking: true, background: false);
+			ForceGarbageCollect();
 		}
 	}
 
 	private static void ForceGarbageCollect() {
+#if ANDROID
+		Garbage.Collect(compact: false, blocking: false, background: true);
+#else
 		Garbage.Collect(compact: true, blocking: true, background: false);
+#endif
 	}
 
 	private static void ForceGarbageCollectConcurrent() {

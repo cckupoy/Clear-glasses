@@ -75,6 +75,7 @@ internal sealed class Monitor {
 
 	private void MemoryPressureLoop() {
 		int idleSleepMs = Runtime.IsAndroid ? 2000 : 1000;
+		int purgeCooldownMs = Runtime.IsAndroid ? 15000 : 2500;
 		for (; ; ) {
 			if (DrawState.TriggerCollection && DrawState.TriggerCollection.Wait()) {
 				continue;
@@ -86,7 +87,7 @@ internal sealed class Monitor {
 			if (TryPurge<HardPurgeMethod>(hardRequired) || TryPurge<SoftPurgeMethod>(softRequired)) {
 				ModDiagnostics.RecordMemoryPurge();
 				DrawState.TriggerCollection.Set(true);
-				Thread.Sleep(2500);
+				Thread.Sleep(purgeCooldownMs);
 			}
 			else {
 				Thread.Sleep(idleSleepMs);
@@ -126,7 +127,11 @@ internal sealed class Monitor {
 				return false;
 			}
 			long headroom = available - load;
-			return load >= info.HighMemoryLoadThresholdBytes && headroom < (long)target;
+			// On Mono Android, TotalAvailableMemoryBytes can report a small JVM/heap slice (e.g. ~169 MiB),
+			// so cap the required headroom to at most 1/8 of reported available memory to avoid perpetual purge loops.
+			long effectiveTarget = Runtime.IsAndroid ? Math.Min((long)target, available / 8) : (long)target;
+			long pressureThreshold = Runtime.IsAndroid ? Math.Max(info.HighMemoryLoadThresholdBytes, (long)(available * 0.90)) : info.HighMemoryLoadThresholdBytes;
+			return load >= pressureThreshold && headroom < effectiveTarget;
 		}
 		catch {
 			return false;
@@ -150,7 +155,9 @@ internal sealed class Monitor {
 
 			_ = callback.Invoke(usedMemory, newTarget);
 
+#if !ANDROID
 			Garbage.Collect(compact: true, blocking: true, background: false);
+#endif
 
 			return true;
 		}

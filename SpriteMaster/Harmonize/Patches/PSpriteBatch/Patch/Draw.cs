@@ -27,8 +27,9 @@ internal static class Draw {
 	 * 
 	 */
 
-	// This is here because the M1 seems to have issues with reverse patches.
-	internal static readonly ThreadLocal<bool> IsReverse = new(false);
+	// ThreadStatic avoids ThreadLocal<T>.Value slot-table overhead on every SpriteBatch.Draw call.
+	[ThreadStatic]
+	internal static bool IsReverse;
 
 #if ANDROID
 	private static bool LoggedDrawError = false;
@@ -47,11 +48,7 @@ internal static class Draw {
 		float layerDepth,
 		ref ManagedTexture2D? __state
 	) {
-		if (!Config.IsEnabled) {
-			return true;
-		}
-
-		if (IsReverse.Value) {
+		if (!Config.IsEnabled || IsReverse) {
 			return true;
 		}
 
@@ -105,11 +102,7 @@ internal static class Draw {
 		ref float layerDepth,
 		ref ManagedTexture2D? __state
 	) {
-		if (!Config.IsEnabled) {
-			return true;
-		}
-
-		if (IsReverse.Value) {
+		if (!Config.IsEnabled || IsReverse) {
 			return true;
 		}
 
@@ -161,11 +154,7 @@ internal static class Draw {
 		SpriteEffects effects = SpriteEffects.None,
 		float layerDepth = 0f
 	) {
-		if (!Config.IsEnabled) {
-			return true;
-		}
-
-		if (IsReverse.Value) {
+		if (!Config.IsEnabled || IsReverse) {
 			return true;
 		}
 
@@ -217,11 +206,7 @@ internal static class Draw {
 		SpriteEffects effects = SpriteEffects.None,
 		float layerDepth = 0f
 	) {
-		if (!Config.IsEnabled) {
-			return true;
-		}
-
-		if (IsReverse.Value) {
+		if (!Config.IsEnabled || IsReverse) {
 			return true;
 		}
 
@@ -242,11 +227,7 @@ internal static class Draw {
 
 	[Harmonize("Draw", priority: Harmonize.PriorityLevel.Last)]
 	public static bool OnDraw(XSpriteBatch __instance, ref XTexture2D? texture, ref XVector2 position, ref XRectangle? sourceRectangle, ref XColor color, float rotation, ref XVector2 origin, ref XVector2 scale, SpriteEffects effects, float layerDepth) {
-		if (!Config.IsEnabled) {
-			return true;
-		}
-
-		if (IsReverse.Value) {
+		if (!Config.IsEnabled || IsReverse) {
 			return true;
 		}
 

@@ -1040,8 +1040,24 @@ internal sealed class Resampler {
 		double s = 1 + Config.Resample.Filters.GetSaturation / 100.0;
 		double b = Config.Resample.Filters.GetBrightness / 100.0;
 		int t = Config.Resample.Filters.GetTemperature;
+		bool doSaturate = Math.Abs(s - 1.0) > 1e-6;
+		bool doBrighten = Math.Abs(b) > 1e-6;
+		bool doTemperature = t != 0;
+		if (!doSaturate && !doBrighten && !doTemperature) {
+			return;
+		}
 		for (int i = 0; i < destination.Length; i++) {
-			destination[i] = destination[i].Saturate(s).Brighten(b).AdjustTemperature(t);
+			var c = destination[i];
+			if (doSaturate) {
+				c = c.Saturate(s);
+			}
+			if (doBrighten) {
+				c = c.Brighten(b);
+			}
+			if (doTemperature) {
+				c = c.AdjustTemperature(t);
+			}
+			destination[i] = c;
 		}
 	}
 }

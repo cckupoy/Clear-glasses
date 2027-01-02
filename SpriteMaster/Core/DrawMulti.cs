@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Extensions;
 using SpriteMaster.Harmonize;
 using SpriteMaster.Harmonize.Patches.Game;
@@ -31,12 +31,12 @@ internal static partial class OnDrawImpl {
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	[Harmonize(typeof(XSpriteBatch), "Draw", fixation: Fixation.Reverse)]
 	public static void RawDraw(XSpriteBatch __instance, XTexture2D texture, XVector2 position, XRectangle? sourceRectangle, XColor color, float rotation, XVector2 origin, float scale, SpriteEffects effects, float layerDepth) {
-		Harmonize.Patches.PSpriteBatch.Patch.Draw.IsReverse.Value = true;
+		Harmonize.Patches.PSpriteBatch.Patch.Draw.IsReverse = true;
 		try {
 			__instance.Draw(texture, position, sourceRectangle, color, rotation, origin, scale, effects, layerDepth);
 		}
 		finally {
-			Harmonize.Patches.PSpriteBatch.Patch.Draw.IsReverse.Value = false;
+			Harmonize.Patches.PSpriteBatch.Patch.Draw.IsReverse = false;
 		}
 	}
 
@@ -54,12 +54,12 @@ internal static partial class OnDrawImpl {
 		SpriteEffects effects,
 		float layerDepth
 	) {
-		Harmonize.Patches.PSpriteBatch.Patch.Draw.IsReverse.Value = true;
+		Harmonize.Patches.PSpriteBatch.Patch.Draw.IsReverse = true;
 		try {
 			__instance.Draw(texture, position, sourceRectangle, color, rotation, origin, scale, effects, layerDepth);
 		}
 		finally {
-			Harmonize.Patches.PSpriteBatch.Patch.Draw.IsReverse.Value = false;
+			Harmonize.Patches.PSpriteBatch.Patch.Draw.IsReverse = false;
 		}
 	}
 

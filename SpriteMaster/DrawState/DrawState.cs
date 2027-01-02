@@ -194,8 +194,14 @@ internal static partial class DrawState {
 		++CurrentFrame;
 
 		if (TriggerCollection.GetAndClear()) {
-			ManagedSpriteInstance.PurgeTextures((Config.Garbage.RequiredFreeMemorySoft * Config.Garbage.RequiredFreeMemoryHysteresis).NearestLong());
+			long purgeTarget = (Config.Garbage.RequiredFreeMemorySoft * Config.Garbage.RequiredFreeMemoryHysteresis).NearestLong();
+#if ANDROID
+			ManagedSpriteInstance.PurgeTextures(Math.Min(purgeTarget, SizesExt.AsMiB(32)));
+			Garbage.Collect(compact: false, blocking: false, background: true);
+#else
+			ManagedSpriteInstance.PurgeTextures(purgeTarget);
 			Garbage.Collect(compact: true, blocking: true, background: false);
+#endif
 		}
 
 		var remaining = ActualRemainingFrameTime();

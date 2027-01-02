@@ -21,6 +21,8 @@ internal static class Begin {
 		}
 		*/
 
+		PlatformRenderBatch.OnBatchBegin();
+
 #if ANDROID
 		try {
 			DrawState.OnBegin(
@@ -52,5 +54,14 @@ internal static class Begin {
 			transformMatrix ?? Matrix.Identity
 		);
 #endif
+	}
+
+	[Harmonize("End", fixation: Harmonize.Fixation.Postfix, priority: Harmonize.PriorityLevel.Last)]
+	public static void OnEnd(XSpriteBatch __instance) {
+		if (!Config.IsEnabled) {
+			return;
+		}
+
+		PlatformRenderBatch.OnBatchEnd(__instance.GraphicsDevice);
 	}
 }

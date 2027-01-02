@@ -1,43 +1,60 @@
-﻿using SpriteMaster.Types;
+using SpriteMaster.Types;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 
 namespace SpriteMaster.Metadata;
 
 internal static class Metadata {
-	private readonly struct CacheElement {
-		internal readonly ComparableWeakReference<XTexture2D?> Reference = new(null);
-		internal readonly WeakReference<Texture2DMeta?> Metadata = new(null);
-
-		public CacheElement() {}
-
-		[MethodImpl(Runtime.MethodImpl.Inline)]
-		internal readonly void Update(XTexture2D? reference, Texture2DMeta? meta) {
-			Reference.SetTarget(reference);
-			Metadata.SetTarget(meta);
-		}
-
-		[MethodImpl(Runtime.MethodImpl.Inline)]
-		internal readonly void Clear() {
-			Reference.SetTarget(null);
-			Metadata.SetTarget(null);
-		}
+	private struct CacheSlot {
+		internal XTexture2D? Reference;
+		internal Texture2DMeta? Metadata;
 	}
 
-	private static readonly SharedLock InlineCacheLock = new();
-	private static readonly ThreadLocal<CacheElement> InlineCache = new(() => new(), trackAllValues: true);
+	private const int InlineCacheSize = 8;
+
+	[ThreadStatic]
+	private static CacheSlot[]? ThreadCache;
+	[ThreadStatic]
+	private static int ThreadCacheGeneration;
+	[ThreadStatic]
+	private static int ThreadCacheCursor;
+
+	private static int GlobalCacheGeneration;
+	private static readonly object PurgeLock = new();
 
 	private static readonly ConditionalWeakTable<XTexture2D, Texture2DMeta> Texture2DMetaTable = new();
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
+	private static CacheSlot[] GetThreadCache() {
+		var cache = ThreadCache;
+		int gen = Volatile.Read(ref GlobalCacheGeneration);
+		if (cache is null) {
+			cache = new CacheSlot[InlineCacheSize];
+			ThreadCache = cache;
+			ThreadCacheGeneration = gen;
+			ThreadCacheCursor = 0;
+		}
+		else if (ThreadCacheGeneration != gen) {
+			Array.Clear(cache, 0, cache.Length);
+			ThreadCacheGeneration = gen;
+			ThreadCacheCursor = 0;
+		}
+		return cache;
+	}
+
+	[MethodImpl(Runtime.MethodImpl.Inline)]
 	private static bool TryGetCached(XTexture2D @this, [NotNullWhen(true)] out Texture2DMeta? meta) {
-		var inlineCache = InlineCache.Value;
-		if (inlineCache.Reference == @this && inlineCache.Metadata.TryGetTarget(out meta)) {
-			return true;
+		var cache = GetThreadCache();
+		for (int i = 0; i < InlineCacheSize; ++i) {
+			if (ReferenceEquals(cache[i].Reference, @this)) {
+				meta = cache[i].Metadata;
+				if (meta is not null) {
+					return true;
+				}
+			}
 		}
 
 		meta = null;
@@ -45,10 +62,12 @@ internal static class Metadata {
 	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
-	private static void UpdateCached(XTexture2D? reference, Texture2DMeta? meta) {
-		using (InlineCacheLock.Read) {
-			InlineCache.Value.Update(reference, meta);
-		}
+	private static void UpdateCached(XTexture2D reference, Texture2DMeta meta) {
+		var cache = GetThreadCache();
+		int idx = ThreadCacheCursor;
+		ThreadCacheCursor = (idx + 1) & (InlineCacheSize - 1);
+		cache[idx].Reference = reference;
+		cache[idx].Metadata = meta;
 	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
@@ -62,7 +81,7 @@ internal static class Metadata {
 			return cachedMeta;
 		}
 
-		var newMeta = Texture2DMetaTable.GetValue(@this, key => new(key));
+		var newMeta = Texture2DMetaTable.GetValue(@this, static key => new Texture2DMeta(key));
 
 		UpdateCached(@this, newMeta);
 
@@ -91,9 +110,9 @@ internal static class Metadata {
 				p.Value.PushToCache();
 			}
 		}
-		using (InlineCacheLock.Write) {
+		lock (PurgeLock) {
 			Texture2DMetaTable.Clear();
-			InlineCache.Values.AsParallel().ForAll(cacheElement => cacheElement.Clear());
+			Interlocked.Increment(ref GlobalCacheGeneration);
 		}
 	}
 
@@ -107,28 +126,26 @@ internal static class Metadata {
 			}
 		}
 		ISet<string> purgedNames = new HashSet<string>();
-		using (InlineCacheLock.Write) {
-			InlineCache.Values.AsParallel()
-				.Where(cacheElement => cacheElement.Reference.Target != null && names.Contains(cacheElement.Reference.Target.Name))
-				.ForAll(cacheElement => cacheElement.Clear());
+		lock (PurgeLock) {
 			foreach (var item in Texture2DMetaTable) {
 				if (names.Contains(item.Key.Name)) {
 					Texture2DMetaTable.Remove(item.Key);
 					purgedNames.Add(item.Key.Name);
 				}
 			}
+			Interlocked.Increment(ref GlobalCacheGeneration);
 		}
 		return (IReadOnlySet<string>)purgedNames;
 	}
 
 	[MethodImpl(Runtime.MethodImpl.Inline)]
 	internal static void FlushValidations() {
-		using (InlineCacheLock.Write) {
+		lock (PurgeLock) {
 			foreach (var p in Texture2DMetaTable) {
 				p.Value.InFlightTasks.Clear();
 				p.Value.Validation = null;
 			}
+			Interlocked.Increment(ref GlobalCacheGeneration);
 		}
 	}
 }
-

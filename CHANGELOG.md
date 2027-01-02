@@ -2,6 +2,22 @@
 
 Semua perubahan penting pada proyek **CrystalGlass** (Android & PC) dicatat di dokumen ini.
 
+## [2.2.1] - 2027-01-02
+
+### Hotfix Anti-Stutter Android (Adreno / MonoGLES)
+- **Hapus Flip `SamplerStates[0]` per Flush (`PlatformRenderBatch.cs`, `Begin.cs`)**: Menghilangkan 800–1.600× pergantian `PointClamp ↔ LinearClamp` per frame yang sebelumnya memicu ribuan panggilan driver `glTexParameteri` pada GPU mobile; `SamplerState` kini hanya diubah saat perlu dan dipulihkan sekali di `SpriteBatch.End()`.
+- **Cache `IsLighting` & Guard `LineTexture` (`Texture2DMeta.cs`, `Line.cs`)**: Menghindari panggilan `NormalizedName().StartsWith(...)` per batch flush dan akses `Lazy<Texture2D>` sebelum garis pernah dibuat; `UpdateLastAccess()` kini melakukan early-return per frame agar tidak menjalankan ribuan `Interlocked.Exchange` tiap frame.
+- **Hot-Path Lock-Free (`Metadata.cs`, `Draw.cs`, `DrawMulti.cs`, `OnDrawImpl.cs`)**:
+  - Mengganti `ThreadLocal<CacheElement>` + `ReaderWriterLockSlim` + `WeakReference` di `Metadata.cs` menjadi cache MRU 8-slot `[ThreadStatic]` lock-free berbasis atomic generation.
+  - Mengganti `ThreadLocal<bool> IsReverse` dan `ThreadLocal<Stopwatch>` menjadi `[ThreadStatic]`.
+  - Menambahkan fast-path `ManagedTexture2D` di `OnDraw(Vector2)` sebelum `GetDrawParameters(...)`.
+- **Batasi GPU Readback `glReadPixels` (`ManagedSpriteInstance.cs`)**: Membatasi maksimal **1 uncached `glReadPixels` FBO readback per frame** di Android serta memberlakukan frame-budget guard (dengan 2-frame starvation guard) sebelum memanggil `GetData()`.
+- **Perbaikan Freeze GC & Warp di Android (`Monitor.cs`, `DrawState.cs`, `SpriteMaster.cs`, `Config.cs`)**:
+  - Memperbaiki false-trigger *memory pressure loop* pada Mono Android (ketika `TotalAvailableMemoryBytes` terbaca kecil ~169 MiB) dengan membatasi headroom target ke `available / 8`, menaikkan cooldown purge ke 15 detik, membatasi purge per siklus maks 32 MiB, serta mengganti blocking compacting GC di render thread & transisi hari menjadi non-blocking background GC.
+  - Menonaktifkan `FlushSynchronizedTasksOnWarp` dan GC pada `OnWarp` secara default di Android agar pindah map (mis. Mine ↔ Mountain) tidak patah-patah.
+  - Menyetel profil Android `Auto (Performance)` dengan `Padding = false` (menghindari 3-lapis Harmony re-dispatch per tile peta), `ResidentCache = 64 MiB`, dan `MaxDispatchesPerFrame = 2` (`1` pada `Lite`).
+- **Optimasi `Resampler.ApplyFilters`**: Menambahkan early-return ketika saturasi, brightness, dan temperatur bernilai netral.
+
 ## [2.2.0] - 2027-01-02
 
 ### Performa & Anti-Stutter (Android & PC)

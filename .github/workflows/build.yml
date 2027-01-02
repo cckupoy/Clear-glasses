@@ -135,12 +135,16 @@ jobs:
           body: |
             **CrystalGlass v${{ steps.meta.outputs.mod_version }}** by **AetherWorks** — Cross-platform HD pixel upscaling & anti-stutter engine untuk Stardew Valley (**Android & PC**, minimal **SMAPI v${{ steps.meta.outputs.min_smapi }}**).
 
-            ### Changelog v2.2.0 (Performa & Anti-Stutter)
-            - **Perbaikan Spin-Loop CPU 100% (`Monitor.cs`)**: Nonaktifkan `GC.RegisterForFullGCNotification` pada Android/Mono & tangani mode `SustainedLowLatency` dengan bersih di PC, serta perbaiki `HardPurgeMethod` agar memanggil `Manager.HardPurge`.
-            - **Optimasi Hot-Path per `SpriteBatch.Draw` & `Begin`**: Cache `CachedNormalizedName` di `Texture2DMeta`, fast-path `Read` lock di `SpriteMap.TryGet`, cache MRU 8-slot lock-free per thread di `Support`, hapus lookup ganda `OnDrawFirst → OnDraw`, early-return per frame di `UpdateReferenceFrame`, dan hindari alokasi `GetRenderTargets()` di backbuffer.
-            - **Perbaikan `TexelTimer` & Anti-Spike Upload Scheduler**: Perbaiki bug 4× unit mismatch (`SizeBytes` vs `source.Area`), ubah ke EMA lock-free berbasis `double` (bebas overflow & adaptif thermal), ubah dedup `QueueTask` menjadi O(1), serta tambahkan guard/cap upload per frame (maks 4 upload / 4 MiB / 5 ms di Android dengan starvation guard).
-            - **Zero-Copy Upload & Bebas Fragmentasi POH Android**: Output `Color8` langsung memakai backing `byte[]` (unpinned di Android), `FileCache.Fetch` zero-copy, dan `ManagedTexture2D` langsung memanggil `SetData` tanpa salinan ekstra di main thread.
-            - **RAM Cache Dinamis, Disk Cache & Resampler**: Batas `ResidentCache` & `SuspendedSpriteCache` kini langsung mengikuti Performance Profile (`Lite`/`Performance`/`Balanced`/`Quality`), perbaikan memory leak `SavingMap` & runtime pruning di `FileCache`, penghapusan dead loop `Analysis.cs`, single-pass `TrimExcessTransparency`, dan `ArrayPool<Color16>` di `Resampler`.
+            ### Changelog v2.2.1 (Hotfix Anti-Stutter Android)
+            - **Hapus 800–1.600× Flip `SamplerStates[0]` per Frame (`PlatformRenderBatch.cs`, `Begin.cs`)**: `SamplerState` kini hanya diubah saat dibutuhkan dan dipulihkan sekali di `SpriteBatch.End()`, menghilangkan ribuan `glTexParameteri` per frame di GPU Adreno/Mali.
+            - **Hot-Path Lock-Free (`Metadata.cs`, `Texture2DMeta.cs`, `Draw.cs`, `OnDrawImpl.cs`)**: Mengganti `ThreadLocal` + `ReaderWriterLockSlim` + `WeakReference` di `Metadata` dengan 8-slot `[ThreadStatic]` lock-free cache, mengganti `IsReverse`/`FetchStopwatch` ke `[ThreadStatic]`, cache `IsLighting`, early-return `UpdateLastAccess()` per frame, dan fast-path `ManagedTexture2D` di `OnDraw`.
+            - **Batasi `glReadPixels` Readback di Android (`ManagedSpriteInstance.cs`)**: Maksimal 1 uncached `glReadPixels` FBO stall per frame dengan frame-budget guard & 2-frame starvation protection.
+            - **Bebas Freeze GC & Warp di Android (`Monitor.cs`, `DrawState.cs`, `SpriteMaster.cs`, `Config.cs`)**: Memperbaiki false-trigger memory pressure pada Mono Android (~169 MiB heap slice), cooldown purge 15 detik, purge bertahap maks 32 MiB, hapus blocking compacting GC di render thread & warp, matikan `FlushSynchronizedTasksOnWarp` default di Android, serta tuning profil `Auto (Performance)` (`Padding = false`, `ResidentCache = 64 MiB`, `MaxDispatchesPerFrame = 2`, `Lite = 1`).
+            - **Optimasi `Resampler.ApplyFilters`**: Early-return saat filter saturasi/brightness/temperatur netral.
+
+            ### Tips Uji Coba Android
+            - Gunakan profil **Auto (Performance)** atau **Lite** (untuk FPS maksimal di HP dengan banyak mod).
+            - Jika masih terasa patah-patah di area tertentu, nyalakan **Debug Mode** di menu GMCM CrystalGlass (`cg diag on`) lalu kirim `SMAPI-latest.txt` terbaru agar metrik `[Diag][Health]` (`DrawAvg`, `Uploads`, `Stalls`, `Heap`) bisa dianalisis langsung.
 
             ### Cara Pasang (Android)
             1. Unduh `${{ steps.meta.outputs.zip_name }}` di bawah.

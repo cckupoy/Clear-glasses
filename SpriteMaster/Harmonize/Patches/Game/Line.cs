@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Graphics;
 using SpriteMaster.Configuration;
 using SpriteMaster.Types;
 using StardewValley;
@@ -7,10 +7,13 @@ using System;
 namespace SpriteMaster.Harmonize.Patches.Game;
 
 internal static class Line {
+	internal static volatile bool HasCreatedTexture = false;
+
 	internal static readonly Lazy<InternalTexture2D> LineTexture = new(() => {
 		var data = new Color8[] { new(0, 0, 0, 0), new(255, 255, 255, 255), new(0, 0, 0, 0) };
 		var texture = new InternalTexture2D(DrawState.Device, 1, 3, false, SurfaceFormat.Color, 1);
 		texture.SetData(data);
+		HasCreatedTexture = true;
 		return texture;
 	});
 

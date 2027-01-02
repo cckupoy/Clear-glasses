@@ -5,6 +5,7 @@ using SpriteMaster.Configuration;
 using SpriteMaster.Extensions;
 using SpriteMaster.Harmonize.Patches.Game;
 using SpriteMaster.Harmonize.Patches.PSpriteBatch.Patch;
+using SpriteMaster.Metadata;
 using SpriteMaster.Resample;
 using SpriteMaster.Types;
 using System;
@@ -61,7 +62,7 @@ internal static class PlatformRenderBatch {
 		}
 
 		bool isInternalTexture = texture is InternalTexture2D;
-		bool isLighting = !isInternalTexture && (texture?.NormalizedName().StartsWith(@"LooseSprites\Lighting\") ?? false);
+		bool isLighting = !isInternalTexture && texture is XTexture2D tex2d && tex2d.Meta().IsLighting;
 
 		if (!isInternalTexture && !isLighting && !Config.DrawState.IsSetLinearUnresampled) {
 			return reference;
@@ -88,54 +89,30 @@ internal static class PlatformRenderBatch {
 		};
 	}
 
-	internal readonly record struct States(SamplerState? SamplerState, BlendState? BlendState);
+	internal readonly record struct States(BlendState? BlendState);
 
-	/*
-	[HarmonizeTranspile(
-		type: typeof(SpriteBatcher),
-		"FlushVertexArray",
-		argumentTypes: new[] { typeof(int), typeof(int), typeof(Effect), typeof(Texture) }
-	)]
-	public static IEnumerable<CodeInstruction> FlushVertexArrayTranspiler(IEnumerable<CodeInstruction> instructions) {
-		var newMethod = new Action<GraphicsDevice, PrimitiveType, VertexPositionColorTexture[], int, int, short[], int, int, VertexDeclaration>(GL.GraphicsDeviceExt.DrawUserIndexedPrimitivesFlushVertexArray).Method;
+	// Track the batch's base SamplerState across consecutive FlushVertexArray calls within a single
+	// SpriteBatch.Begin/End pair so 400 consecutive ManagedTexture2D flushes only bind LinearClamp ONCE
+	// instead of flipping PointClamp <-> LinearClamp 800 times per frame.
+	[ThreadStatic]
+	private static SamplerState? BatchOriginalSamplerState;
+	[ThreadStatic]
+	private static bool BatchSamplerModified;
 
-		var codeInstructions = instructions as CodeInstruction[] ?? instructions.ToArray();
+	internal static void OnBatchBegin() {
+		BatchOriginalSamplerState = null;
+		BatchSamplerModified = false;
+	}
 
-		bool applied = false;
-
-		static bool IsCall(OpCode opCode) {
-			return opCode.Value == OpCodes.Call.Value || opCode.Value == OpCodes.Calli.Value || opCode.Value == OpCodes.Callvirt.Value;
-		}
-
-		IEnumerable<CodeInstruction> ApplyPatch() {
-			foreach (var instruction in codeInstructions) {
-				if (
-					!IsCall(instruction.opcode) ||
-					instruction.operand is not MethodInfo callee ||
-					callee.Name != "DrawUserIndexedPrimitives"
-				) {
-					yield return instruction;
-					continue;
-				}
-
-				yield return new(OpCodes.Call, newMethod) {
-					labels = instruction.labels,
-					blocks = instruction.blocks
-				};
-				//yield return new(OpCodes.Pop);
-				applied = true;
+	internal static void OnBatchEnd(GraphicsDevice? device) {
+		if (BatchSamplerModified && BatchOriginalSamplerState is { } original && device?.SamplerStates is not null) {
+			if (!ReferenceEquals(device.SamplerStates[0], original)) {
+				device.SamplerStates[0] = original;
 			}
 		}
-
-		var result = ApplyPatch().ToArray();
-
-		if (!applied) {
-			Debug.Error("Could not apply SpriteBatcher FlushVertexArray patch.");
-		}
-
-		return result;
+		BatchOriginalSamplerState = null;
+		BatchSamplerModified = false;
 	}
-	*/
 
 	[Harmonize(
 		"Microsoft.Xna.Framework.Graphics",
@@ -154,39 +131,34 @@ internal static class PlatformRenderBatch {
 		GraphicsDevice? ____device,
 		ref States __state
 	) {
-		if (!Config.IsEnabled) {
+		if (!Config.IsEnabled || ____device is null) {
+			__state = default;
 			return;
 		}
 
-		SamplerState? originalSamplerState = null;
 		BlendState? originalBlendState = null;
 
 		try {
-			using var watchdogScoped = WatchDog.WatchDog.ScopedWorkingState;
+			var samplerStates = ____device.SamplerStates;
+			if (samplerStates is not null) {
+				var currentState = samplerStates[0] ?? SamplerState.PointClamp;
+				var baseState = BatchOriginalSamplerState ?? currentState;
+				var desiredState = GetNewSamplerState(texture, baseState);
 
-			{
-				var originalState = ____device?.SamplerStates[0] ?? SamplerState.PointClamp;
-
-				var newState = GetNewSamplerState(texture, originalState);
-
-				if (newState != originalState && ____device?.SamplerStates is not null) {
-					originalSamplerState = originalState;
-					____device.SamplerStates[0] = newState;
-				}
-				else {
-					originalSamplerState = null;
+				if (!ReferenceEquals(desiredState, currentState)) {
+					if (BatchOriginalSamplerState is null) {
+						BatchOriginalSamplerState = currentState;
+					}
+					samplerStates[0] = desiredState;
+					BatchSamplerModified = true;
 				}
 			}
-			{
-				if (____device is not null) {
-					var originalState = ____device.BlendState;
-					if (texture == Line.LineTexture.Value) {
-						____device.BlendState = BlendState.AlphaBlend;
-					}
-					originalBlendState = originalState;
-				}
-				else {
-					originalBlendState = null;
+
+			if (Line.HasCreatedTexture && ReferenceEquals(texture, Line.LineTexture.Value)) {
+				var currentBlend = ____device.BlendState;
+				if (!ReferenceEquals(currentBlend, BlendState.AlphaBlend)) {
+					originalBlendState = currentBlend;
+					____device.BlendState = BlendState.AlphaBlend;
 				}
 			}
 		}
@@ -194,7 +166,7 @@ internal static class PlatformRenderBatch {
 			ex.PrintError();
 		}
 
-		__state = new(originalSamplerState, originalBlendState);
+		__state = new(originalBlendState);
 	}
 
 	[Harmonize(
@@ -214,17 +186,12 @@ internal static class PlatformRenderBatch {
 		GraphicsDevice? ____device,
 		States __state
 	) {
-		if (!Config.IsEnabled) {
+		if (__state.BlendState is null || !Config.IsEnabled || ____device is null) {
 			return;
 		}
 
 		try {
-			using var watchdogScoped = WatchDog.WatchDog.ScopedWorkingState;
-
-			if (__state.SamplerState is not null && ____device?.SamplerStates is not null && __state.SamplerState != ____device.SamplerStates[0]) {
-				____device.SamplerStates[0] = __state.SamplerState;
-			}
-			if (__state.BlendState is not null && ____device?.BlendState is not null && __state.BlendState != ____device.BlendState) {
+			if (!ReferenceEquals(__state.BlendState, ____device.BlendState)) {
 				____device.BlendState = __state.BlendState;
 			}
 		}
